@@ -160,7 +160,14 @@ export const CommunityPage: React.FC = () => {
     setPostActionBusy(post.id);
     setPostActionError(null);
     try {
-      const data = await serviceFetch('community-posts', `?postId=${encodeURIComponent(post.id)}`, { method: 'DELETE' });
+      const token = await getToken();
+      if (!token) throw new Error('Not authenticated.');
+      const response = await fetch(`/api/community/posts/${encodeURIComponent(post.id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Could not delete your post.');
       setDisplayPosts((prev) => prev.filter((item) => item.id !== post.id));
       setCommentCountOverrides((prev) => { const next = { ...prev }; delete next[post.id]; return next; });
       if (openCommentsFor === post.id) setOpenCommentsFor(null);
