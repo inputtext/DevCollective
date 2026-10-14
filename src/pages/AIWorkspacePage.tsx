@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, LockKeyhole, MessageSquareText, Plus, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, Copy, FolderKanban, History, LockKeyhole, MessageSquareText, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, ThumbsDown, ThumbsUp, WandSparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
@@ -139,7 +139,7 @@ export const AIWorkspacePage: React.FC = () => {
       </aside>
 
       <main className="dc-ai-main">
-        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>INTELLIGENCE STUDIO</span><ChevronRight size={13} /><strong>{config.label}</strong></div><div className="dc-ai-topbar-right"><span className={"dc-ai-preview-pill " + (workspaceId === "study-buddy" ? "is-connected" : "")}><span /> {workspaceId === "study-buddy" ? "STUDY BUDDY" : "UI PREVIEW"}</span><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span><span className="dc-ai-topbar-status"><i /> {workspaceId === "study-buddy" ? "STUDY SPACE" : "PREVIEW"}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
             <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1><p>{config.subtitle}</p></div>
@@ -155,11 +155,12 @@ export const AIWorkspacePage: React.FC = () => {
               <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : "Preview prompt"}</span></button></div></form>
             </section>
 
-            <aside className="dc-ai-context-panel">
-              <div className="dc-ai-context-kicker"><Sparkles size={13} /> CONTEXT PANEL</div><h2>{config.panelTitle}</h2><p>{config.panelDescription}</p>
-              <div className="dc-ai-context-list">{config.panelItems.map((item, index) => <div className="dc-ai-context-item" key={item.title}><span className="dc-ai-context-index">0{index + 1}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div><ArrowUpRight size={14} /></div>)}</div>
-              <div className="dc-ai-next-step"><div className="dc-ai-next-step-icon"><Terminal size={17} /></div><div><strong>{workspaceId === "study-buddy" ? "Study Buddy online" : "Coming next"}</strong><p>{workspaceId === "study-buddy" ? "Responses use the authenticated DevCollective AI endpoint." : "Authenticated agent connection, real responses, and context-aware actions."}</p></div></div>
-              <div className="dc-ai-context-footer"><MessageSquareText size={14} /><span>Designed to work with your DevCollective account</span></div>
+            <aside className="dc-ai-context-panel dc-ai-history-panel">
+              <div className="dc-ai-history-heading"><div><History size={16} /><h2>History</h2></div><span>{messages.filter((item) => item.role === 'user').length}/50</span></div>
+              <div className="dc-ai-history-list">
+                {messages.filter((item) => item.role === 'user').length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><MessageSquareText size={18} /></div><strong>Your conversations</strong><p>Your prompts will appear here as you chat with {config.title}.</p></div> : messages.map((item, index) => item.role === 'user' ? <button type="button" className="dc-ai-history-item" key={index} onClick={() => { setDraft(item.text); }}><span className="dc-ai-history-item-icon"><MessageSquareText size={15} /></span><span><strong>{item.text.length > 34 ? item.text.slice(0, 34).trimEnd() + '…' : item.text}</strong><small>{config.title} · Prompt {messages.slice(0, index + 1).filter((entry) => entry.role === 'user').length}</small></span></button> : null)}
+              </div>
+              <button type="button" className="dc-ai-clear-history" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><History size={15} /> Clear history</button>
             </aside>
           </div>
           <footer className="dc-ai-footer"><span>DEVCOLLECTIVE INTELLIGENCE STUDIO</span><span>PHASE 02 / WORKSPACE FOUNDATION</span><span>Built for student developers ↗</span></footer>
