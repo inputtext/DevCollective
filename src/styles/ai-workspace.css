@@ -1204,3 +1204,129 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* Project Mentor context form */
+.dc-ai-project-context {
+  flex: 0 0 auto;
+  margin: .65rem .85rem 0;
+  border: 1px solid #403d49;
+  border-radius: 10px;
+  background: #25242b;
+  overflow: hidden;
+}
+.dc-ai-project-context-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  min-height: 48px;
+  padding: .65rem .8rem;
+  color: #f2eff8;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+.dc-ai-project-context-toggle > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  min-width: 0;
+}
+.dc-ai-project-context-toggle > span > svg {
+  color: var(--ai-accent, #b99aff);
+  flex: 0 0 auto;
+}
+.dc-ai-project-context-toggle strong {
+  font-size: .875rem;
+}
+.dc-ai-project-context-toggle small {
+  color: #9c98ab;
+  font-size: .75rem;
+}
+.dc-ai-project-context-chevron {
+  flex: 0 0 auto;
+  transition: transform 220ms ease;
+}
+.dc-ai-project-context.is-open .dc-ai-project-context-chevron {
+  transform: rotate(90deg);
+}
+.dc-ai-project-context-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  padding: .15rem .8rem .85rem;
+  border-top: 1px solid #393642;
+}
+.dc-ai-project-context-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+  color: #c8c3d3;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.dc-ai-project-context-fields label:nth-child(2),
+.dc-ai-project-context-fields label:nth-child(6) {
+  grid-column: 1 / -1;
+}
+.dc-ai-project-context-fields input,
+.dc-ai-project-context-fields textarea,
+.dc-ai-project-context-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .65rem;
+  border: 1px solid #403d49;
+  border-radius: 7px;
+  outline: none;
+  color: #f5f3fa;
+  background: #302e37;
+  font: inherit;
+  font-weight: 400;
+}
+.dc-ai-project-context-fields textarea {
+  resize: vertical;
+  min-height: 58px;
+}
+.dc-ai-project-context-fields input:focus,
+.dc-ai-project-context-fields textarea:focus,
+.dc-ai-project-context-fields select:focus {
+  border-color: var(--ai-accent, #b99aff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ai-accent, #b99aff) 18%, transparent);
+}
+.dc-ai-project-context-fields input::placeholder,
+.dc-ai-project-context-fields textarea::placeholder {
+  color: #858093;
+}
+.dc-ai-project-context-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  color: #8f8a9e;
+  font-size: .72rem;
+}
+.dc-ai-project-context-footer button {
+  color: var(--ai-accent, #b99aff);
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .dc-ai-project-context-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-ai-project-context-fields label:nth-child(2),
+  .dc-ai-project-context-fields label:nth-child(6) {
+    grid-column: auto;
+  }
+}
+@media (max-width: 760px) {
+  .dc-ai-project-context {
+    margin: .6rem 0 0;
+  }
+}
