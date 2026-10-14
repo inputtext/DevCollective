@@ -267,48 +267,43 @@ export function registerAiRoutes(
       return res.status(400).json({ error: 'Conversation history is invalid or exceeds the allowed limits.' });
     }
 
-    const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
+    const ai = dependencies.getGeminiClient();
 
-    if (!ai && !groqApiKey) {
-      return res.status(503).json({ error: 'The AI tutor is not configured yet. Please contact the DevCollective administrator.' });
+    if (!groqApiKey && !ai) {
+      return res.status(503).json({ error: 'The AI service is not configured. Configure GROQ_API_KEY or GEMINI_API_KEY.' });
     }
 
-    const contents = [
-      ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
-      { role: 'user' as const, parts: [{ text: message.trim() }] },
-    ];
+    // Groq is the primary provider. Gemini is used if Groq is unavailable or returns no usable response.
+    if (groqApiKey) {
+      try {
+        const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, STUDY_BUDDY_SYSTEM_INSTRUCTION);
+        return res.json({ success: true, message: reply, provider: 'groq', fallback: false });
+      } catch (error) {
+        console.warn('[ai/study-buddy] Groq primary request failed; trying Gemini fallback.', error);
+      }
+    }
 
     if (ai) {
       try {
+        const contents = [
+          ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
+          { role: 'user' as const, parts: [{ text: message.trim() }] },
+        ];
         const response = await ai.models.generateContent({
           model: dependencies.model,
           contents,
           config: { systemInstruction: STUDY_BUDDY_SYSTEM_INSTRUCTION },
         });
         const reply = response.text?.trim();
-        if (reply) return res.json({ success: true, message: reply, provider: 'gemini' });
-        console.warn('[ai/study-buddy] Gemini returned an empty response; trying fallback provider.');
+        if (reply) return res.json({ success: true, message: reply, provider: 'gemini', fallback: Boolean(groqApiKey) });
+        console.error('[ai/study-buddy] Gemini returned an empty response.');
       } catch (error) {
-        if (!shouldFallbackToGroq(error)) {
-          console.error('[ai/study-buddy] Gemini request failed without an eligible fallback:', error);
-          return res.status(502).json({ error: dependencies.friendlyAiError(error) });
-        }
-        console.warn('[ai/study-buddy] Gemini is unavailable or rate-limited; trying Groq fallback.');
+        console.error('[ai/study-buddy] Gemini fallback failed:', error);
       }
     }
 
-    if (!groqApiKey) {
-      return res.status(502).json({ error: 'Google AI is temporarily unavailable and no fallback provider is configured. Please try again shortly.' });
-    }
-
-    try {
-      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, STUDY_BUDDY_SYSTEM_INSTRUCTION);
-      return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
-    } catch (error) {
-      console.error('[ai/study-buddy] Groq fallback failed:', error);
-      return res.status(502).json({ error: 'The AI tutor is temporarily unavailable from both providers. Please try again shortly.' });
-    }
+    return res.status(502).json({ error: 'The AI service is temporarily unavailable from both Groq and Gemini. Please try again shortly.' });
   });
 
   type ProjectContext = {
@@ -378,47 +373,43 @@ const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor,
       + "\\n\\nPROJECT CONTEXT RULES (highest priority): Treat the supplied project-context fields as the canonical project facts and constraints. Read every non-empty field before answering. Never ask for a goal, users, tech stack, stage, or deadline already provided in context or recent conversation history. Do not silently replace a context value with a contradictory value from a generic example or assumption. If the user's current message explicitly requests a different constraint (especially duration/deadline) than the context, briefly point out the exact conflict and ask only whether they want to override the context; do not ask unrelated discovery questions. Otherwise, answer the request directly using the context. For plans, derive the duration from the deadline/available-time field when the user says to use their project context, and make the milestones span that duration. Before finalizing, check that the response does not contradict the provided context."
       + formatProjectContext(projectContext);
 
-    const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
-    if (!ai && !groqApiKey) {
-      return res.status(503).json({ error: 'The Project Mentor is not configured yet. Please contact the DevCollective administrator.' });
+    const ai = dependencies.getGeminiClient();
+
+    if (!groqApiKey && !ai) {
+      return res.status(503).json({ error: 'The AI service is not configured. Configure GROQ_API_KEY or GEMINI_API_KEY.' });
     }
 
-    const contents = [
-      ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
-      { role: 'user' as const, parts: [{ text: message.trim() }] },
-    ];
+    // Groq is the primary provider. Gemini is used if Groq is unavailable or returns no usable response.
+    if (groqApiKey) {
+      try {
+        const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, contextInstruction);
+        return res.json({ success: true, message: reply, provider: 'groq', fallback: false });
+      } catch (error) {
+        console.warn('[ai/project-mentor] Groq primary request failed; trying Gemini fallback.', error);
+      }
+    }
 
     if (ai) {
       try {
+        const contents = [
+          ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
+          { role: 'user' as const, parts: [{ text: message.trim() }] },
+        ];
         const response = await ai.models.generateContent({
           model: dependencies.model,
           contents,
           config: { systemInstruction: contextInstruction },
         });
         const reply = response.text?.trim();
-        if (reply) return res.json({ success: true, message: reply, provider: 'gemini' });
-        console.warn('[ai/project-mentor] Gemini returned an empty response; trying fallback provider.');
+        if (reply) return res.json({ success: true, message: reply, provider: 'gemini', fallback: Boolean(groqApiKey) });
+        console.error('[ai/project-mentor] Gemini returned an empty response.');
       } catch (error) {
-        if (!shouldFallbackToGroq(error)) {
-          console.error('[ai/project-mentor] Gemini request failed without an eligible fallback:', error);
-          return res.status(502).json({ error: dependencies.friendlyAiError(error) });
-        }
-        console.warn('[ai/project-mentor] Gemini is unavailable or rate-limited; trying Groq fallback.');
+        console.error('[ai/project-mentor] Gemini fallback failed:', error);
       }
     }
 
-    if (!groqApiKey) {
-      return res.status(502).json({ error: 'Google AI is temporarily unavailable and no fallback provider is configured. Please try again shortly.' });
-    }
-
-    try {
-      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, contextInstruction);
-      return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
-    } catch (error) {
-      console.error('[ai/project-mentor] Groq fallback failed:', error);
-      return res.status(502).json({ error: 'The Project Mentor is temporarily unavailable from both providers. Please try again shortly.' });
-    }
+    return res.status(502).json({ error: 'The AI service is temporarily unavailable from both Groq and Gemini. Please try again shortly.' });
   });
 
 }
