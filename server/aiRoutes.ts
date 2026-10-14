@@ -187,6 +187,42 @@ export function registerAiRoutes(
     }
   });
 
+  app.patch('/api/ai/project-mentor/plans/:planId/progress', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project plan storage is not configured.' });
+    const progress = req.body?.progress;
+    if (!progress || typeof progress !== 'object' || Array.isArray(progress) || !Array.isArray(progress.milestones) || progress.milestones.length > 40) {
+      return res.status(400).json({ error: 'Progress must contain a valid milestones list (maximum 40).' });
+    }
+    let taskCount = 0;
+    for (const milestone of progress.milestones) {
+      if (!milestone || typeof milestone.id !== 'string' || typeof milestone.title !== 'string' || milestone.title.trim().length < 1 || milestone.title.length > 180 || !Array.isArray(milestone.tasks)) {
+        return res.status(400).json({ error: 'Each milestone needs an ID, title, and task list.' });
+      }
+      if (milestone.tasks.length > 80) return res.status(400).json({ error: 'Each milestone can contain at most 80 tasks.' });
+      for (const task of milestone.tasks) {
+        taskCount += 1;
+        if (!task || typeof task.id !== 'string' || typeof task.title !== 'string' || task.title.trim().length < 1 || task.title.length > 240 || !['not_started', 'in_progress', 'completed'].includes(task.status)) {
+          return res.status(400).json({ error: 'Each task needs an ID, title, and valid status.' });
+        }
+      }
+    }
+    if (taskCount > 500) return res.status(400).json({ error: 'A plan can contain at most 500 tasks.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_plans')
+        .update({ progress, updated_at: new Date().toISOString() })
+        .eq('clerk_user_id', userId).eq('id', req.params.planId)
+        .select('id,progress,updated_at').maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved plan not found.' });
+      return res.json({ success: true, plan: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/plans] Could not update progress:', error);
+      return res.status(500).json({ error: 'Could not save project progress.' });
+    }
+  });
+
   app.get('/api/ai/project-mentor/plans/:planId', requireAuth, async (req: Request, res: Response) => {
     const db = dependencies.supabaseAdmin;
     if (!db) return res.status(503).json({ error: 'Project plan storage is not configured.' });
