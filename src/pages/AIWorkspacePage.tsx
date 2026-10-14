@@ -82,8 +82,8 @@ export const AIWorkspacePage: React.FC = () => {
         body: JSON.stringify({ message, history: history.slice(-16).map(({ role, text }) => ({ role, text })) }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The Study Buddy request failed. Please try again.');
-      if (typeof data.message !== 'string' || !data.message.trim()) throw new Error('The Study Buddy returned an invalid response. Please retry.');
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The AI workspace request failed. Please try again.');
+      if (typeof data.message !== 'string' || !data.message.trim()) throw new Error('The AI workspace returned an invalid response. Please retry.');
       setMessages((current) => [...current, { role: 'model', text: data.message.trim() }]);
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
