@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
 import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
 type Message = { role: 'user' | 'model'; text: string };
 type ProjectContext = { name: string; goal: string; techStack: string; stage: string; deadline: string; blocker: string };
+type SavedProjectPlan = { id: string; title: string; project_context: ProjectContext; plan_content: string; created_at: string; updated_at: string };
 const EMPTY_PROJECT_CONTEXT: ProjectContext = { name: '', goal: '', techStack: '', stage: '', deadline: '', blocker: '' };
 
 const workspaceConfig: Record<WorkspaceId, {
@@ -70,10 +71,78 @@ export const AIWorkspacePage: React.FC = () => {
   const [requestError, setRequestError] = useState('');
   const [projectContext, setProjectContext] = useState<ProjectContext>(EMPTY_PROJECT_CONTEXT);
   const [showProjectContext, setShowProjectContext] = useState(false);
+  const [savedPlans, setSavedPlans] = useState<SavedProjectPlan[]>([]);
+  const [showSavedPlans, setShowSavedPlans] = useState(false);
+  const [savingMessageIndex, setSavingMessageIndex] = useState<number | null>(null);
+  const [savedPlansError, setSavedPlansError] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const Icon = config.icon;
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
+
+  useEffect(() => {
+    if (workspaceId !== 'project-mentor' || !user) return;
+    let cancelled = false;
+    const loadPlans = async () => {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const response = await fetch('/api/ai/project-mentor/plans', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not load saved plans.');
+        if (!cancelled) setSavedPlans(Array.isArray(data.plans) ? data.plans : []);
+      } catch (error) {
+        if (!cancelled) setSavedPlansError(error instanceof Error ? error.message : 'Could not load saved plans.');
+      }
+    };
+    void loadPlans();
+    return () => { cancelled = true; };
+  }, [workspaceId, user, getToken]);
+
+  const savePlan = async (messageIndex: number) => {
+    const planMessage = messages[messageIndex];
+    if (workspaceId !== 'project-mentor' || !planMessage || planMessage.role !== 'model' || savingMessageIndex !== null) return;
+    const previousUserMessage = [...messages.slice(0, messageIndex)].reverse().find((item) => item.role === 'user');
+    if (!previousUserMessage) return;
+    setSavingMessageIndex(messageIndex);
+    setSavedPlansError('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
+      const title = (projectContext.name.trim() || previousUserMessage.text.trim()).slice(0, 180) || 'Project plan';
+      const response = await fetch('/api/ai/project-mentor/plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ title, planContent: planMessage.text, projectContext }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not save this plan.');
+      setSavedPlans((current) => [data.plan, ...current.filter((plan) => plan.id !== data.plan.id)].slice(0, 50));
+      setShowSavedPlans(true);
+    } catch (error) {
+      setSavedPlansError(error instanceof Error ? error.message : 'Could not save this plan.');
+    } finally {
+      setSavingMessageIndex(null);
+    }
+  };
+
+  const openSavedPlan = async (planId: string) => {
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
+      const response = await fetch(`/api/ai/project-mentor/plans/${encodeURIComponent(planId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.plan) throw new Error(typeof data.error === 'string' ? data.error : 'Could not open this saved plan.');
+      const plan = data.plan as SavedProjectPlan;
+      setProjectContext({ ...EMPTY_PROJECT_CONTEXT, ...(plan.project_context || {}) });
+      setMessages([{ role: 'user', text: `Saved plan: ${plan.title}` }, { role: 'model', text: plan.plan_content }]);
+      setShowSavedPlans(false);
+      setRequestError('');
+      setShowInfo(false);
+    } catch (error) {
+      setSavedPlansError(error instanceof Error ? error.message : 'Could not open this saved plan.');
+    }
+  };
 
   const requestStudyBuddy = async (message: string, history: Message[], agentId: WorkspaceId = workspaceId as WorkspaceId) => {
     setIsSending(true);
@@ -186,17 +255,22 @@ export const AIWorkspacePage: React.FC = () => {
                   event.currentTarget.style.overscrollBehaviorY = 'contain';
                 }}
               >
-                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : workspaceId === "project-mentor" ? "Plan your MVP, break down milestones, and work through project blockers with your AI mentor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. This workspace is a UI preview while its agent integration is being built.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
+                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : workspaceId === "project-mentor" ? "Plan your MVP, break down milestones, and work through project blockers with your AI mentor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><div className="dc-ai-message-body"><p>{message.text}</p>{workspaceId === 'project-mentor' && message.role === 'model' && <button type="button" className="dc-ai-save-plan-button" onClick={() => void savePlan(index)} disabled={savingMessageIndex !== null}>{savingMessageIndex === index ? 'Saving…' : 'Save plan'}</button>}</div></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. This workspace is a UI preview while its agent integration is being built.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
               </div>
               <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (draft.trim() && !isSending) sendDraft(); } }} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" || workspaceId === "project-mentor" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : workspaceId === "project-mentor" ? "Ask Project Mentor" : "Preview prompt"}</span></button></div></form>
             </section>
 
             <aside className="dc-ai-context-panel dc-ai-history-panel">
-              <div className="dc-ai-history-heading"><div><History size={16} /><h2>History</h2></div><div className="dc-ai-history-actions"><span>{messages.filter((item) => item.role === 'user').length}/50</span><button className="dc-ai-collapse-button" type="button" onClick={() => setHistoryCollapsed((value) => !value)} aria-label={historyCollapsed ? "Expand right history panel" : "Collapse right history panel"} title={historyCollapsed ? "Expand history" : "Collapse history"}>{historyCollapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}</button></div></div>
+              <div className="dc-ai-history-heading"><div>{showSavedPlans ? <FolderKanban size={16} /> : <History size={16} />}<h2>{showSavedPlans ? 'Saved plans' : 'History'}</h2></div><div className="dc-ai-history-actions">{workspaceId === 'project-mentor' && <button type="button" className="dc-ai-saved-plans-toggle" onClick={() => { setShowSavedPlans((value) => !value); setSavedPlansError(''); }}>{showSavedPlans ? 'History' : `Plans ${savedPlans.length}`}</button>}<span>{messages.filter((item) => item.role === 'user').length}/50</span><button className="dc-ai-collapse-button" type="button" onClick={() => setHistoryCollapsed((value) => !value)} aria-label={historyCollapsed ? "Expand right history panel" : "Collapse right history panel"} title={historyCollapsed ? "Expand history" : "Collapse history"}>{historyCollapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}</button></div></div>
               <div className="dc-ai-history-list">
-                {messages.filter((item) => item.role === 'user').length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><MessageSquareText size={18} /></div><strong>Your conversations</strong><p>Your prompts will appear here as you chat with {config.title}.</p></div> : messages.map((item, index) => item.role === 'user' ? <button type="button" className="dc-ai-history-item" key={index} onClick={() => { setDraft(item.text); }}><span className="dc-ai-history-item-icon"><MessageSquareText size={15} /></span><span><strong>{item.text.length > 34 ? item.text.slice(0, 34).trimEnd() + '…' : item.text}</strong><small>{config.title} · Prompt {messages.slice(0, index + 1).filter((entry) => entry.role === 'user').length}</small></span></button> : null)}
+                {showSavedPlans ? (
+                  <div className="dc-ai-saved-plan-list">
+                    {savedPlansError && <p className="dc-ai-saved-plan-error" role="alert">{savedPlansError}</p>}
+                    {savedPlans.length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><FolderKanban size={18} /></div><strong>No saved plans yet</strong><p>Generate a useful project plan, then select Save plan below the AI response.</p></div> : savedPlans.map((plan) => <button type="button" className="dc-ai-history-item" key={plan.id} onClick={() => void openSavedPlan(plan.id)}><span className="dc-ai-history-item-icon"><FolderKanban size={15} /></span><span><strong>{plan.title}</strong><small>{new Date(plan.updated_at || plan.created_at).toLocaleDateString()} · Saved plan</small></span></button>)}
+                  </div>
+                ) : messages.filter((item) => item.role === 'user').length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><MessageSquareText size={18} /></div><strong>Your conversations</strong><p>Your prompts will appear here as you chat with {config.title}.</p></div> : messages.map((item, index) => item.role === 'user' ? <button type="button" className="dc-ai-history-item" key={index} onClick={() => { setDraft(item.text); }}><span className="dc-ai-history-item-icon"><MessageSquareText size={15} /></span><span><strong>{item.text.length > 34 ? item.text.slice(0, 34).trimEnd() + '…' : item.text}</strong><small>{config.title} · Prompt {messages.slice(0, index + 1).filter((entry) => entry.role === 'user').length}</small></span></button> : null)}
               </div>
-              <button type="button" className="dc-ai-clear-history" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><History size={15} /> Clear history</button>
+              {!showSavedPlans && <button type="button" className="dc-ai-clear-history" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><History size={15} /> Clear history</button>}
             </aside>
           </div>
           
