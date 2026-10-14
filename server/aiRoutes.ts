@@ -21,58 +21,6 @@ type GroqChatResponse = {
   choices?: Array<{ message?: { content?: string | null } }>;
 };
 
-function getHttpStatus(error: unknown): number | null {
-  if (!error || typeof error !== 'object') return null;
-  const candidate = error as { status?: unknown; statusCode?: unknown; response?: { status?: unknown } };
-  const value = candidate.status ?? candidate.statusCode ?? candidate.response?.status;
-  return typeof value === 'number' ? value : null;
-}
-
-function shouldFallbackToGroq(error: unknown): boolean {
-  const status = getHttpStatus(error);
-  if (status !== null) return [408, 429, 500, 502, 503, 504].includes(status);
-  const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-  return /overload|high demand|rate.?limit|quota|temporarily unavailable|timeout|timed out|\b429\b|\b500\b|\b502\b|\b503\b|\b504\b/.test(message);
-}
-
-async function generateWithGroq(
-  apiKey: string,
-  model: string,
-  history: ChatMessage[],
-  message: string,
-  systemInstruction: string = STUDY_BUDDY_SYSTEM_INSTRUCTION,
-): Promise<string> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
-  try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: systemInstruction },
-          ...history.map(({ role, text }) => ({ role: role === 'model' ? 'assistant' : 'user', content: text })),
-          { role: 'user', content: message.trim() },
-        ],
-        temperature: 0.5,
-      }),
-    });
-    if (!response.ok) {
-      const error = new Error(`Groq request failed with HTTP ${response.status}`);
-      Object.assign(error, { status: response.status });
-      throw error;
-    }
-    const data = await response.json() as GroqChatResponse;
-    const reply = data.choices?.[0]?.message?.content?.trim();
-    if (!reply) throw new Error('Groq returned an empty response.');
-    return reply;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 const MAX_MESSAGE_CHARS = 3_000;
 const MAX_HISTORY_MESSAGES = 16;
 const MAX_HISTORY_CHARS = 16_000;
