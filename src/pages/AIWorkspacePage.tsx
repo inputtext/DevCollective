@@ -142,7 +142,7 @@ export const AIWorkspacePage: React.FC = () => {
         <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span><span className="dc-ai-topbar-status"><i /> {workspaceId === "study-buddy" ? "STUDY SPACE" : "PREVIEW"}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
-            <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1><p>{config.subtitle}</p></div>
+            <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1></div>
             <div className="dc-ai-hero-art" aria-hidden="true"><div className="dc-ai-art-orbit dc-ai-art-orbit-one" /><div className="dc-ai-art-orbit dc-ai-art-orbit-two" /><div className="dc-ai-art-core"><Icon size={30} /></div><span className="dc-ai-art-spark dc-ai-art-spark-one">✳</span><span className="dc-ai-art-spark dc-ai-art-spark-two">✦</span></div>
           </div>
 
