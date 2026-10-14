@@ -39,6 +39,7 @@ async function generateWithGroq(
   model: string,
   history: ChatMessage[],
   message: string,
+  systemInstruction: string = STUDY_BUDDY_SYSTEM_INSTRUCTION,
 ): Promise<string> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30_000);
@@ -50,7 +51,7 @@ async function generateWithGroq(
       body: JSON.stringify({
         model,
         messages: [
-          { role: 'system', content: STUDY_BUDDY_SYSTEM_INSTRUCTION },
+          { role: 'system', content: systemInstruction },
           ...history.map(({ role, text }) => ({ role: role === 'model' ? 'assistant' : 'user', content: text })),
           { role: 'user', content: message.trim() },
         ],
@@ -167,7 +168,7 @@ export function registerAiRoutes(
     }
 
     try {
-      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message);
+      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, STUDY_BUDDY_SYSTEM_INSTRUCTION);
       return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
     } catch (error) {
       console.error('[ai/study-buddy] Groq fallback failed:', error);
@@ -176,4 +177,60 @@ export function registerAiRoutes(
       });
     }
   });
+  const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor, a practical engineering project coach for college students. Help users turn project ideas into a buildable, testable, and shippable plan. Ask one focused clarifying question when important context is missing; otherwise provide a useful first answer without interrogating the user.\n\nFor project planning, cover only the dimensions relevant to the request: goal and users, MVP scope, architecture and data flow, milestones, small implementation tasks, acceptance criteria, testing, security/privacy, deployment, and risks. Distinguish must-haves from future enhancements. Recommend incremental, reviewable steps appropriate to the student's stated skill level and available time. For debugging or blockers, ask for the exact error or relevant code when needed and suggest safe, testable diagnosis steps. Never claim to have inspected a repository, files, DevCollective project records, or external services unless their contents are actually provided in this conversation. Do not invent project status, APIs, dependencies, or test results. Be specific, encouraging, and concise. Use readable Markdown headings, lists, and checkboxes when useful.";
+
+  app.post('/api/ai/project-mentor', requireAuth, async (req: Request, res: Response) => {
+    const message = req.body?.message;
+    const history = normalizeHistory(req.body?.history);
+
+    if (!validateMessage(message)) {
+      return res.status(400).json({ error: 'Enter a message of 1–3,000 characters.' });
+    }
+    if (!history) {
+      return res.status(400).json({ error: 'Conversation history is invalid or exceeds the allowed limits.' });
+    }
+
+    const ai = dependencies.getGeminiClient();
+    const groqApiKey = dependencies.getGroqApiKey();
+    if (!ai && !groqApiKey) {
+      return res.status(503).json({ error: 'The Project Mentor is not configured yet. Please contact the DevCollective administrator.' });
+    }
+
+    const contents = [
+      ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
+      { role: 'user' as const, parts: [{ text: message.trim() }] },
+    ];
+
+    if (ai) {
+      try {
+        const response = await ai.models.generateContent({
+          model: dependencies.model,
+          contents,
+          config: { systemInstruction: PROJECT_MENTOR_SYSTEM_INSTRUCTION },
+        });
+        const reply = response.text?.trim();
+        if (reply) return res.json({ success: true, message: reply, provider: 'gemini' });
+        console.warn('[ai/project-mentor] Gemini returned an empty response; trying fallback provider.');
+      } catch (error) {
+        if (!shouldFallbackToGroq(error)) {
+          console.error('[ai/project-mentor] Gemini request failed without an eligible fallback:', error);
+          return res.status(502).json({ error: dependencies.friendlyAiError(error) });
+        }
+        console.warn('[ai/project-mentor] Gemini is unavailable or rate-limited; trying Groq fallback.');
+      }
+    }
+
+    if (!groqApiKey) {
+      return res.status(502).json({ error: 'Google AI is temporarily unavailable and no fallback provider is configured. Please try again shortly.' });
+    }
+
+    try {
+      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, PROJECT_MENTOR_SYSTEM_INSTRUCTION);
+      return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
+    } catch (error) {
+      console.error('[ai/project-mentor] Groq fallback failed:', error);
+      return res.status(502).json({ error: 'The Project Mentor is temporarily unavailable from both providers. Please try again shortly.' });
+    }
+  });
+
 }
