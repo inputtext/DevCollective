@@ -1415,3 +1415,20 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-sidebar .dc-ai-tool-link span {
   line-height: 1.35;
 }
+
+
+/* Project Mentor milestone and task progress */
+.dc-ai-history-item.is-selected { background: color-mix(in srgb, var(--ai-accent) 12%, #292830); }
+.dc-ai-progress-editor { margin: .6rem .35rem .8rem; padding: .8rem; border: 1px solid #393743; border-radius: 9px; background: #1e1d23; }
+.dc-ai-progress-title { display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:#f0edf6; font-size:.75rem; }
+.dc-ai-progress-title > span { color:var(--ai-accent); font-variant-numeric:tabular-nums; font-size:.72rem; font-weight:700; }
+.dc-ai-progress-track { height:5px; margin:.6rem 0 .85rem; overflow:hidden; border-radius:99px; background:#393743; }
+.dc-ai-progress-track > span { display:block; height:100%; border-radius:inherit; background:var(--ai-accent); transition:width .2s ease; }
+.dc-ai-progress-milestone { padding:.65rem 0; border-top:1px solid #34323b; }
+.dc-ai-progress-milestone > strong { display:block; margin-bottom:.45rem; color:#dcd8e5; font-size:.68rem; line-height:1.4; }
+.dc-ai-progress-task { display:flex; align-items:flex-start; gap:.45rem; padding:.35rem 0; color:#bdb8c8; font-size:.64rem; line-height:1.45; cursor:pointer; }
+.dc-ai-progress-task input { flex:0 0 auto; margin:.12rem 0 0; accent-color:var(--ai-accent); }
+.dc-ai-progress-task input:checked + span { color:#777382; text-decoration:line-through; }
+.dc-ai-progress-empty { color:#9c97a8; font-size:.65rem; line-height:1.5; }
+.dc-ai-progress-save { width:100%; margin-top:.55rem; padding:.6rem .7rem; border:1px solid color-mix(in srgb,var(--ai-accent) 35%,#393743); border-radius:7px; background:color-mix(in srgb,var(--ai-accent) 12%,#25242b); color:#eeeaf7; font-size:.68rem; font-weight:650; cursor:pointer; }
+.dc-ai-progress-save:disabled { opacity:.55; cursor:wait; }
