@@ -6,7 +6,10 @@ import { useAuth } from '../context/AuthContext';
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
 type Message = { role: 'user' | 'model'; text: string };
 type ProjectContext = { name: string; goal: string; techStack: string; stage: string; deadline: string; blocker: string };
-type SavedProjectPlan = { id: string; title: string; project_context: ProjectContext; plan_content: string; created_at: string; updated_at: string };
+type ProgressTask = { id: string; title: string; status: 'not_started' | 'in_progress' | 'completed' };
+type ProgressMilestone = { id: string; title: string; tasks: ProgressTask[] };
+type PlanProgress = { milestones: ProgressMilestone[] };
+type SavedProjectPlan = { id: string; title: string; project_context: ProjectContext; plan_content: string; progress?: PlanProgress; created_at: string; updated_at: string };
 const EMPTY_PROJECT_CONTEXT: ProjectContext = { name: '', goal: '', techStack: '', stage: '', deadline: '', blocker: '' };
 
 const workspaceConfig: Record<WorkspaceId, {
@@ -75,6 +78,9 @@ export const AIWorkspacePage: React.FC = () => {
   const [showSavedPlans, setShowSavedPlans] = useState(false);
   const [savingMessageIndex, setSavingMessageIndex] = useState<number | null>(null);
   const [savedPlansError, setSavedPlansError] = useState('');
+  const [activePlanId, setActivePlanId] = useState<string | null>(null);
+  const [planProgress, setPlanProgress] = useState<PlanProgress>({ milestones: [] });
+  const [progressSaving, setProgressSaving] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const Icon = config.icon;
@@ -127,6 +133,49 @@ export const AIWorkspacePage: React.FC = () => {
     }
   };
 
+  const progressFromPlan = (content: string): PlanProgress => {
+    const lines = content.split(/\\r?\\n/);
+    const milestones: ProgressMilestone[] = [];
+    let current: ProgressMilestone | null = null;
+    lines.forEach((raw, index) => {
+      const line = raw.trim();
+      const heading = line.match(/^#{1,3}\\s+(.+)$/) || line.match(/^\\*\\*(.{3,100})\\*\\*:?$/);
+      if (heading) {
+        current = { id: `milestone-${index}`, title: heading[1].replace(/\\*\\*/g, '').trim().slice(0, 180), tasks: [] };
+        milestones.push(current);
+        return;
+      }
+      const taskMatch = line.match(/^(?:[-*+]\\s+)?(?:\\[[ xX]\\]\\s+)(.+)$/) || line.match(/^[-*+]\\s+(.+)$/);
+      if (taskMatch && current && current.tasks.length < 80) {
+        const title = taskMatch[1].trim();
+        if (title.length > 2 && current.tasks.length < 80) current.tasks.push({ id: `task-${index}`, title: title.slice(0, 240), status: /^\\[[xX]\\]/.test(line) ? 'completed' : 'not_started' });
+      }
+    });
+    return { milestones: milestones.slice(0, 40) };
+  };
+
+  const persistProgress = async () => {
+    if (!activePlanId || progressSaving) return;
+    setProgressSaving(true);
+    setSavedPlansError('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
+      const response = await fetch(`/api/ai/project-mentor/plans/${encodeURIComponent(activePlanId)}/progress`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ progress: planProgress }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not save progress.');
+      setSavedPlans((current) => current.map((plan) => plan.id === activePlanId ? { ...plan, progress: data.plan.progress, updated_at: data.plan.updated_at } : plan));
+    } catch (error) {
+      setSavedPlansError(error instanceof Error ? error.message : 'Could not save progress.');
+    } finally {
+      setProgressSaving(false);
+    }
+  };
+
   const openSavedPlan = async (planId: string) => {
     try {
       const token = await getToken();
@@ -136,8 +185,10 @@ export const AIWorkspacePage: React.FC = () => {
       if (!response.ok || !data.plan) throw new Error(typeof data.error === 'string' ? data.error : 'Could not open this saved plan.');
       const plan = data.plan as SavedProjectPlan;
       setProjectContext({ ...EMPTY_PROJECT_CONTEXT, ...(plan.project_context || {}) });
+      setActivePlanId(plan.id);
+      setPlanProgress(plan.progress?.milestones ? plan.progress : progressFromPlan(plan.plan_content));
       setMessages([{ role: 'user', text: `Saved plan: ${plan.title}` }, { role: 'model', text: plan.plan_content }]);
-      setShowSavedPlans(false);
+      setShowSavedPlans(true);
       setRequestError('');
       setShowInfo(false);
     } catch (error) {
@@ -267,7 +318,16 @@ export const AIWorkspacePage: React.FC = () => {
                 {showSavedPlans ? (
                   <div className="dc-ai-saved-plan-list">
                     {savedPlansError && <p className="dc-ai-saved-plan-error" role="alert">{savedPlansError}</p>}
-                    {savedPlans.length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><FolderKanban size={18} /></div><strong>No saved plans yet</strong><p>Generate a useful project plan, then select Save plan below the AI response.</p></div> : savedPlans.map((plan) => <button type="button" className="dc-ai-history-item" key={plan.id} onClick={() => void openSavedPlan(plan.id)}><span className="dc-ai-history-item-icon"><FolderKanban size={15} /></span><span><strong>{plan.title}</strong><small>{new Date(plan.updated_at || plan.created_at).toLocaleDateString()} · Saved plan</small></span></button>)}
+                    {savedPlans.length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><FolderKanban size={18} /></div><strong>No saved plans yet</strong><p>Generate a useful project plan, then select Save plan below the AI response.</p></div> : savedPlans.map((plan) => <button type="button" className={`dc-ai-history-item${activePlanId === plan.id ? ' is-selected' : ''}`} key={plan.id} onClick={() => void openSavedPlan(plan.id)}><span className="dc-ai-history-item-icon"><FolderKanban size={15} /></span><span><strong>{plan.title}</strong><small>{new Date(plan.updated_at || plan.created_at).toLocaleDateString()} · Saved plan</small></span></button>)}
+                    {activePlanId && (
+                      <section className="dc-ai-progress-editor">
+                        <div className="dc-ai-progress-title"><strong>Project progress</strong><span>{planProgress.milestones.reduce((n, m) => n + m.tasks.length, 0) ? Math.round(planProgress.milestones.reduce((n, m) => n + m.tasks.filter((t) => t.status === 'completed').length, 0) / planProgress.milestones.reduce((n, m) => n + m.tasks.length, 0) * 100) : 0}%</span></div>
+                        <div className="dc-ai-progress-track"><span style={{ width: `${planProgress.milestones.reduce((n, m) => n + m.tasks.length, 0) ? Math.round(planProgress.milestones.reduce((n, m) => n + m.tasks.filter((t) => t.status === 'completed').length, 0) / planProgress.milestones.reduce((n, m) => n + m.tasks.length, 0) * 100) : 0}%` }} /></div>
+                        {planProgress.milestones.length === 0 && <p className="dc-ai-progress-empty">No task checklist was detected in this plan. Add a milestone to start tracking your work.</p>}
+                        {planProgress.milestones.map((milestone) => <div className="dc-ai-progress-milestone" key={milestone.id}><strong>{milestone.title}</strong>{milestone.tasks.map((task) => <label className="dc-ai-progress-task" key={task.id}><input type="checkbox" checked={task.status === 'completed'} onChange={(event) => setPlanProgress((current) => ({ milestones: current.milestones.map((m) => m.id !== milestone.id ? m : { ...m, tasks: m.tasks.map((t) => t.id === task.id ? { ...t, status: event.target.checked ? 'completed' : 'not_started' } : t) }) }))} /><span>{task.title}</span></label>)}</div>)}
+                        <button type="button" className="dc-ai-progress-save" onClick={() => void persistProgress()} disabled={progressSaving}>{progressSaving ? 'Saving…' : 'Save progress'}</button>
+                      </section>
+                    )}
                   </div>
                 ) : messages.filter((item) => item.role === 'user').length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><MessageSquareText size={18} /></div><strong>Your conversations</strong><p>Your prompts will appear here as you chat with {config.title}.</p></div> : messages.map((item, index) => item.role === 'user' ? <button type="button" className="dc-ai-history-item" key={index} onClick={() => { setDraft(item.text); }}><span className="dc-ai-history-item-icon"><MessageSquareText size={15} /></span><span><strong>{item.text.length > 34 ? item.text.slice(0, 34).trimEnd() + '…' : item.text}</strong><small>{config.title} · Prompt {messages.slice(0, index + 1).filter((entry) => entry.role === 'user').length}</small></span></button> : null)}
               </div>
