@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, Copy, FolderKanban, History, LockKeyhole, MessageSquareText, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, ThumbsDown, ThumbsUp, WandSparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
