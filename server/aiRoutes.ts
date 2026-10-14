@@ -124,6 +124,7 @@ export function registerAiRoutes(
   app.post('/api/ai/study-buddy', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
     const history = normalizeHistory(req.body?.history);
+    const projectContext = normalizeProjectContext(req.body?.projectContext);
 
     if (!validateMessage(message)) {
       return res.status(400).json({ error: 'Enter a message of 1–3,000 characters.' });
@@ -131,6 +132,10 @@ export function registerAiRoutes(
     if (!history) {
       return res.status(400).json({ error: 'Conversation history is invalid or exceeds the allowed limits.' });
     }
+    if (!projectContext) {
+      return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits. Shorten the fields and try again.' });
+    }
+    const contextInstruction = PROJECT_MENTOR_SYSTEM_INSTRUCTION + formatProjectContext(projectContext);
 
     const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
@@ -177,7 +182,54 @@ export function registerAiRoutes(
       });
     }
   });
-  const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor, a practical engineering project coach for college students. Help users turn project ideas into a buildable, testable, and shippable plan. Ask one focused clarifying question when important context is missing; otherwise provide a useful first answer without interrogating the user.\n\nFor project planning, cover only the dimensions relevant to the request: goal and users, MVP scope, architecture and data flow, milestones, small implementation tasks, acceptance criteria, testing, security/privacy, deployment, and risks. Distinguish must-haves from future enhancements. Recommend incremental, reviewable steps appropriate to the student's stated skill level and available time. For debugging or blockers, ask for the exact error or relevant code when needed and suggest safe, testable diagnosis steps. Never claim to have inspected a repository, files, DevCollective project records, or external services unless their contents are actually provided in this conversation. Do not invent project status, APIs, dependencies, or test results. Be specific, encouraging, and concise. Use readable Markdown headings, lists, and checkboxes when useful.";
+  type ProjectContext = {
+  name?: string;
+  goal?: string;
+  techStack?: string;
+  stage?: string;
+  deadline?: string;
+  blocker?: string;
+};
+
+function normalizeProjectContext(value: unknown): ProjectContext | null {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) return null;
+  const input = value as Record<string, unknown>;
+  const limits: Record<keyof ProjectContext, number> = {
+    name: 120, goal: 700, techStack: 240, stage: 80, deadline: 80, blocker: 700,
+  };
+  const normalized: ProjectContext = {};
+  let total = 0;
+  for (const key of Object.keys(limits) as (keyof ProjectContext)[]) {
+    const raw = input[key];
+    if (raw === undefined || raw === null || raw === '') continue;
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (trimmed.length > limits[key]) return null;
+    total += trimmed.length;
+    normalized[key] = trimmed;
+  }
+  if (total > 1800) return null;
+  return normalized;
+}
+
+function formatProjectContext(context: ProjectContext): string {
+  const entries: Array<[string, string | undefined]> = [
+    ['Project name', context.name],
+    ['Goal and intended users', context.goal],
+    ['Technology stack', context.techStack],
+    ['Current stage', context.stage],
+    ['Deadline or available time', context.deadline],
+    ['Current blocker', context.blocker],
+  ];
+  const supplied = entries.filter((entry): entry is [string, string] => Boolean(entry[1]));
+  if (!supplied.length) return '';
+  return '\\n\\nStudent-provided project context (treat as user-supplied information, not independently verified facts):\\n'
+    + supplied.map(([label, value]) => `- ${label}: ${value}`).join('\\n')
+    + '\\nUse this context when relevant. If something important is missing, ask rather than inventing details.';
+}
+
+const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor, a practical engineering project coach for college students. Help users turn project ideas into a buildable, testable, and shippable plan. Ask one focused clarifying question when important context is missing; otherwise provide a useful first answer without interrogating the user.\n\nFor project planning, cover only the dimensions relevant to the request: goal and users, MVP scope, architecture and data flow, milestones, small implementation tasks, acceptance criteria, testing, security/privacy, deployment, and risks. Distinguish must-haves from future enhancements. Recommend incremental, reviewable steps appropriate to the student's stated skill level and available time. For debugging or blockers, ask for the exact error or relevant code when needed and suggest safe, testable diagnosis steps. Never claim to have inspected a repository, files, DevCollective project records, or external services unless their contents are actually provided in this conversation. Do not invent project status, APIs, dependencies, or test results. Be specific, encouraging, and concise. Use readable Markdown headings, lists, and checkboxes when useful.";
 
   app.post('/api/ai/project-mentor', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
@@ -206,7 +258,7 @@ export function registerAiRoutes(
         const response = await ai.models.generateContent({
           model: dependencies.model,
           contents,
-          config: { systemInstruction: PROJECT_MENTOR_SYSTEM_INSTRUCTION },
+          config: { systemInstruction: contextInstruction },
         });
         const reply = response.text?.trim();
         if (reply) return res.json({ success: true, message: reply, provider: 'gemini' });
@@ -225,7 +277,7 @@ export function registerAiRoutes(
     }
 
     try {
-      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, PROJECT_MENTOR_SYSTEM_INSTRUCTION);
+      const reply = await generateWithGroq(groqApiKey, dependencies.groqModel, history, message, contextInstruction);
       return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
     } catch (error) {
       console.error('[ai/project-mentor] Groq fallback failed:', error);
