@@ -42,8 +42,9 @@ const workspaces = [
 
 export const AIWorkspaceLaunchers: React.FC = () => {
   const openWorkspace = (id: string) => {
-    const opened = window.open(`/ai-workspace/${id}`, '_blank', 'noopener,noreferrer');
-    if (!opened) window.location.href = `/ai-workspace/${id}`;
+    const opened = window.open(`/ai-workspace/${id}`, '_blank');
+    if (opened) opened.opener = null;
+    else window.location.href = `/ai-workspace/${id}`;
   };
 
   return (
