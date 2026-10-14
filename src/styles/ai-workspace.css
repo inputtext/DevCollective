@@ -313,3 +313,16 @@ body:has(.dc-ai-app) { overflow: hidden; }
 @media(max-width:760px) {
   .dc-ai-app { height: 100vh; min-height: 100vh; overflow-y: auto; }
 }
+
+/* Leaner workspace hierarchy after removing redundant subheadings. */
+.dc-ai-assistant-title { display:flex; align-items:center; gap:.55rem; min-width:0; }
+.dc-ai-assistant-title > strong { font-size:.78rem; font-weight:650; }
+.dc-ai-assistant-title > small {
+  padding:.2rem .4rem; border-radius:4px;
+  background:color-mix(in srgb,var(--ai-accent) 12%,#292830);
+  color:var(--ai-accent); font-size:.55rem; letter-spacing:.08em;
+}
+.dc-ai-thinking-label { color:#aaa7b5; font-size:.66rem; }
+.dc-ai-hero-copy { min-width:0; }
+.dc-ai-hero h1 { margin:.15rem 0; }
+.dc-ai-sidebar-label, .dc-ai-current-tool { display:none; }
