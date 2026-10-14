@@ -1330,3 +1330,69 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     margin: .6rem 0 0;
   }
 }
+
+
+/* Persistent Project Mentor plans */
+.dc-ai-message-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dc-ai-message-body > p {
+  margin-top: 0;
+}
+.dc-ai-save-plan-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: .65rem;
+  padding: .38rem .7rem;
+  border: 1px solid #5b4b76;
+  border-radius: 7px;
+  background: #332b40;
+  color: #d7c3ff;
+  font-size: .78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.dc-ai-save-plan-button:hover:not(:disabled) {
+  background: #443653;
+  border-color: #b99aff;
+}
+.dc-ai-save-plan-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.dc-ai-saved-plans-toggle {
+  flex: 0 0 auto;
+  padding: .3rem .5rem;
+  border: 1px solid #45414f;
+  border-radius: 7px;
+  color: #cfc7df;
+  background: #2b2931;
+  font-size: .72rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dc-ai-saved-plans-toggle:hover {
+  border-color: var(--ai-accent, #b99aff);
+  color: #fff;
+}
+.dc-ai-saved-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+}
+.dc-ai-saved-plan-list .dc-ai-history-item strong {
+  overflow-wrap: anywhere;
+}
+.dc-ai-saved-plan-error {
+  margin: .5rem;
+  padding: .65rem;
+  border: 1px solid #7b4148;
+  border-radius: 7px;
+  color: #ffb8bd;
+  background: #322529;
+  font-size: .78rem;
+}
