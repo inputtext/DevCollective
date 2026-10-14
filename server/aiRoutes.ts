@@ -14,6 +14,7 @@ type AiRouteDependencies = {
   getGroqApiKey: () => string | null;
   groqModel: string;
   friendlyAiError: (error: unknown) => string;
+  supabaseAdmin: any | null;
 };
 
 type GroqChatResponse = {
@@ -116,11 +117,109 @@ function normalizeHistory(value: unknown): ChatMessage[] | null {
   return messages;
 }
 
+type SavedProjectPlan = {
+  id: string;
+  clerk_user_id: string;
+  title: string;
+  project_context: Record<string, string>;
+  plan_content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+function validateSavedPlanInput(body: any): { title: string; planContent: string; projectContext: Record<string, string> } | null {
+  const title = typeof body?.title === 'string' ? body.title.trim() : '';
+  const planContent = typeof body?.planContent === 'string' ? body.planContent.trim() : '';
+  const rawContext = body?.projectContext;
+  if (!title || title.length > 180 || !planContent || planContent.length > 20000) return null;
+  if (!rawContext || typeof rawContext !== 'object' || Array.isArray(rawContext)) return null;
+  const projectContext: Record<string, string> = {};
+  for (const key of ['name', 'goal', 'techStack', 'stage', 'deadline', 'blocker']) {
+    const value = rawContext[key];
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value !== 'string' || value.length > 1000) return null;
+    projectContext[key] = value.trim();
+  }
+  return { title, planContent, projectContext };
+}
+
 export function registerAiRoutes(
   app: Express,
   requireAuth: RequireAuth,
   dependencies: AiRouteDependencies,
 ) {
+  app.get('/api/ai/project-mentor/plans', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project plan storage is not configured. Configure Supabase and apply the Project Mentor plans migration.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_plans')
+        .select('id,title,project_context,plan_content,created_at,updated_at')
+        .eq('clerk_user_id', userId).order('updated_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      return res.json({ plans: data || [] });
+    } catch (error) {
+      console.error('[ai/project-mentor/plans] Could not list saved plans:', error);
+      return res.status(500).json({ error: 'Could not load saved project plans. Ensure the Project Mentor plans database migration has been applied.' });
+    }
+  });
+
+  app.post('/api/ai/project-mentor/plans', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project plan storage is not configured. Configure Supabase and apply the Project Mentor plans migration.' });
+    const input = validateSavedPlanInput(req.body);
+    if (!input) return res.status(400).json({ error: 'Provide a title (up to 180 characters), plan content (up to 20,000 characters), and valid project context.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_plans')
+        .insert({
+          clerk_user_id: userId,
+          title: input.title,
+          project_context: input.projectContext,
+          plan_content: input.planContent,
+        })
+        .select('id,title,project_context,plan_content,created_at,updated_at').single();
+      if (error) throw error;
+      return res.status(201).json({ success: true, plan: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/plans] Could not save plan:', error);
+      return res.status(500).json({ error: 'Could not save this plan. Ensure the Project Mentor plans database migration has been applied.' });
+    }
+  });
+
+  app.get('/api/ai/project-mentor/plans/:planId', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project plan storage is not configured.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_plans')
+        .select('id,title,project_context,plan_content,created_at,updated_at')
+        .eq('clerk_user_id', userId).eq('id', req.params.planId).maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved plan not found.' });
+      return res.json({ plan: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/plans] Could not load saved plan:', error);
+      return res.status(500).json({ error: 'Could not load this saved plan.' });
+    }
+  });
+
+  app.delete('/api/ai/project-mentor/plans/:planId', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project plan storage is not configured.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_plans')
+        .delete().eq('clerk_user_id', userId).eq('id', req.params.planId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved plan not found.' });
+      return res.json({ success: true });
+    } catch (error) {
+      console.error('[ai/project-mentor/plans] Could not delete saved plan:', error);
+      return res.status(500).json({ error: 'Could not delete this saved plan.' });
+    }
+  });
+
   app.post('/api/ai/study-buddy', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
     const history = normalizeHistory(req.body?.history);
