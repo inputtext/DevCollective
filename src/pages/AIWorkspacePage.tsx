@@ -69,13 +69,14 @@ export const AIWorkspacePage: React.FC = () => {
   const Icon = config.icon;
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
 
-  const requestStudyBuddy = async (message: string, history: Message[]) => {
+  const requestStudyBuddy = async (message: string, history: Message[], agentId: WorkspaceId = workspaceId as WorkspaceId) => {
     setIsSending(true);
     setRequestError('');
     try {
       const token = await getToken();
       if (!token) throw new Error('Your session has expired. Please sign in again and retry.');
-      const response = await fetch('/api/ai/study-buddy', {
+      const endpoint = agentId === 'project-mentor' ? '/api/ai/project-mentor' : '/api/ai/study-buddy';
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ message, history: history.slice(-16).map(({ role, text }) => ({ role, text })) }),
@@ -96,9 +97,9 @@ export const AIWorkspacePage: React.FC = () => {
     if (!trimmed || isSending) return;
     setDraft('');
     setRequestError('');
-    if (workspaceId === 'study-buddy') {
+    if (workspaceId === 'study-buddy' || workspaceId === 'project-mentor') {
       setMessages((current) => [...current, { role: 'user', text: trimmed }]);
-      void requestStudyBuddy(trimmed, messages.slice(-16));
+      void requestStudyBuddy(trimmed, messages.slice(-16), workspaceId);
       return;
     }
     setMessages((current) => [...current, { role: 'user', text: trimmed }]);
@@ -146,11 +147,11 @@ export const AIWorkspacePage: React.FC = () => {
 
           <div className="dc-ai-workspace-grid">
             <section className="dc-ai-chat-panel">
-              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div className="dc-ai-assistant-title"><strong>{workspaceId === "study-buddy" ? "Study Buddy" : config.title}</strong>{workspaceId !== "study-buddy" && <small>PREVIEW</small>}{isSending && <span className="dc-ai-thinking-label">Thinking…</span>}</div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><Plus size={17} /></button></div>
+              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div className="dc-ai-assistant-title"><strong>{workspaceId === "study-buddy" ? "Study Buddy" : config.title}</strong>{(workspaceId === "debugging-practice" || workspaceId === "community-guide") && <small>PREVIEW</small>}{isSending && <span className="dc-ai-thinking-label">Thinking…</span>}</div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><Plus size={17} /></button></div>
               <div className="dc-ai-conversation">
-                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. The next integration step will connect this workspace to its authenticated agent endpoint and approved DevCollective tools.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
+                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : workspaceId === "project-mentor" ? "Plan your MVP, break down milestones, and work through project blockers with your AI mentor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. This workspace is a UI preview while its agent integration is being built.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
               </div>
-              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : "Preview prompt"}</span></button></div></form>
+              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" || workspaceId === "project-mentor" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : "Preview prompt"}</span></button></div></form>
             </section>
 
             <aside className="dc-ai-context-panel dc-ai-history-panel">
