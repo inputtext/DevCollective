@@ -239,7 +239,9 @@ const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor,
     if (!projectContext) {
       return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits. Shorten the fields and try again.' });
     }
-    const contextInstruction = PROJECT_MENTOR_SYSTEM_INSTRUCTION + formatProjectContext(projectContext);
+    const contextInstruction = PROJECT_MENTOR_SYSTEM_INSTRUCTION
+      + "\n\nWhen project context fields are supplied, use them as the source of truth for this request. Do not ask the student to repeat or restate information already present in those fields or conversation history. If the request is sufficiently clear, answer it directly with a concrete plan. Ask a follow-up only for a genuinely missing detail that materially changes the answer."
+      + formatProjectContext(projectContext);
 
     const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
