@@ -154,7 +154,7 @@ export function registerAiRoutes(
     const userId = (req as any).authUserId as string;
     try {
       const { data, error } = await db.from('devcollective_project_mentor_plans')
-        .select('id,title,project_context,plan_content,created_at,updated_at')
+        .select('id,title,project_context,plan_content,progress,created_at,updated_at')
         .eq('clerk_user_id', userId).order('updated_at', { ascending: false }).limit(50);
       if (error) throw error;
       return res.json({ plans: data || [] });
@@ -178,7 +178,7 @@ export function registerAiRoutes(
           project_context: input.projectContext,
           plan_content: input.planContent,
         })
-        .select('id,title,project_context,plan_content,created_at,updated_at').single();
+        .select('id,title,project_context,plan_content,progress,created_at,updated_at').single();
       if (error) throw error;
       return res.status(201).json({ success: true, plan: data });
     } catch (error) {
@@ -229,7 +229,7 @@ export function registerAiRoutes(
     const userId = (req as any).authUserId as string;
     try {
       const { data, error } = await db.from('devcollective_project_mentor_plans')
-        .select('id,title,project_context,plan_content,created_at,updated_at')
+        .select('id,title,project_context,plan_content,progress,created_at,updated_at')
         .eq('clerk_user_id', userId).eq('id', req.params.planId).maybeSingle();
       if (error) throw error;
       if (!data) return res.status(404).json({ error: 'Saved plan not found.' });
