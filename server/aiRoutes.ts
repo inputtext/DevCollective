@@ -218,9 +218,9 @@ function formatProjectContext(context: ProjectContext): string {
   ];
   const supplied = entries.filter((entry): entry is [string, string] => Boolean(entry[1]));
   if (!supplied.length) return '';
-  return '\\n\\nStudent-provided project context (treat as user-supplied information, not independently verified facts):\\n'
-    + supplied.map(([label, value]) => `- ${label}: ${value}`).join('\\n')
-    + '\\nUse this context when relevant. If something important is missing, ask rather than inventing details.';
+  return '\n\nStudent-provided project context (treat as user-supplied information, not independently verified facts):\n'
+    + supplied.map(([label, value]) => `- ${label}: ${value}`).join('\n')
+    + '\nUse this context when relevant. If something important is missing, ask rather than inventing details.';
 }
 
 const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor, a practical engineering project coach for college students. Help users turn project ideas into a buildable, testable, and shippable plan. Ask one focused clarifying question when important context is missing; otherwise provide a useful first answer without interrogating the user.\n\nFor project planning, cover only the dimensions relevant to the request: goal and users, MVP scope, architecture and data flow, milestones, small implementation tasks, acceptance criteria, testing, security/privacy, deployment, and risks. Distinguish must-haves from future enhancements. Recommend incremental, reviewable steps appropriate to the student's stated skill level and available time. For debugging or blockers, ask for the exact error or relevant code when needed and suggest safe, testable diagnosis steps. Never claim to have inspected a repository, files, DevCollective project records, or external services unless their contents are actually provided in this conversation. Do not invent project status, APIs, dependencies, or test results. Be specific, encouraging, and concise. Use readable Markdown headings, lists, and checkboxes when useful.";
