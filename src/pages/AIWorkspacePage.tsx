@@ -126,9 +126,7 @@ export const AIWorkspacePage: React.FC = () => {
     <div className={`dc-ai-app dc-ai-theme-${config.accent}`}>
       <aside className="dc-ai-sidebar">
         <a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span>DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a>
-        <div className="dc-ai-sidebar-label">WORKSPACE</div>
-        <div className="dc-ai-current-tool"><div className="dc-ai-tool-icon"><Icon size={19} /></div><div><span>TOOL {config.number}</span><strong>{config.title}</strong></div></div>
-        <div className="dc-ai-sidebar-label dc-ai-sidebar-label-spaced">YOUR TOOLKIT</div>
+        
         {Object.entries(workspaceConfig).map(([id, item]) => {
           const ItemIcon = item.icon;
           return <button key={id} className={`dc-ai-tool-link ${id === workspaceId ? 'is-active' : ''}`} onClick={() => { window.location.href = `/ai-workspace/${id}`; }}><ItemIcon size={16} /><span>{item.title}</span><ChevronRight size={14} /></button>;
@@ -139,16 +137,16 @@ export const AIWorkspacePage: React.FC = () => {
       </aside>
 
       <main className="dc-ai-main">
-        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span><span className="dc-ai-topbar-status"><i /> {workspaceId === "study-buddy" ? "STUDY SPACE" : "PREVIEW"}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
-            <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1></div>
+            <div className="dc-ai-hero-copy"><h1>{config.title}<span>.</span></h1></div>
             <div className="dc-ai-hero-art" aria-hidden="true"><div className="dc-ai-art-orbit dc-ai-art-orbit-one" /><div className="dc-ai-art-orbit dc-ai-art-orbit-two" /><div className="dc-ai-art-core"><Icon size={30} /></div><span className="dc-ai-art-spark dc-ai-art-spark-one">✳</span><span className="dc-ai-art-spark dc-ai-art-spark-two">✦</span></div>
           </div>
 
           <div className="dc-ai-workspace-grid">
             <section className="dc-ai-chat-panel">
-              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div><strong>Workspace assistant</strong><span><i className={isSending ? "is-pending" : "is-ready"} /> {isSending ? "Thinking…" : workspaceId === "study-buddy" ? "AI endpoint ready" : "Preview mode"}</span></div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><Plus size={17} /></button></div>
+              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div className="dc-ai-assistant-title"><strong>{workspaceId === "study-buddy" ? "Study Buddy" : config.title}</strong>{workspaceId !== "study-buddy" && <small>PREVIEW</small>}{isSending && <span className="dc-ai-thinking-label">Thinking…</span>}</div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><Plus size={17} /></button></div>
               <div className="dc-ai-conversation">
                 {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. The next integration step will connect this workspace to its authenticated agent endpoint and approved DevCollective tools.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
               </div>
@@ -163,7 +161,7 @@ export const AIWorkspacePage: React.FC = () => {
               <button type="button" className="dc-ai-clear-history" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); }} disabled={isSending}><History size={15} /> Clear history</button>
             </aside>
           </div>
-          <footer className="dc-ai-footer"><span>DEVCOLLECTIVE INTELLIGENCE STUDIO</span><span>PHASE 02 / WORKSPACE FOUNDATION</span><span>Built for student developers ↗</span></footer>
+          
         </div>
       </main>
     </div>
