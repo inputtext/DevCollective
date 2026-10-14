@@ -1434,21 +1434,54 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-progress-save:disabled { opacity:.55; cursor:wait; }
 
 
-/* Stabilize the right History / Saved Plans column after progress tracker additions. */
+/* Final authoritative workspace layout: keep chat and History in a stable two-column grid. */
 @media (min-width: 761px) {
-  .dc-ai-app .dc-ai-workspace-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) !important;
-    width: 100%;
-    min-width: 0;
+  .dc-ai-app .dc-ai-main {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .dc-ai-app .dc-ai-content {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
     min-height: 0 !important;
-    height: calc(100dvh - 270px) !important;
-    max-height: calc(100dvh - 270px) !important;
+    overflow: hidden !important;
+  }
+
+  .dc-ai-app .dc-ai-workspace-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 300px !important;
+    max-height: none !important;
+    margin-top: .8rem !important;
+    overflow: hidden !important;
     align-items: stretch !important;
+  }
+
+  .dc-ai-app .dc-ai-chat-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
     overflow: hidden !important;
   }
 
   .dc-ai-app .dc-ai-context-panel.dc-ai-history-panel {
-    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
     width: auto !important;
     min-width: 0 !important;
     height: 100% !important;
@@ -1460,23 +1493,14 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
   }
 
   .dc-ai-app .dc-ai-history-heading {
-    flex: 0 0 auto;
-    min-width: 0;
-    flex-wrap: nowrap;
-  }
-
-  .dc-ai-app .dc-ai-history-heading > div,
-  .dc-ai-app .dc-ai-history-actions {
-    min-width: 0;
-  }
-
-  .dc-ai-app .dc-ai-history-actions {
-    flex: 0 0 auto;
-    gap: .35rem;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
   }
 
   .dc-ai-app .dc-ai-history-list {
+    display: flex !important;
     flex: 1 1 0 !important;
+    flex-direction: column !important;
     height: 0 !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -1485,8 +1509,7 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
   }
 
   .dc-ai-app .dc-ai-clear-history {
-    flex: 0 0 auto;
-    margin: .45rem .65rem .65rem;
+    flex: 0 0 auto !important;
   }
 
   .dc-ai-app.dc-ai-history-collapsed .dc-ai-workspace-grid {
@@ -1502,16 +1525,36 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 
 @media (max-width: 760px) {
   .dc-ai-app .dc-ai-workspace-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
+  .dc-ai-app .dc-ai-chat-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 320px !important;
+  }
+
   .dc-ai-app .dc-ai-context-panel.dc-ai-history-panel {
-    width: 100%;
-    min-width: 0;
-    max-height: 320px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
     min-height: 180px !important;
+    max-height: 320px !important;
     margin-top: .7rem !important;
+    overflow: hidden !important;
+  }
+
+  .dc-ai-app .dc-ai-history-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
   }
 }
