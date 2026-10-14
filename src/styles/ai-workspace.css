@@ -1432,3 +1432,86 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-progress-empty { color:#9c97a8; font-size:.65rem; line-height:1.5; }
 .dc-ai-progress-save { width:100%; margin-top:.55rem; padding:.6rem .7rem; border:1px solid color-mix(in srgb,var(--ai-accent) 35%,#393743); border-radius:7px; background:color-mix(in srgb,var(--ai-accent) 12%,#25242b); color:#eeeaf7; font-size:.68rem; font-weight:650; cursor:pointer; }
 .dc-ai-progress-save:disabled { opacity:.55; cursor:wait; }
+
+
+/* Stabilize the right History / Saved Plans column after progress tracker additions. */
+@media (min-width: 761px) {
+  .dc-ai-app .dc-ai-workspace-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) !important;
+    width: 100%;
+    min-width: 0;
+    min-height: 0 !important;
+    height: calc(100dvh - 270px) !important;
+    max-height: calc(100dvh - 270px) !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+
+  .dc-ai-app .dc-ai-context-panel.dc-ai-history-panel {
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    align-self: stretch !important;
+  }
+
+  .dc-ai-app .dc-ai-history-heading {
+    flex: 0 0 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .dc-ai-app .dc-ai-history-heading > div,
+  .dc-ai-app .dc-ai-history-actions {
+    min-width: 0;
+  }
+
+  .dc-ai-app .dc-ai-history-actions {
+    flex: 0 0 auto;
+    gap: .35rem;
+  }
+
+  .dc-ai-app .dc-ai-history-list {
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .dc-ai-app .dc-ai-clear-history {
+    flex: 0 0 auto;
+    margin: .45rem .65rem .65rem;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-workspace-grid {
+    grid-template-columns: minmax(0, 1fr) 56px !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-context-panel.dc-ai-history-panel {
+    width: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .dc-ai-app .dc-ai-workspace-grid {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .dc-ai-app .dc-ai-context-panel.dc-ai-history-panel {
+    width: 100%;
+    min-width: 0;
+    max-height: 320px !important;
+    min-height: 180px !important;
+    margin-top: .7rem !important;
+  }
+}
