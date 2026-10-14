@@ -92,7 +92,7 @@ export const AIWorkspacePage: React.FC = () => {
         if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not load saved plans.');
         if (!cancelled) setSavedPlans(Array.isArray(data.plans) ? data.plans : []);
       } catch (error) {
-        if (!cancelled) setSavedPlansError(error instanceof Error ? error.message : 'Could not load saved plans.');
+        if (!cancelled) { setSavedPlansError(error instanceof Error ? error.message : 'Could not load saved plans.'); setShowSavedPlans(true); }
       }
     };
     void loadPlans();
@@ -121,6 +121,7 @@ export const AIWorkspacePage: React.FC = () => {
       setShowSavedPlans(true);
     } catch (error) {
       setSavedPlansError(error instanceof Error ? error.message : 'Could not save this plan.');
+      setShowSavedPlans(true);
     } finally {
       setSavingMessageIndex(null);
     }
