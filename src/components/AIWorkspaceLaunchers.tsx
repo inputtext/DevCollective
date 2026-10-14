@@ -42,8 +42,8 @@ const workspaces = [
 
 export const AIWorkspaceLaunchers: React.FC = () => {
   const openWorkspace = (id: string) => {
-    const opened = window.open(`/ai-workspace/${id}`, '_blank');
-    if (opened) opened.opener = null;
+    const opened = window.open(`/ai-workspace/${id}`, `devcollective-${id}`, 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes');
+    if (opened) { opened.opener = null; opened.focus(); }
     else window.location.href = `/ai-workspace/${id}`;
   };
 
