@@ -124,7 +124,6 @@ export function registerAiRoutes(
   app.post('/api/ai/study-buddy', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
     const history = normalizeHistory(req.body?.history);
-    const projectContext = normalizeProjectContext(req.body?.projectContext);
 
     if (!validateMessage(message)) {
       return res.status(400).json({ error: 'Enter a message of 1–3,000 characters.' });
@@ -132,10 +131,6 @@ export function registerAiRoutes(
     if (!history) {
       return res.status(400).json({ error: 'Conversation history is invalid or exceeds the allowed limits.' });
     }
-    if (!projectContext) {
-      return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits. Shorten the fields and try again.' });
-    }
-    const contextInstruction = PROJECT_MENTOR_SYSTEM_INSTRUCTION + formatProjectContext(projectContext);
 
     const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
@@ -177,11 +172,10 @@ export function registerAiRoutes(
       return res.json({ success: true, message: reply, provider: 'groq', fallback: Boolean(ai) });
     } catch (error) {
       console.error('[ai/study-buddy] Groq fallback failed:', error);
-      return res.status(502).json({
-        error: 'The AI tutor is temporarily unavailable from both providers. Please try again shortly.',
-      });
+      return res.status(502).json({ error: 'The AI tutor is temporarily unavailable from both providers. Please try again shortly.' });
     }
   });
+
   type ProjectContext = {
   name?: string;
   goal?: string;
@@ -234,6 +228,7 @@ const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor,
   app.post('/api/ai/project-mentor', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
     const history = normalizeHistory(req.body?.history);
+    const projectContext = normalizeProjectContext(req.body?.projectContext);
 
     if (!validateMessage(message)) {
       return res.status(400).json({ error: 'Enter a message of 1–3,000 characters.' });
@@ -241,6 +236,10 @@ const PROJECT_MENTOR_SYSTEM_INSTRUCTION = "You are DevCollective Project Mentor,
     if (!history) {
       return res.status(400).json({ error: 'Conversation history is invalid or exceeds the allowed limits.' });
     }
+    if (!projectContext) {
+      return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits. Shorten the fields and try again.' });
+    }
+    const contextInstruction = PROJECT_MENTOR_SYSTEM_INSTRUCTION + formatProjectContext(projectContext);
 
     const ai = dependencies.getGeminiClient();
     const groqApiKey = dependencies.getGroqApiKey();
