@@ -1396,3 +1396,22 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
   background: #322529;
   font-size: .78rem;
 }
+
+
+/* Give each Intelligence Studio destination a little breathing room. */
+.dc-ai-sidebar .dc-ai-tool-link {
+  margin-block: .3rem;
+  min-height: 42px;
+}
+.dc-ai-sidebar .dc-ai-brand-row + .dc-ai-tool-link {
+  margin-top: .55rem;
+}
+.dc-ai-sidebar .dc-ai-tool-link + .dc-ai-tool-link {
+  margin-top: .38rem;
+}
+.dc-ai-sidebar .dc-ai-tool-link:last-of-type {
+  margin-bottom: .6rem;
+}
+.dc-ai-sidebar .dc-ai-tool-link span {
+  line-height: 1.35;
+}
