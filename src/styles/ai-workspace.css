@@ -1195,3 +1195,12 @@ body:has(.dc-ai-app) {
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Hide the platform-level MESSAGES launcher only while an Intelligence Studio
+   workspace is mounted. It is rendered outside #root as a direct body child. */
+body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60]"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
