@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
@@ -66,6 +66,8 @@ export const AIWorkspacePage: React.FC = () => {
   const [showInfo, setShowInfo] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [requestError, setRequestError] = useState('');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const Icon = config.icon;
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
 
@@ -124,9 +126,9 @@ export const AIWorkspacePage: React.FC = () => {
   if (!valid) return <div className="dc-ai-auth-wall"><div className="dc-ai-auth-card"><CircleHelp size={28} /><h1>Workspace not found.</h1><p>This AI workspace link is not recognized.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective</button></div></div>;
 
   return (
-    <div className={`dc-ai-app dc-ai-theme-${config.accent}`}>
+    <div className={`dc-ai-app dc-ai-theme-${config.accent}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}`}>
       <aside className="dc-ai-sidebar">
-        <a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span>DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a>
+        <div className="dc-ai-brand-row"><a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span className="dc-ai-brand-copy">DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a><button className="dc-ai-collapse-button dc-ai-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand left sidebar" : "Collapse left sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
         
         {Object.entries(workspaceConfig).map(([id, item]) => {
           const ItemIcon = item.icon;
@@ -167,7 +169,7 @@ export const AIWorkspacePage: React.FC = () => {
             </section>
 
             <aside className="dc-ai-context-panel dc-ai-history-panel">
-              <div className="dc-ai-history-heading"><div><History size={16} /><h2>History</h2></div><span>{messages.filter((item) => item.role === 'user').length}/50</span></div>
+              <div className="dc-ai-history-heading"><div><History size={16} /><h2>History</h2></div><div className="dc-ai-history-actions"><span>{messages.filter((item) => item.role === 'user').length}/50</span><button className="dc-ai-collapse-button" type="button" onClick={() => setHistoryCollapsed((value) => !value)} aria-label={historyCollapsed ? "Expand right history panel" : "Collapse right history panel"} title={historyCollapsed ? "Expand history" : "Collapse history"}>{historyCollapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}</button></div></div>
               <div className="dc-ai-history-list">
                 {messages.filter((item) => item.role === 'user').length === 0 ? <div className="dc-ai-history-empty"><div className="dc-ai-history-empty-icon"><MessageSquareText size={18} /></div><strong>Your conversations</strong><p>Your prompts will appear here as you chat with {config.title}.</p></div> : messages.map((item, index) => item.role === 'user' ? <button type="button" className="dc-ai-history-item" key={index} onClick={() => { setDraft(item.text); }}><span className="dc-ai-history-item-icon"><MessageSquareText size={15} /></span><span><strong>{item.text.length > 34 ? item.text.slice(0, 34).trimEnd() + '…' : item.text}</strong><small>{config.title} · Prompt {messages.slice(0, index + 1).filter((entry) => entry.role === 'user').length}</small></span></button> : null)}
               </div>
