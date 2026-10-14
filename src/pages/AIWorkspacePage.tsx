@@ -1,0 +1,133 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, LockKeyhole, MessageSquareText, Plus, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
+type Message = { role: 'user' | 'system'; text: string };
+
+const workspaceConfig: Record<WorkspaceId, {
+  title: string; subtitle: string; label: string; number: string; icon: React.ElementType;
+  accent: string; greeting: string; prompt: string; suggestions: string[]; panelTitle: string;
+  panelDescription: string; panelItems: { title: string; detail: string }[];
+}> = {
+  'study-buddy': {
+    title: 'AI Study Buddy', subtitle: 'Make every study session count.', label: 'PERSONAL LEARNING', number: '01',
+    icon: BookOpen, accent: 'mint',
+    greeting: 'What are we learning today?',
+    prompt: 'Ask a concept, paste your notes, or tell me what you need to practise…',
+    suggestions: ['Explain operating system deadlocks simply', 'Quiz me on DBMS normalization', 'Build a 30-minute revision session'],
+    panelTitle: 'Your learning cockpit',
+    panelDescription: 'A focused space for understanding, recall, and steady progress.',
+    panelItems: [{ title: 'Learn', detail: 'Break concepts into clear steps' }, { title: 'Practise', detail: 'Recall questions and mini quizzes' }, { title: 'Reflect', detail: 'Identify what still feels unclear' }],
+  },
+  'project-mentor': {
+    title: 'Project Mentor Agent', subtitle: 'Turn ambitious ideas into shipped work.', label: 'PROJECT GUIDANCE', number: '02',
+    icon: FolderKanban, accent: 'violet',
+    greeting: 'What are you building?',
+    prompt: 'Describe your project, blocker, or next milestone…',
+    suggestions: ['Help me plan a production-ready MVP', 'Review my project milestones', 'Break a feature into implementation tasks'],
+    panelTitle: 'Project control room',
+    panelDescription: 'Keep scope, architecture, risks, and delivery connected.',
+    panelItems: [{ title: 'Plan', detail: 'Milestones with clear acceptance criteria' }, { title: 'Build', detail: 'Small, reviewable implementation steps' }, { title: 'Ship', detail: 'Release checks and risk tracking' }],
+  },
+  'debugging-practice': {
+    title: 'AI Debugging Practice', subtitle: 'Learn to reason through bugs, not guess.', label: 'DEBUGGING LAB', number: '03',
+    icon: Bug, accent: 'amber',
+    greeting: 'Ready to investigate a bug?',
+    prompt: 'Describe the bug, paste an error, or choose a practice challenge…',
+    suggestions: ['Start a JavaScript debugging challenge', 'Explain how to read a stack trace', 'Give me a bug with progressive hints'],
+    panelTitle: 'Debugging workbench',
+    panelDescription: 'A deliberate practice loop built around evidence and reasoning.',
+    panelItems: [{ title: 'Observe', detail: 'Read symptoms and reproduce the issue' }, { title: 'Hypothesize', detail: 'Test one explanation at a time' }, { title: 'Verify', detail: 'Confirm the fix with a regression test' }],
+  },
+  'community-guide': {
+    title: 'Personalized Community Guide', subtitle: 'Find your next useful connection.', label: 'COMMUNITY DISCOVERY', number: '04',
+    icon: Compass, accent: 'blue',
+    greeting: 'Where do you want to grow next?',
+    prompt: 'Tell me your goals, interests, or what kind of help you need…',
+    suggestions: ['Find beginner-friendly open-source tasks', 'Help me choose my next CSE learning path', 'Find the right kind of mentor for my goals'],
+    panelTitle: 'Your developer map',
+    panelDescription: 'A more relevant path through people, projects, and discussions.',
+    panelItems: [{ title: 'Discover', detail: 'Topics and conversations matching your goals' }, { title: 'Connect', detail: 'Peers and mentors with relevant experience' }, { title: 'Contribute', detail: 'Projects and discussions worth joining' }],
+  },
+};
+
+const isWorkspaceId = (value: string): value is WorkspaceId => value in workspaceConfig;
+
+export const AIWorkspacePage: React.FC = () => {
+  const { user, loadingAuth } = useAuth();
+  const workspaceId = window.location.pathname.split('/').filter(Boolean).at(-1) || '';
+  const valid = isWorkspaceId(workspaceId);
+  const config = valid ? workspaceConfig[workspaceId] : workspaceConfig['study-buddy'];
+  const [draft, setDraft] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [showInfo, setShowInfo] = useState(false);
+  const Icon = config.icon;
+  const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
+
+  const sendDraft = (value = draft) => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setMessages((current) => [...current, { role: 'user', text: trimmed }]);
+    setDraft('');
+    setShowInfo(true);
+  };
+
+  if (loadingAuth) return <div className="dc-ai-loading"><span className="dc-ai-loader" /><p>Opening your private workspace…</p></div>;
+
+  if (!user) return (
+    <div className="dc-ai-auth-wall">
+      <div className="dc-ai-auth-card"><LockKeyhole size={28} /><p className="dc-ai-eyebrow">DEVCOLLECTIVE / PRIVATE WORKSPACE</p><h1>Sign in to continue.</h1><p>This workspace uses your existing DevCollective account. Sign in first, then reopen the tool from your dashboard.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective <ArrowUpRight size={16} /></button></div>
+    </div>
+  );
+
+  if (!valid) return <div className="dc-ai-auth-wall"><div className="dc-ai-auth-card"><CircleHelp size={28} /><h1>Workspace not found.</h1><p>This AI workspace link is not recognized.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective</button></div></div>;
+
+  return (
+    <div className={`dc-ai-app dc-ai-theme-${config.accent}`}>
+      <aside className="dc-ai-sidebar">
+        <a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span>DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a>
+        <div className="dc-ai-sidebar-label">WORKSPACE</div>
+        <div className="dc-ai-current-tool"><div className="dc-ai-tool-icon"><Icon size={19} /></div><div><span>TOOL {config.number}</span><strong>{config.title}</strong></div></div>
+        <div className="dc-ai-sidebar-label dc-ai-sidebar-label-spaced">YOUR TOOLKIT</div>
+        {Object.entries(workspaceConfig).map(([id, item]) => {
+          const ItemIcon = item.icon;
+          return <button key={id} className={`dc-ai-tool-link ${id === workspaceId ? 'is-active' : ''}`} onClick={() => { window.location.href = `/ai-workspace/${id}`; }}><ItemIcon size={16} /><span>{item.title}</span><ChevronRight size={14} /></button>;
+        })}
+        <div className="dc-ai-sidebar-spacer" />
+        <div className="dc-ai-privacy-note"><ShieldCheck size={16} /><span><strong>Your workspace</strong><small>Private to your account</small></span></div>
+        <a href="/" className="dc-ai-back-link"><ArrowLeft size={15} /> Back to DevCollective</a>
+      </aside>
+
+      <main className="dc-ai-main">
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>INTELLIGENCE STUDIO</span><ChevronRight size={13} /><strong>{config.label}</strong></div><div className="dc-ai-topbar-right"><span className="dc-ai-preview-pill"><span /> UI PREVIEW</span><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <div className="dc-ai-content">
+          <div className="dc-ai-hero">
+            <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1><p>{config.subtitle}</p></div>
+            <div className="dc-ai-hero-art" aria-hidden="true"><div className="dc-ai-art-orbit dc-ai-art-orbit-one" /><div className="dc-ai-art-orbit dc-ai-art-orbit-two" /><div className="dc-ai-art-core"><Icon size={30} /></div><span className="dc-ai-art-spark dc-ai-art-spark-one">✳</span><span className="dc-ai-art-spark dc-ai-art-spark-two">✦</span></div>
+          </div>
+
+          <div className="dc-ai-workspace-grid">
+            <section className="dc-ai-chat-panel">
+              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div><strong>Workspace assistant</strong><span><i /> Ready for setup</span></div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); }}><Plus size={17} /></button></div>
+              <div className="dc-ai-conversation">
+                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>Start with one of these prompts, or write your own. Your request stays in this preview until the agent service is connected.</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className="dc-ai-user-message" key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. The next integration step will connect this workspace to its authenticated agent endpoint and approved DevCollective tools.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
+              </div>
+              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · Preview only</span><button type="submit" disabled={!draft.trim()} aria-label="Add prompt to preview"><Send size={16} /><span>Preview prompt</span></button></div></form>
+            </section>
+
+            <aside className="dc-ai-context-panel">
+              <div className="dc-ai-context-kicker"><Sparkles size={13} /> CONTEXT PANEL</div><h2>{config.panelTitle}</h2><p>{config.panelDescription}</p>
+              <div className="dc-ai-context-list">{config.panelItems.map((item, index) => <div className="dc-ai-context-item" key={item.title}><span className="dc-ai-context-index">0{index + 1}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div><ArrowUpRight size={14} /></div>)}</div>
+              <div className="dc-ai-next-step"><div className="dc-ai-next-step-icon"><Terminal size={17} /></div><div><strong>Coming next</strong><p>Authenticated agent connection, real responses, and context-aware actions.</p></div></div>
+              <div className="dc-ai-context-footer"><MessageSquareText size={14} /><span>Designed to work with your DevCollective account</span></div>
+            </aside>
+          </div>
+          <footer className="dc-ai-footer"><span>DEVCOLLECTIVE INTELLIGENCE STUDIO</span><span>PHASE 02 / WORKSPACE FOUNDATION</span><span>Built for student developers ↗</span></footer>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default AIWorkspacePage;
