@@ -226,7 +226,7 @@ export const AIWorkspacePage: React.FC = () => {
               {workspaceId === 'project-mentor' && (
                 <section className={`dc-ai-project-context${showProjectContext ? ' is-open' : ''}`}>
                   <button type="button" className="dc-ai-project-context-toggle" onClick={() => setShowProjectContext((value) => !value)} aria-expanded={showProjectContext}>
-                    <span><FolderKanban size={16} /><strong>Project context</strong><small>{Object.values(projectContext).some((value) => value.trim()) ? 'Details added' : 'Optional · helps tailor advice'}</small></span>
+                    <span><FolderKanban size={16} /><strong>Project context</strong><small>{Object.values(projectContext).some((value) => typeof value === 'string' && value.trim().length > 0) ? 'Details added' : 'Optional · helps tailor advice'}</small></span>
                     <ChevronRight size={16} className="dc-ai-project-context-chevron" />
                   </button>
                   {showProjectContext && (
