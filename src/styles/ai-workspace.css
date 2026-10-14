@@ -1558,3 +1558,47 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     overflow-y: auto !important;
   }
 }
+
+
+/* Smooth fixed-width history drawer: animate the grid track, not width:auto. */
+@media (min-width: 761px) {
+  .dc-ai-app .dc-ai-workspace-grid {
+    transition: grid-template-columns 300ms cubic-bezier(.22, 1, .36, 1) !important;
+  }
+
+  .dc-ai-app .dc-ai-context-panel.dc-ai-history-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    transition: none !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-workspace-grid {
+    grid-template-columns: minmax(0, 1fr) 56px !important;
+  }
+
+  .dc-ai-app:not(.dc-ai-history-collapsed) .dc-ai-workspace-grid {
+    grid-template-columns: minmax(0, 1fr) 280px !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-context-panel.dc-ai-history-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-heading {
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-ai-app .dc-ai-workspace-grid {
+    transition-duration: 0.01ms !important;
+  }
+}
