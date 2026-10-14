@@ -139,3 +139,22 @@
 @media(max-width:1150px) { .dc-ai-launcher-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dc-ai-workspace-grid { grid-template-columns:minmax(0,1fr); } .dc-ai-context-panel { min-height:320px; } }
 @media(max-width:760px) { .dc-ai-launchers-heading { align-items:flex-start; } .dc-ai-launchers-count { display:none; } .dc-ai-launcher-grid { grid-template-columns:1fr; } .dc-ai-launcher { min-height:215px; } .dc-ai-app { display:block; } .dc-ai-sidebar { position:relative; width:100%; height:auto; padding:.9rem; border-right:0; border-bottom:1px solid #262832; } .dc-ai-brand { margin-bottom:.2rem; } .dc-ai-sidebar-label,.dc-ai-current-tool,.dc-ai-sidebar-label-spaced,.dc-ai-privacy-note,.dc-ai-back-link,.dc-ai-sidebar-spacer { display:none; } .dc-ai-sidebar .dc-ai-tool-link { display:inline-flex; width:auto; max-width:calc(50% - .3rem); vertical-align:top; margin:.4rem .2rem 0 0; padding:.55rem; font-size:.66rem; } .dc-ai-tool-link > svg:last-child { display:none; } .dc-ai-topbar { min-height:52px; padding:0 1rem; font-size:.5rem; } .dc-ai-content { padding:1rem .75rem; } .dc-ai-hero { min-height:160px; padding:1.3rem; } .dc-ai-hero-art { width:95px; margin:0 -.5rem 0 0; transform:scale(.75); } .dc-ai-hero h1 { font-size:2rem; } .dc-ai-hero-copy > p { max-width:240px; font-size:.78rem; } .dc-ai-conversation { min-height:320px; padding:.85rem; } .dc-ai-composer { margin:.2rem .65rem .65rem; } .dc-ai-composer-footer { align-items:flex-start; } .dc-ai-composer-footer > span { max-width:50%; line-height:1.4; } .dc-ai-composer-footer > button span { display:none; } .dc-ai-context-panel { padding:1rem; } .dc-ai-footer { flex-direction:column; gap:.5rem; } }
 @media(prefers-reduced-motion:reduce) { .dc-ai-launcher { transition:none; } .dc-ai-loader { animation-duration:2s; } }
+
+
+/* Live Study Buddy states and assistant response treatment. */
+.dc-ai-preview-pill.is-connected { color: #b4ff72; }
+.dc-ai-preview-pill.is-connected > span { background: #b4ff72; box-shadow: 0 0 0 3px rgba(180,255,114,.12); }
+.dc-ai-panel-heading span i.is-ready { background: #b4ff72; }
+.dc-ai-panel-heading span i.is-pending { background: var(--ai-accent); animation: dc-ai-pulse 1s ease-in-out infinite; }
+.dc-ai-assistant-message > span { background: rgba(var(--ai-accent-rgb),.14); color: var(--ai-accent); }
+.dc-ai-assistant-message p { border-color: rgba(var(--ai-accent-rgb),.22); background: rgba(var(--ai-accent-rgb),.055); white-space: pre-wrap; }
+.dc-ai-thinking { display:flex; align-items:center; gap:.7rem; padding:.4rem .2rem; color:#a7adba; font-size:.74rem; }
+.dc-ai-thinking .dc-ai-loader { width:17px; height:17px; border-width:2px; border-top-color:var(--ai-accent); }
+.dc-ai-request-error { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; padding:.9rem; border:1px solid rgba(255,133,133,.35); border-radius:10px; background:rgba(255,100,100,.06); }
+.dc-ai-request-error strong { color:#ffb7b7; font-size:.75rem; }
+.dc-ai-request-error p { margin:.35rem 0 0; color:#c1a8a8; font-size:.72rem; line-height:1.55; overflow-wrap:anywhere; }
+.dc-ai-request-error button { flex:0 0 auto; padding:.45rem .65rem; border:1px solid #6b4145; border-radius:7px; background:#2a1a1d; color:#ffd5d5; font-size:.68rem; cursor:pointer; }
+.dc-ai-request-error button:disabled { opacity:.5; cursor:not-allowed; }
+.dc-ai-button-spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(16,18,13,.25); border-top-color:#10120d; border-radius:50%; animation:dc-ai-spin .8s linear infinite; }
+@keyframes dc-ai-pulse { 50% { opacity:.35; } }
+@media(prefers-reduced-motion:reduce) { .dc-ai-panel-heading span i.is-pending { animation:none; } }
