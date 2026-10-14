@@ -1071,3 +1071,127 @@ body:has(.dc-ai-app) {
     max-height: none;
   }
 }
+
+
+/* Smooth, deliberate collapse/expand motion for both workspace sidebars. */
+.dc-ai-sidebar,
+.dc-ai-history-panel,
+.dc-ai-workspace-grid,
+.dc-ai-sidebar .dc-ai-brand-copy,
+.dc-ai-sidebar .dc-ai-tool-link span,
+.dc-ai-sidebar .dc-ai-tool-link > svg:last-child,
+.dc-ai-sidebar .dc-ai-privacy-note span,
+.dc-ai-sidebar .dc-ai-back-link,
+.dc-ai-history-heading h2,
+.dc-ai-history-actions > span,
+.dc-ai-history-list,
+.dc-ai-clear-history {
+  transition:
+    width 280ms cubic-bezier(.22, 1, .36, 1),
+    min-width 280ms cubic-bezier(.22, 1, .36, 1),
+    max-width 280ms cubic-bezier(.22, 1, .36, 1),
+    flex-basis 280ms cubic-bezier(.22, 1, .36, 1),
+    padding 280ms cubic-bezier(.22, 1, .36, 1),
+    margin 280ms cubic-bezier(.22, 1, .36, 1),
+    opacity 180ms ease,
+    transform 280ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (min-width: 761px) {
+  .dc-ai-sidebar {
+    overflow-x: hidden;
+    transition: width 300ms cubic-bezier(.22, 1, .36, 1),
+      flex-basis 300ms cubic-bezier(.22, 1, .36, 1),
+      padding 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .dc-ai-sidebar .dc-ai-brand-copy,
+  .dc-ai-sidebar .dc-ai-tool-link span,
+  .dc-ai-sidebar .dc-ai-tool-link > svg:last-child,
+  .dc-ai-sidebar .dc-ai-privacy-note span {
+    display: block !important;
+    max-width: 180px;
+    opacity: 1;
+    transform: translateX(0);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .dc-ai-app.dc-ai-sidebar-collapsed .dc-ai-brand-copy,
+  .dc-ai-app.dc-ai-sidebar-collapsed .dc-ai-tool-link span,
+  .dc-ai-app.dc-ai-sidebar-collapsed .dc-ai-tool-link > svg:last-child,
+  .dc-ai-app.dc-ai-sidebar-collapsed .dc-ai-privacy-note span {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+  }
+
+  .dc-ai-sidebar .dc-ai-back-link {
+    display: flex !important;
+    max-height: 48px;
+    opacity: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .dc-ai-app.dc-ai-sidebar-collapsed .dc-ai-back-link {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .dc-ai-history-panel {
+    transition: width 300ms cubic-bezier(.22, 1, .36, 1),
+      min-width 300ms cubic-bezier(.22, 1, .36, 1),
+      max-width 300ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .dc-ai-history-heading h2,
+  .dc-ai-history-actions > span {
+    display: block !important;
+    max-width: 120px;
+    opacity: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-heading h2,
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-actions > span {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .dc-ai-history-list,
+  .dc-ai-clear-history {
+    display: block !important;
+    opacity: 1;
+    max-height: 1000px;
+    overflow: hidden;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-list,
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-clear-history {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-ai-sidebar,
+  .dc-ai-history-panel,
+  .dc-ai-workspace-grid,
+  .dc-ai-sidebar *,
+  .dc-ai-history-panel * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
