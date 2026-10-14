@@ -21,6 +21,52 @@ type GroqChatResponse = {
   choices?: Array<{ message?: { content?: string | null } }>;
 };
 
+async function generateWithGroq(
+  apiKey: string,
+  model: string,
+  history: ChatMessage[],
+  message: string,
+  systemInstruction: string,
+): Promise<string> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemInstruction },
+          ...history.map((item) => ({
+            role: item.role === 'model' ? 'assistant' : 'user',
+            content: item.text,
+          })),
+          { role: 'user', content: message.trim() },
+        ],
+        temperature: 0.6,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Groq request failed with HTTP ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`);
+    }
+
+    const data = await response.json() as GroqChatResponse;
+    const content = data.choices?.[0]?.message?.content?.trim();
+    if (!content) throw new Error('Groq returned an empty response.');
+    return content;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 const MAX_MESSAGE_CHARS = 3_000;
 const MAX_HISTORY_MESSAGES = 16;
 const MAX_HISTORY_CHARS = 16_000;
