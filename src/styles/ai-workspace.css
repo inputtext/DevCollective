@@ -289,3 +289,27 @@
   .dc-ai-context-panel.dc-ai-history-panel { min-height:180px; max-height:250px; border:1px solid #302f37; border-radius:9px; margin-top:.7rem; }
   .dc-ai-suggestions { grid-template-columns:1fr; }
 }
+
+/* Full-viewport workspace: no outer frame or page gutters. */
+html:has(.dc-ai-app), body:has(.dc-ai-app), #root:has(.dc-ai-app) {
+  width: 100%; min-width: 0; min-height: 100%;
+  margin: 0 !important; padding: 0 !important;
+}
+body:has(.dc-ai-app) { overflow: hidden; }
+.dc-ai-app {
+  width: 100%; height: 100vh; min-height: 100vh;
+  padding: 0 !important; margin: 0 !important; gap: 0;
+  overflow: hidden; background: #202025;
+}
+.dc-ai-sidebar { top: 0; height: 100vh; margin: 0 !important; border-radius: 0 !important; }
+.dc-ai-main {
+  width: 0; min-width: 0; height: 100vh; min-height: 100vh;
+  margin: 0 !important; border-radius: 0 !important;
+  overflow-y: auto; overflow-x: hidden;
+}
+@media(max-width:1050px) {
+  .dc-ai-sidebar, .dc-ai-main { margin: 0 !important; }
+}
+@media(max-width:760px) {
+  .dc-ai-app { height: 100vh; min-height: 100vh; overflow-y: auto; }
+}
