@@ -1602,3 +1602,57 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Keep the expand control visible in the collapsed History rail. */
+@media (min-width: 761px) {
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-context-panel.dc-ai-history-panel {
+    overflow: visible !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-heading {
+    display: flex !important;
+    flex: 0 0 56px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    padding: 8px 6px !important;
+    overflow: visible !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-heading > div:first-child,
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-saved-plans-toggle,
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-actions > span {
+    display: none !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-actions {
+    display: flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .dc-ai-app.dc-ai-history-collapsed .dc-ai-history-actions .dc-ai-collapse-button {
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 5 !important;
+  }
+}
