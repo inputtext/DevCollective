@@ -109,7 +109,7 @@ export const AIWorkspacePage: React.FC = () => {
     try {
       const token = await getToken();
       if (!token) throw new Error('Your session has expired. Please sign in again.');
-      const title = (projectContext.name.trim() || previousUserMessage.text.trim()).slice(0, 180) || 'Project plan';
+      const title = (projectContext.name.trim() ? `${projectContext.name.trim()} — ${previousUserMessage.text.trim()}` : previousUserMessage.text.trim()).slice(0, 180) || 'Project plan';
       const response = await fetch('/api/ai/project-mentor/plans', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
