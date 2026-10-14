@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
+import { useAuth as useClerkAuth } from '@clerk/react';
 import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, LockKeyhole, MessageSquareText, Plus, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
-type Message = { role: 'user' | 'system'; text: string };
+type Message = { role: 'user' | 'model'; text: string };
 
 const workspaceConfig: Record<WorkspaceId, {
   title: string; subtitle: string; label: string; number: string; icon: React.ElementType;
@@ -56,21 +57,59 @@ const isWorkspaceId = (value: string): value is WorkspaceId => value in workspac
 
 export const AIWorkspacePage: React.FC = () => {
   const { user, loadingAuth } = useAuth();
+  const { getToken } = useClerkAuth();
   const workspaceId = window.location.pathname.split('/').filter(Boolean).at(-1) || '';
   const valid = isWorkspaceId(workspaceId);
   const config = valid ? workspaceConfig[workspaceId] : workspaceConfig['study-buddy'];
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [showInfo, setShowInfo] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [requestError, setRequestError] = useState('');
   const Icon = config.icon;
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
 
+  const requestStudyBuddy = async (message: string, history: Message[]) => {
+    setIsSending(true);
+    setRequestError('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again and retry.');
+      const response = await fetch('/api/ai/study-buddy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message, history: history.slice(-16).map(({ role, text }) => ({ role, text })) }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The Study Buddy request failed. Please try again.');
+      if (typeof data.message !== 'string' || !data.message.trim()) throw new Error('The Study Buddy returned an invalid response. Please retry.');
+      setMessages((current) => [...current, { role: 'model', text: data.message.trim() }]);
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const sendDraft = (value = draft) => {
     const trimmed = value.trim();
-    if (!trimmed) return;
-    setMessages((current) => [...current, { role: 'user', text: trimmed }]);
+    if (!trimmed || isSending) return;
     setDraft('');
+    setRequestError('');
+    if (workspaceId === 'study-buddy') {
+      setMessages((current) => [...current, { role: 'user', text: trimmed }]);
+      void requestStudyBuddy(trimmed, messages.slice(-16));
+      return;
+    }
+    setMessages((current) => [...current, { role: 'user', text: trimmed }]);
     setShowInfo(true);
+  };
+
+  const retryLastMessage = () => {
+    if (isSending) return;
+    const lastUserIndex = messages.map((message) => message.role).lastIndexOf('user');
+    if (lastUserIndex < 0) return;
+    void requestStudyBuddy(messages[lastUserIndex].text, messages.slice(0, lastUserIndex).slice(-16));
   };
 
   if (loadingAuth) return <div className="dc-ai-loading"><span className="dc-ai-loader" /><p>Opening your private workspace…</p></div>;
@@ -100,7 +139,7 @@ export const AIWorkspacePage: React.FC = () => {
       </aside>
 
       <main className="dc-ai-main">
-        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>INTELLIGENCE STUDIO</span><ChevronRight size={13} /><strong>{config.label}</strong></div><div className="dc-ai-topbar-right"><span className="dc-ai-preview-pill"><span /> UI PREVIEW</span><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>INTELLIGENCE STUDIO</span><ChevronRight size={13} /><strong>{config.label}</strong></div><div className="dc-ai-topbar-right"><span className="dc-ai-preview-pill"><span /> {workspaceId === "study-buddy" ? "AI CONNECTED" : "UI PREVIEW"}</span><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
             <div className="dc-ai-hero-copy"><div className="dc-ai-eyebrow"><span>{config.number}</span> / {config.label}</div><h1>{config.title}<span>.</span></h1><p>{config.subtitle}</p></div>
@@ -109,17 +148,17 @@ export const AIWorkspacePage: React.FC = () => {
 
           <div className="dc-ai-workspace-grid">
             <section className="dc-ai-chat-panel">
-              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div><strong>Workspace assistant</strong><span><i /> Ready for setup</span></div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); }}><Plus size={17} /></button></div>
+              <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div><strong>Workspace assistant</strong><span><i /> {isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Gemini connected" : "Preview mode"}</span></div><button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); }}><Plus size={17} /></button></div>
               <div className="dc-ai-conversation">
-                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>Start with one of these prompts, or write your own. Your request stays in this preview until the agent service is connected.</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className="dc-ai-user-message" key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. The next integration step will connect this workspace to its authenticated agent endpoint and approved DevCollective tools.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
+                {messages.length === 0 ? <div className="dc-ai-empty-state"><div className="dc-ai-empty-icon"><WandSparkles size={24} /></div><h2>{config.greeting}</h2><p>{workspaceId === "study-buddy" ? "Ask a question and get a real, step-by-step response from your AI tutor." : "Start with one of these prompts, or write your own. This workspace is still a UI preview."}</p><div className="dc-ai-suggestions">{config.suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => sendDraft(suggestion)}>{suggestion}<ArrowUpRight size={14} /></button>)}</div></div> : <div className="dc-ai-message-list">{messages.map((message, index) => <div className={"dc-ai-user-message " + (message.role === "model" ? "dc-ai-assistant-message" : "")} key={`${message.role}-${index}`}><span>{message.role === 'user' ? initials : 'AI'}</span><p>{message.text}</p></div>)}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. The next integration step will connect this workspace to its authenticated agent endpoint and approved DevCollective tools.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}</div>}
               </div>
-              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · Preview only</span><button type="submit" disabled={!draft.trim()} aria-label="Add prompt to preview"><Send size={16} /><span>Preview prompt</span></button></div></form>
+              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={config.prompt} rows={3} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : "Preview prompt"}</span></button></div></form>
             </section>
 
             <aside className="dc-ai-context-panel">
               <div className="dc-ai-context-kicker"><Sparkles size={13} /> CONTEXT PANEL</div><h2>{config.panelTitle}</h2><p>{config.panelDescription}</p>
               <div className="dc-ai-context-list">{config.panelItems.map((item, index) => <div className="dc-ai-context-item" key={item.title}><span className="dc-ai-context-index">0{index + 1}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div><ArrowUpRight size={14} /></div>)}</div>
-              <div className="dc-ai-next-step"><div className="dc-ai-next-step-icon"><Terminal size={17} /></div><div><strong>Coming next</strong><p>Authenticated agent connection, real responses, and context-aware actions.</p></div></div>
+              <div className="dc-ai-next-step"><div className="dc-ai-next-step-icon"><Terminal size={17} /></div><div><strong>{workspaceId === "study-buddy" ? "Study Buddy online" : "Coming next"}</strong><p>{workspaceId === "study-buddy" ? "Responses use the authenticated DevCollective AI endpoint." : "Authenticated agent connection, real responses, and context-aware actions."}</p></div></div>
               <div className="dc-ai-context-footer"><MessageSquareText size={14} /><span>Designed to work with your DevCollective account</span></div>
             </aside>
           </div>
