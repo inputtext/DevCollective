@@ -874,3 +874,58 @@ body:has(.dc-ai-app) {
     overflow-y: auto !important;
   }
 }
+
+
+/* Make the conversation scrollbar visibly available for drag-to-scroll. */
+@media (min-width: 761px) {
+  .dc-ai-conversation {
+    overflow-y: scroll !important;
+    scrollbar-width: auto !important;
+    scrollbar-color: #777381 #292830 !important;
+    padding-right: 1rem;
+  }
+
+  .dc-ai-conversation::-webkit-scrollbar {
+    width: 14px !important;
+    display: block !important;
+  }
+
+  .dc-ai-conversation::-webkit-scrollbar-track {
+    background: #292830 !important;
+    border-left: 1px solid #3c3945;
+    border-radius: 8px;
+  }
+
+  .dc-ai-conversation::-webkit-scrollbar-thumb {
+    min-height: 36px;
+    background: #777381 !important;
+    border: 3px solid #292830;
+    border-radius: 10px;
+  }
+
+  .dc-ai-conversation::-webkit-scrollbar-thumb:hover {
+    background: #aaa5b6 !important;
+  }
+
+  .dc-ai-history-list {
+    overflow-y: scroll !important;
+    scrollbar-width: auto !important;
+    scrollbar-color: #777381 #292830 !important;
+  }
+
+  .dc-ai-history-list::-webkit-scrollbar {
+    width: 12px !important;
+    display: block !important;
+  }
+
+  .dc-ai-history-list::-webkit-scrollbar-track {
+    background: #292830 !important;
+    border-radius: 8px;
+  }
+
+  .dc-ai-history-list::-webkit-scrollbar-thumb {
+    background: #777381 !important;
+    border: 2px solid #292830;
+    border-radius: 10px;
+  }
+}
