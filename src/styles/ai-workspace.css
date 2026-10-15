@@ -1685,5 +1685,25 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-markdown input[type="checkbox"] { margin-right: .45rem; accent-color: var(--ai-accent, #8ee4c1); }
 .dc-ai-mermaid { max-width: 100%; margin: .9rem 0 1rem; padding: .75rem; overflow-x: auto; border: 1px solid #393844; border-radius: 10px; background: #19191f; }
 .dc-ai-mermaid svg { display: block; min-width: 280px; max-width: 100%; height: auto; margin-inline: auto; }
+/* Mermaid may emit HTML labels inside foreignObject; keep chat paragraph styles out of diagram nodes. */
+.dc-ai-mermaid foreignObject,
+.dc-ai-mermaid foreignObject div,
+.dc-ai-mermaid foreignObject span,
+.dc-ai-mermaid foreignObject p {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  text-align: center;
+  overflow: visible;
+}
 .dc-ai-diagram-loading { margin: .8rem 0; padding: .8rem; border: 1px dashed #45424f; border-radius: 8px; color: #aaa5b7; font-size: .8rem; }
 .dc-ai-user-text { white-space: pre-wrap; overflow-wrap: anywhere; }
