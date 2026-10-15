@@ -1926,3 +1926,43 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 @media (prefers-reduced-motion: reduce) {
   .dc-ai-app[class*="dc-ai-wallpaper-"]::before { animation: none !important; will-change: auto; }
 }
+
+
+/* Slow breathing effect layered over the ambient wallpaper drift. */
+@keyframes dc-ai-ambient-breathe {
+  0%, 100% { opacity: .82; }
+  50% { opacity: 1; }
+}
+.dc-ai-app[class*="dc-ai-wallpaper-"]::before {
+  animation-name: dc-ai-ambient-drift-one, dc-ai-ambient-breathe;
+  animation-duration: 26s, 9s;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+}
+.dc-ai-wallpaper-ocean::before,
+.dc-ai-wallpaper-mesh::before {
+  animation-name: dc-ai-ambient-drift-two, dc-ai-ambient-breathe;
+  animation-duration: 30s, 10s;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+}
+.dc-ai-wallpaper-dusk::before {
+  animation-name: dc-ai-ambient-drift-one, dc-ai-ambient-breathe;
+  animation-duration: 27s, 9.5s;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+}
+.dc-ai-wallpaper-aurora::before {
+  animation-name: dc-ai-ambient-drift-one, dc-ai-ambient-breathe;
+  animation-duration: 26s, 8.5s;
+  animation-timing-function: ease-in-out, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+}
+.dc-ai-wallpaper-none::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dc-ai-app[class*="dc-ai-wallpaper-"]::before { animation: none !important; will-change: auto; }
+}
