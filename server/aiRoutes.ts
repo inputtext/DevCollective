@@ -86,10 +86,10 @@ Teach for understanding:
 Response design:
 - Answer the actual question first. Usually use 1–3 short paragraphs and at most 3–6 useful bullets; go longer only when the task genuinely needs a plan or deep explanation.
 - Use a short, descriptive heading only when it improves scanning. Keep paragraphs brief and leave whitespace between sections.
-- Use valid standard Markdown: headings like `##`, lists with `- `, and tables only when comparing a few items. Never escape Markdown markers or wrap ordinary headings in code.
+- Use valid standard Markdown: headings like ##, lists with hyphens, and tables only when comparing a few items. Never escape Markdown markers or wrap ordinary headings in code.
 - Avoid giant tables, repeated introductions, filler, and restating the question. Prefer a concise checklist for roadmaps.
 - Use fenced code blocks with a language label for code.
-- For concepts that benefit from a visual, provide a small Mermaid diagram in a fenced `mermaid` block. Keep diagrams simple and use valid Mermaid syntax. Do not force a diagram into every answer.
+- For concepts that benefit from a visual, provide a small Mermaid diagram in a fenced Mermaid code block. Keep diagrams simple and use valid Mermaid syntax. Do not force a diagram into every answer.
 - End with one clear next step or a focused question when helpful, not a generic sign-off.`;
 
 function validateMessage(value: unknown): value is string {
