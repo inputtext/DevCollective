@@ -11,6 +11,7 @@ type ProgressTask = { id: string; title: string; status: 'not_started' | 'in_pro
 type ProgressMilestone = { id: string; title: string; tasks: ProgressTask[] };
 type PlanProgress = { milestones: ProgressMilestone[] };
 type SavedProjectPlan = { id: string; title: string; project_context: ProjectContext; plan_content: string; progress?: PlanProgress; created_at: string; updated_at: string };
+type SavedProjectConversation = { id: string; title: string; project_context: ProjectContext; messages: Message[]; created_at: string; updated_at: string };
 const EMPTY_PROJECT_CONTEXT: ProjectContext = { name: '', goal: '', techStack: '', stage: '', deadline: '', blocker: '' };
 
 const workspaceConfig: Record<WorkspaceId, {
@@ -77,6 +78,10 @@ export const AIWorkspacePage: React.FC = () => {
   const [showProjectContext, setShowProjectContext] = useState(false);
   const [savedPlans, setSavedPlans] = useState<SavedProjectPlan[]>([]);
   const [showSavedPlans, setShowSavedPlans] = useState(false);
+  const [savedConversations, setSavedConversations] = useState<SavedProjectConversation[]>([]);
+  const [showSavedConversations, setShowSavedConversations] = useState(false);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [savingConversation, setSavingConversation] = useState(false);
   const [savingMessageIndex, setSavingMessageIndex] = useState<number | null>(null);
   const [savedPlansError, setSavedPlansError] = useState('');
   const [activePlanId, setActivePlanId] = useState<string | null>(null);
@@ -106,6 +111,69 @@ export const AIWorkspacePage: React.FC = () => {
     return () => { cancelled = true; };
   }, [workspaceId, user, getToken]);
 
+  useEffect(() => {
+    if (workspaceId !== 'project-mentor' || !user) return;
+    let cancelled = false;
+    const loadConversations = async () => {
+      try {
+        const token = await getToken();
+        if (!token) return;
+        const response = await fetch('/api/ai/project-mentor/conversations', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not load saved conversations.');
+        if (!cancelled) setSavedConversations(Array.isArray(data.conversations) ? data.conversations : []);
+      } catch (error) {
+        if (!cancelled) setSavedPlansError(error instanceof Error ? error.message : 'Could not load saved conversations.');
+      }
+    };
+    void loadConversations();
+    return () => { cancelled = true; };
+  }, [workspaceId, user, getToken]);
+
+  const saveConversation = async () => {
+    if (workspaceId !== 'project-mentor' || messages.length === 0 || isSending || savingConversation) return;
+    setSavingConversation(true);
+    setSavedPlansError('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
+      const firstPrompt = messages.find((item) => item.role === 'user')?.text.trim() || 'Project conversation';
+      const title = (projectContext.name.trim() ? `${projectContext.name.trim()} — ${firstPrompt}` : firstPrompt).slice(0, 180) || 'Project conversation';
+      const payload = { title, messages: messages.slice(-100), projectContext };
+      const endpoint = activeConversationId ? `/api/ai/project-mentor/conversations/${encodeURIComponent(activeConversationId)}` : '/api/ai/project-mentor/conversations';
+      const response = await fetch(endpoint, { method: activeConversationId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.conversation) throw new Error(typeof data.error === 'string' ? data.error : 'Could not save this conversation.');
+      const saved = data.conversation as SavedProjectConversation;
+      setActiveConversationId(saved.id);
+      setSavedConversations((current) => [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 50));
+      setShowSavedConversations(true);
+      setShowSavedPlans(false);
+    } catch (error) {
+      setSavedPlansError(error instanceof Error ? error.message : 'Could not save this conversation.');
+    } finally {
+      setSavingConversation(false);
+    }
+  };
+
+  const openSavedConversation = async (conversationId: string) => {
+    setSavedPlansError('');
+    try {
+      const token = await getToken();
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
+      const response = await fetch(`/api/ai/project-mentor/conversations/${encodeURIComponent(conversationId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.conversation) throw new Error(typeof data.error === 'string' ? data.error : 'Could not open this conversation.');
+      const conversation = data.conversation as SavedProjectConversation;
+      setMessages(Array.isArray(conversation.messages) ? conversation.messages : []);
+      setProjectContext({ ...EMPTY_PROJECT_CONTEXT, ...(conversation.project_context || {}) });
+      setActiveConversationId(conversation.id);
+      setDraft(''); setRequestError(''); setShowInfo(false);
+      setShowSavedConversations(true); setShowSavedPlans(false);
+    } catch (error) {
+      setSavedPlansError(error instanceof Error ? error.message : 'Could not open this conversation.');
+    }
+  };
   const savePlan = async (messageIndex: number) => {
     const planMessage = messages[messageIndex];
     if (workspaceId !== 'project-mentor' || !planMessage || planMessage.role !== 'model' || savingMessageIndex !== null) return;
