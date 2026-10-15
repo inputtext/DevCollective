@@ -341,7 +341,7 @@ export const AIWorkspacePage: React.FC = () => {
             <div className="dc-ai-hero-art" aria-hidden="true"><div className="dc-ai-art-orbit dc-ai-art-orbit-one" /><div className="dc-ai-art-orbit dc-ai-art-orbit-two" /><div className="dc-ai-art-core"><Icon size={30} /></div><span className="dc-ai-art-spark dc-ai-art-spark-one">✳</span><span className="dc-ai-art-spark dc-ai-art-spark-two">✦</span></div>
           </div>
 
-          <div className={`dc-ai-workspace-grid${workspaceId === 'study-buddy' ? ' dc-ai-workspace-grid-no-history' : ''}`}>
+          <div className="dc-ai-workspace-grid">
             <section className="dc-ai-chat-panel">
               <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div className="dc-ai-assistant-title"><strong>{workspaceId === "study-buddy" ? "Study Buddy" : config.title}</strong>{(workspaceId === "debugging-practice" || workspaceId === "community-guide") && <small>PREVIEW</small>}{isSending && <span className="dc-ai-thinking-label">Thinking…</span>}</div>{workspaceId === 'project-mentor' && messages.length > 0 && <button type="button" className="dc-ai-save-conversation-button" onClick={() => void saveConversation()} disabled={isSending || savingConversation}>{savingConversation ? 'Saving…' : activeConversationId ? 'Save changes' : 'Save conversation'}</button>}<button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); setActiveConversationId(null); setShowSavedConversations(false); setShowSavedPlans(false); }} disabled={isSending}><Plus size={17} /></button></div>
               {workspaceId === 'project-mentor' && (
