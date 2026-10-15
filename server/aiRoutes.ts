@@ -284,7 +284,7 @@ export function registerAiRoutes(
     }
     let totalChars = 0;
     for (const message of messages) {
-      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > MAX_MESSAGE_CHARS) {
+      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > (message.role === 'user' ? MAX_MESSAGE_CHARS : 20000)) {
         return res.status(400).json({ error: 'Each conversation message must have a valid role and non-empty text of at most 3,000 characters.' });
       }
       totalChars += message.text.length;
@@ -333,7 +333,7 @@ export function registerAiRoutes(
     }
     let totalChars = 0;
     for (const message of messages) {
-      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > MAX_MESSAGE_CHARS) {
+      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > (message.role === 'user' ? MAX_MESSAGE_CHARS : 20000)) {
         return res.status(400).json({ error: 'Each conversation message must have a valid role and non-empty text of at most 3,000 characters.' });
       }
       totalChars += message.text.length;
