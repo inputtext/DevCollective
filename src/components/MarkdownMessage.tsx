@@ -14,7 +14,7 @@ const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ source }) => {
     let cancelled = false;
     const render = async () => {
       try {
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark', fontFamily: 'Inter, ui-sans-serif, system-ui' });
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark', fontFamily: 'Inter, ui-sans-serif, system-ui', flowchart: { htmlLabels: false } });
         const result = await mermaid.render(`dc-mermaid-${generatedId}`, source.trim());
         if (!cancelled) { setSvg(result.svg); setError(false); }
       } catch {
