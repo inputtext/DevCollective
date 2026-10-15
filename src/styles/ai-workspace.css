@@ -1966,3 +1966,31 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 @media (prefers-reduced-motion: reduce) {
   .dc-ai-app[class*="dc-ai-wallpaper-"]::before { animation: none !important; will-change: auto; }
 }
+
+/* Phase 3 — hands-on AI Debugging Practice lab */
+.dc-debug-lab { min-width: 0; padding: clamp(1rem, 2vw, 1.6rem); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: rgba(23,24,30,.86); color: #f3f4f6; }
+.dc-debug-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.4rem; }
+.dc-debug-eyebrow { display:inline-flex; align-items:center; gap:.45rem; color:#b8f66b; font-size:.68rem; font-weight:800; letter-spacing:.12em; }
+.dc-debug-header h2 { margin:.5rem 0 .4rem; font-size:clamp(1.5rem,2.7vw,2.2rem); letter-spacing:-.045em; font-weight:800; }
+.dc-debug-header h2 span { color:#b8f66b; }
+.dc-debug-header p,.dc-debug-challenge-summary p,.dc-debug-expectation p,.dc-debug-feedback p,.dc-debug-verification p,.dc-debug-explanation p { margin:.35rem 0 0; color:#b3b5c0; line-height:1.6; }
+.dc-debug-safe { display:flex; align-items:center; gap:.55rem; padding:.7rem .8rem; border:1px solid rgba(184,246,107,.2); border-radius:12px; color:#b8f66b; font-size:.72rem; flex-shrink:0; }
+.dc-debug-safe span { color:#a8abb7; line-height:1.5; }.dc-debug-safe strong { color:#e8eaf0; }
+.dc-debug-challenge-select { display:grid; gap:.45rem; margin-bottom:1rem; }.dc-debug-challenge-select label { color:#aeb1bc; font-size:.78rem; font-weight:700; }
+.dc-debug-challenge-select select { width:100%; min-width:0; padding:.75rem .85rem; color:#f3f4f6; background:#202128; border:1px solid #3b3d47; border-radius:10px; }
+.dc-debug-challenge-summary { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding:1rem; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:13px; }
+.dc-debug-topic,.dc-debug-difficulty { display:inline-flex; margin-right:.45rem; padding:.2rem .5rem; border-radius:999px; font-size:.67rem; font-weight:700; background:rgba(184,246,107,.1); color:#c5fa8c; }
+.dc-debug-difficulty.intermediate { color:#ffd38b; background:rgba(255,190,90,.12); }
+.dc-debug-challenge-summary h3 { margin:.7rem 0 .3rem; font-size:1.15rem; font-weight:800; }.dc-debug-attempts { display:grid; text-align:right; flex-shrink:0; }.dc-debug-attempts strong { font-size:1.4rem; }.dc-debug-attempts span { color:#9699a6; font-size:.7rem; }
+.dc-debug-expectation { margin:1rem 0; padding:.8rem 1rem; border-left:3px solid #b8f66b; background:rgba(184,246,107,.055); border-radius:0 9px 9px 0; }.dc-debug-expectation strong { font-size:.78rem; }
+.dc-debug-editor-heading,.dc-debug-editor-heading>div { display:flex; align-items:center; gap:.55rem; }.dc-debug-editor-heading { justify-content:space-between; margin:.8rem 0 .55rem; }.dc-debug-editor-heading>div { color:#dfe1e8; }.dc-debug-editor-heading>div span { padding:.18rem .4rem; color:#a4a7b3; background:#292a32; border-radius:5px; font-size:.67rem; }.dc-debug-editor-heading button,.dc-debug-actions button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.65rem .8rem; color:#dfe1e8; background:#272831; border:1px solid #3a3b45; border-radius:9px; font-size:.78rem; font-weight:700; }
+.dc-debug-code-editor { display:block; width:100%; min-height:210px; resize:vertical; padding:1rem; color:#e3f3d3; background:#14151b; border:1px solid #373943; border-radius:11px; font:.85rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; white-space:pre; overflow:auto; }
+.dc-debug-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin:.8rem 0 1rem; }.dc-debug-actions button:disabled { opacity:.5; cursor:not-allowed; }.dc-debug-actions .dc-debug-primary { color:#17210e; background:#b8f66b; border-color:#b8f66b; }
+.dc-debug-feedback,.dc-debug-verification { margin-top:.8rem; padding:1rem; border-radius:11px; display:flex; align-items:flex-start; gap:.7rem; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); }.dc-debug-feedback>svg { flex-shrink:0; margin-top:.15rem; color:#b8f66b; }.dc-debug-feedback strong { font-size:.83rem; }
+.dc-debug-verification { display:block; }.dc-debug-verification.is-passed { border-color:rgba(184,246,107,.35); background:rgba(184,246,107,.055); }.dc-debug-verification.is-failed { border-color:rgba(255,172,115,.3); }.dc-debug-verification-title { display:flex; align-items:center; gap:.55rem; }.is-passed .dc-debug-verification-title { color:#c5fa8c; }.is-failed .dc-debug-verification-title { color:#ffbd92; }
+.dc-debug-verification ul { display:grid; gap:.5rem; padding:0; margin:1rem 0 0; list-style:none; }.dc-debug-verification li { display:flex; align-items:center; gap:.5rem; color:#c8cad3; font-size:.8rem; }.dc-debug-verification li svg { flex-shrink:0; }.dc-debug-verification li svg.lucide-circle-check { color:#b8f66b; }
+.dc-debug-explanation { margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.1); }.dc-debug-solution { margin-top:1rem; }.dc-debug-solution summary { display:flex; align-items:center; gap:.35rem; cursor:pointer; font-size:.8rem; font-weight:700; }.dc-debug-solution pre { overflow:auto; padding:.8rem; border-radius:8px; background:#14151b; color:#d7efc3; font-size:.78rem; line-height:1.6; }
+.dc-debug-loading,.dc-debug-empty { display:flex; align-items:center; gap:.7rem; padding:2rem; color:#c7c9d2; }.dc-debug-error { display:flex; align-items:center; gap:.6rem; margin-bottom:1rem; padding:.8rem; border-radius:9px; background:rgba(255,100,100,.09); border:1px solid rgba(255,100,100,.25); color:#ffb6b6; font-size:.82rem; }
+.dc-debug-spin { animation:dc-debug-spin 1s linear infinite; }@keyframes dc-debug-spin { to { transform:rotate(360deg); } }
+@media(max-width:700px) { .dc-debug-header { flex-direction:column; }.dc-debug-safe { align-self:flex-start; }.dc-debug-actions button { flex:1 1 42%; }.dc-debug-challenge-summary { padding:.8rem; } }
+@media(prefers-reduced-motion:reduce) { .dc-debug-spin { animation:none; } }
