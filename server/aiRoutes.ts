@@ -256,6 +256,122 @@ export function registerAiRoutes(
     }
   });
 
+  // Saved Project Mentor conversations are separate from generated plans.
+  app.get('/api/ai/project-mentor/conversations', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project Mentor conversation storage is not configured. Apply the Project Mentor conversations migration.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_conversations')
+        .select('id,title,project_context,messages,created_at,updated_at')
+        .eq('clerk_user_id', userId).order('updated_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      return res.json({ conversations: data || [] });
+    } catch (error) {
+      console.error('[ai/project-mentor/conversations] Could not list conversations:', error);
+      return res.status(500).json({ error: 'Could not load saved conversations. Ensure the Project Mentor conversations migration has been applied.' });
+    }
+  });
+
+  app.post('/api/ai/project-mentor/conversations', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project Mentor conversation storage is not configured. Apply the Project Mentor conversations migration.' });
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const messages = req.body?.messages;
+    const context = req.body?.projectContext;
+    if (!title || title.length > 180 || !Array.isArray(messages) || messages.length < 1 || messages.length > 100 || !context || typeof context !== 'object' || Array.isArray(context)) {
+      return res.status(400).json({ error: 'Provide a title, project context, and between 1 and 100 conversation messages.' });
+    }
+    let totalChars = 0;
+    for (const message of messages) {
+      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > MAX_MESSAGE_CHARS) {
+        return res.status(400).json({ error: 'Each conversation message must have a valid role and non-empty text of at most 3,000 characters.' });
+      }
+      totalChars += message.text.length;
+      if (totalChars > 30000) return res.status(400).json({ error: 'Conversation content exceeds the 30,000 character limit.' });
+    }
+    const normalizedContext = normalizeProjectContext(context);
+    if (!normalizedContext) return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_conversations')
+        .insert({ clerk_user_id: userId, title, project_context: normalizedContext, messages })
+        .select('id,title,project_context,messages,created_at,updated_at').single();
+      if (error) throw error;
+      return res.status(201).json({ success: true, conversation: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/conversations] Could not save conversation:', error);
+      return res.status(500).json({ error: 'Could not save this conversation. Ensure the Project Mentor conversations migration has been applied.' });
+    }
+  });
+
+  app.get('/api/ai/project-mentor/conversations/:conversationId', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project Mentor conversation storage is not configured.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_conversations')
+        .select('id,title,project_context,messages,created_at,updated_at')
+        .eq('clerk_user_id', userId).eq('id', req.params.conversationId).maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved conversation not found.' });
+      return res.json({ conversation: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/conversations] Could not load conversation:', error);
+      return res.status(500).json({ error: 'Could not load this saved conversation.' });
+    }
+  });
+
+  app.patch('/api/ai/project-mentor/conversations/:conversationId', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project Mentor conversation storage is not configured.' });
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const messages = req.body?.messages;
+    const context = req.body?.projectContext;
+    if (!title || title.length > 180 || !Array.isArray(messages) || messages.length < 1 || messages.length > 100 || !context || typeof context !== 'object' || Array.isArray(context)) {
+      return res.status(400).json({ error: 'Provide a title, project context, and between 1 and 100 conversation messages.' });
+    }
+    let totalChars = 0;
+    for (const message of messages) {
+      if (!message || !['user', 'model'].includes(message.role) || typeof message.text !== 'string' || !message.text.trim() || message.text.length > MAX_MESSAGE_CHARS) {
+        return res.status(400).json({ error: 'Each conversation message must have a valid role and non-empty text of at most 3,000 characters.' });
+      }
+      totalChars += message.text.length;
+      if (totalChars > 30000) return res.status(400).json({ error: 'Conversation content exceeds the 30,000 character limit.' });
+    }
+    const normalizedContext = normalizeProjectContext(context);
+    if (!normalizedContext) return res.status(400).json({ error: 'Project context is invalid or exceeds the allowed limits.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_conversations')
+        .update({ title, project_context: normalizedContext, messages, updated_at: new Date().toISOString() })
+        .eq('clerk_user_id', userId).eq('id', req.params.conversationId)
+        .select('id,title,project_context,messages,created_at,updated_at').maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved conversation not found.' });
+      return res.json({ success: true, conversation: data });
+    } catch (error) {
+      console.error('[ai/project-mentor/conversations] Could not update conversation:', error);
+      return res.status(500).json({ error: 'Could not update this saved conversation.' });
+    }
+  });
+
+  app.delete('/api/ai/project-mentor/conversations/:conversationId', requireAuth, async (req: Request, res: Response) => {
+    const db = dependencies.supabaseAdmin;
+    if (!db) return res.status(503).json({ error: 'Project Mentor conversation storage is not configured.' });
+    const userId = (req as any).authUserId as string;
+    try {
+      const { data, error } = await db.from('devcollective_project_mentor_conversations')
+        .delete().eq('clerk_user_id', userId).eq('id', req.params.conversationId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({ error: 'Saved conversation not found.' });
+      return res.json({ success: true });
+    } catch (error) {
+      console.error('[ai/project-mentor/conversations] Could not delete conversation:', error);
+      return res.status(500).json({ error: 'Could not delete this saved conversation.' });
+    }
+  });
+
   app.post('/api/ai/study-buddy', requireAuth, async (req: Request, res: Response) => {
     const message = req.body?.message;
     const history = normalizeHistory(req.body?.history);
