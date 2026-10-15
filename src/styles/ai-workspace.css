@@ -1841,7 +1841,7 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 
 /* User-configurable wallpaper and panel transparency, scoped to Intelligence Studio. */
 .dc-ai-app[class*="dc-ai-wallpaper-"] { position: relative; isolation: isolate; overflow: clip; }
-.dc-ai-app[class*="dc-ai-wallpaper-"]::before { content: ""; position: absolute; z-index: -1; inset: -36px; pointer-events: none; opacity: .92; transition: filter .25s ease, opacity .25s ease, background .25s ease; }
+.dc-ai-app[class*="dc-ai-wallpaper-"]::before { content: ""; position: absolute; z-index: 0; inset: -36px; pointer-events: none; opacity: .92; transition: filter .25s ease, opacity .25s ease, background .25s ease; }
 .dc-ai-wallpaper-aurora::before { background: radial-gradient(ellipse at 16% 18%, rgba(111, 83, 180, .48), transparent 36%), radial-gradient(ellipse at 78% 24%, rgba(58, 132, 122, .34), transparent 32%), radial-gradient(ellipse at 65% 88%, rgba(93, 74, 151, .28), transparent 38%), #111218; }
 .dc-ai-wallpaper-ocean::before { background: radial-gradient(ellipse at 12% 82%, rgba(34, 111, 160, .46), transparent 40%), radial-gradient(ellipse at 78% 12%, rgba(38, 143, 135, .34), transparent 36%), linear-gradient(135deg,#10151c,#111218 65%); }
 .dc-ai-wallpaper-dusk::before { background: radial-gradient(ellipse at 16% 10%, rgba(164, 83, 112, .34), transparent 35%), radial-gradient(ellipse at 86% 74%, rgba(128, 91, 170, .36), transparent 40%), #121116; }
@@ -1867,3 +1867,5 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-appearance-options button { padding: 8px 7px; border: 1px solid #373943; border-radius: 7px; background: #222329; color: #bfc1ca; font: inherit; font-size: .68rem; cursor: pointer; }
 .dc-ai-appearance-options button.is-selected { border-color: var(--ai-accent); background: rgba(var(--ai-accent-rgb),.12); color: var(--ai-accent); }
 @media (max-width: 560px) { .dc-ai-appearance-popover { right: -40px; width: min(260px, calc(100vw - 32px)); } }
+
+.dc-ai-app[class*="dc-ai-wallpaper-"] > * { position: relative; z-index: 1; }
