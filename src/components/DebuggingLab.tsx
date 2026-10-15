@@ -100,6 +100,7 @@ export const DebuggingLab: React.FC = () => {
         <div><span className="dc-debug-eyebrow"><Terminal size={14} /> HANDS-ON PRACTICE</span><h2>Debugging lab<span>.</span></h2><p>Find the defect, explain the behavior, and verify your fix. Hints help you reason it out without giving away the answer immediately.</p></div>
         <div className="dc-debug-safe"><ShieldCheck size={16} /><span>Code is checked as text<br /><strong>not executed on the server</strong></span></div>
       </header>
+      <div className="dc-debug-scroll-area">
       {error && <div className="dc-debug-error" role="alert"><AlertCircle size={17} />{error}</div>}
       {challenges.length === 0 ? <div className="dc-debug-empty">No challenges are available right now.</div> : (
         <>
@@ -134,6 +135,7 @@ export const DebuggingLab: React.FC = () => {
           </>}
         </>
       )}
+      </div>
     </section>
   );
 };
