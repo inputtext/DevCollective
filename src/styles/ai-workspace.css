@@ -1994,3 +1994,6 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-debug-spin { animation:dc-debug-spin 1s linear infinite; }@keyframes dc-debug-spin { to { transform:rotate(360deg); } }
 @media(max-width:700px) { .dc-debug-header { flex-direction:column; }.dc-debug-safe { align-self:flex-start; }.dc-debug-actions button { flex:1 1 42%; }.dc-debug-challenge-summary { padding:.8rem; } }
 @media(prefers-reduced-motion:reduce) { .dc-debug-spin { animation:none; } }
+
+.dc-ai-workspace-grid:has(.dc-debug-lab) { grid-template-columns:minmax(0,1fr); }
+.dc-debug-hide-history { display:none !important; }
