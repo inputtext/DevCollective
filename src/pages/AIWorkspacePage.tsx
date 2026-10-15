@@ -89,7 +89,12 @@ export const AIWorkspacePage: React.FC = () => {
   const [progressSaving, setProgressSaving] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
+  const [minimalUI, setMinimalUI] = useState(() => window.localStorage.getItem('dc-ai-ui-mode') !== 'classic');
   const Icon = config.icon;
+
+  useEffect(() => {
+    window.localStorage.setItem('dc-ai-ui-mode', minimalUI ? 'minimal' : 'classic');
+  }, [minimalUI]);
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
 
   useEffect(() => {
@@ -320,7 +325,7 @@ export const AIWorkspacePage: React.FC = () => {
   if (!valid) return <div className="dc-ai-auth-wall"><div className="dc-ai-auth-card"><CircleHelp size={28} /><h1>Workspace not found.</h1><p>This AI workspace link is not recognized.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective</button></div></div>;
 
   return (
-    <div className={`dc-ai-app dc-ai-theme-${config.accent}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}`}>
+    <div className={`dc-ai-app dc-ai-theme-${config.accent}${minimalUI ? " dc-ai-minimal" : ""}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}`}>
       <aside className="dc-ai-sidebar">
         <div className="dc-ai-brand-row"><a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span className="dc-ai-brand-copy">DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a><button className="dc-ai-collapse-button dc-ai-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand left sidebar" : "Collapse left sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
         
@@ -334,7 +339,7 @@ export const AIWorkspacePage: React.FC = () => {
       </aside>
 
       <main className="dc-ai-main">
-        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-mode-toggle" type="button" onClick={() => setMinimalUI((value) => !value)} aria-label={minimalUI ? 'Switch to classic workspace design' : 'Switch to minimalist workspace design'} title={minimalUI ? 'Switch to classic design' : 'Switch to minimalist design'}>{minimalUI ? 'Classic UI' : 'Minimal UI'}</button><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
             <div className="dc-ai-hero-copy"><h1>{config.title}<span>.</span></h1></div>
