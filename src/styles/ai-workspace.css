@@ -2154,3 +2154,67 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-app .dc-debug-scroll-area > * {
   overscroll-behavior-y: auto;
 }
+
+
+/* Runtime execution results from the isolated Debugging Lab iframe. */
+.dc-debug-runtime-results {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #3a3d47;
+  border-radius: 12px;
+  background: #17191f;
+  color: #dfe2e9;
+}
+.dc-debug-runtime-results.is-passed {
+  border-color: rgba(180, 255, 114, .42);
+  background: rgba(180, 255, 114, .055);
+}
+.dc-debug-runtime-results.is-failed {
+  border-color: rgba(255, 160, 125, .38);
+  background: rgba(255, 130, 100, .045);
+}
+.dc-debug-runtime-results > p {
+  margin: .6rem 0 0;
+  color: #aeb3c0;
+  font-size: .82rem;
+  line-height: 1.6;
+}
+.dc-debug-runtime-results ul {
+  display: grid;
+  gap: .65rem;
+  margin: .9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-debug-runtime-results li {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  color: #d6d9e1;
+  font-size: .8rem;
+}
+.dc-debug-runtime-results li > svg {
+  flex: 0 0 auto;
+  margin-top: .1rem;
+}
+.dc-debug-runtime-results.is-passed li > svg {
+  color: #b4ff72;
+}
+.dc-debug-runtime-results.is-failed li > svg {
+  color: #ffb08d;
+}
+.dc-debug-runtime-results li span,
+.dc-debug-runtime-results li strong,
+.dc-debug-runtime-results li small {
+  display: block;
+}
+.dc-debug-runtime-results li small {
+  margin-top: .18rem;
+  color: #969cab;
+  font-size: .74rem;
+  line-height: 1.5;
+}
+.dc-debug-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
