@@ -2143,3 +2143,14 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     max-height: calc(100vh - 220px);
   }
 }
+
+
+/* Ensure wheel and touchpad gestures scroll the Debugging Lab's inner content. */
+.dc-ai-app .dc-debug-scroll-area {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  pointer-events: auto;
+}
+.dc-ai-app .dc-debug-scroll-area > * {
+  overscroll-behavior-y: auto;
+}
