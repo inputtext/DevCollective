@@ -37,7 +37,7 @@ const SANDBOX_DOCUMENT = `<!doctype html>
     try {
       if (typeof code !== 'string' || code.length > 12000) throw new Error('Code must be under 12,000 characters.');
       const fetchUser = (id) => Promise.resolve({ id, name: 'Ada' });
-      const execute = new Function('fetchUser', code + '\\n;return { isFive: typeof isFive === "function" ? isFive : undefined, total: typeof total === "function" ? total : undefined, getUserName: typeof getUserName === "function" ? getUserName : undefined };');
+      const execute = new Function('fetchUser', code + '\n;return { isFive: typeof isFive === "function" ? isFive : undefined, total: typeof total === "function" ? total : undefined, getUserName: typeof getUserName === "function" ? getUserName : undefined };');
       const api = execute(fetchUser);
       if (challengeId === 'js-equality') {
         add('isFive(5) returns true', typeof api.isFive === 'function' && api.isFive(5) === true, 'Expected true for the number 5.');
