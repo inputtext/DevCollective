@@ -1997,3 +1997,30 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 
 .dc-ai-workspace-grid:has(.dc-debug-lab) { grid-template-columns:minmax(0,1fr); }
 .dc-debug-hide-history { display:none !important; }
+
+
+/* Fix: keep the Intelligence Studio header fixed while allowing long workspace panels to scroll. */
+.dc-ai-main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+.dc-ai-main > .dc-ai-topbar {
+  flex: 0 0 auto;
+}
+.dc-ai-main > .dc-ai-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+.dc-ai-workspace-grid:has(.dc-debug-lab) {
+  align-items: start;
+}
+.dc-ai-workspace-grid:has(.dc-debug-lab) > .dc-debug-lab {
+  min-height: min-content;
+}
