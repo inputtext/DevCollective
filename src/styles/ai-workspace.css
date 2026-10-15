@@ -1707,3 +1707,8 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 }
 .dc-ai-diagram-loading { margin: .8rem 0; padding: .8rem; border: 1px dashed #45424f; border-radius: 8px; color: #aaa5b7; font-size: .8rem; }
 .dc-ai-user-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.dc-ai-save-conversation-button { flex-shrink:0; padding:.48rem .65rem; border:1px solid rgba(var(--ai-accent-rgb),.38); border-radius:8px; background:rgba(var(--ai-accent-rgb),.1); color:var(--ai-accent); font-size:.65rem; font-weight:700; cursor:pointer; }
+.dc-ai-save-conversation-button:hover:not(:disabled) { background:rgba(var(--ai-accent-rgb),.17); }
+.dc-ai-save-conversation-button:disabled { opacity:.5; cursor:not-allowed; }
+@media(max-width:520px) { .dc-ai-save-conversation-button { padding:.42rem .5rem; font-size:.58rem; } }
