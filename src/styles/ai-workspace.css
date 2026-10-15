@@ -1712,3 +1712,42 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 .dc-ai-save-conversation-button:hover:not(:disabled) { background:rgba(var(--ai-accent-rgb),.17); }
 .dc-ai-save-conversation-button:disabled { opacity:.5; cursor:not-allowed; }
 @media(max-width:520px) { .dc-ai-save-conversation-button { padding:.42rem .5rem; font-size:.58rem; } }
+
+/* Keep the labelled save action visible inside the chat header. The generic
+   panel-heading button rule is icon-sized, so override it with higher specificity. */
+.dc-ai-app .dc-ai-chat-panel .dc-ai-panel-heading > .dc-ai-save-conversation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: max-content;
+  height: auto;
+  min-height: 32px;
+  padding: .48rem .7rem;
+  border: 1px solid rgba(var(--ai-accent-rgb), .48);
+  border-radius: 8px;
+  background: rgba(var(--ai-accent-rgb), .12);
+  color: var(--ai-accent);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dc-ai-app .dc-ai-chat-panel .dc-ai-panel-heading > .dc-ai-save-conversation-button:hover:not(:disabled) {
+  background: rgba(var(--ai-accent-rgb), .2);
+}
+.dc-ai-app .dc-ai-chat-panel .dc-ai-panel-heading > .dc-ai-save-conversation-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+@media (max-width: 520px) {
+  .dc-ai-app .dc-ai-chat-panel .dc-ai-panel-heading {
+    gap: .4rem;
+    padding-inline: .55rem;
+  }
+  .dc-ai-app .dc-ai-chat-panel .dc-ai-panel-heading > .dc-ai-save-conversation-button {
+    padding: .42rem .48rem;
+    font-size: .6rem;
+  }
+}
