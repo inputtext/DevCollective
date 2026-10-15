@@ -2106,3 +2106,40 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     max-height: calc(100vh - 130px);
   }
 }
+
+
+/* Final viewport sizing: the lab itself stays within the visible page and its body scrolls. */
+.dc-ai-app .dc-ai-workspace-grid:has(> .dc-debug-lab) {
+  display: block;
+}
+.dc-ai-app .dc-ai-workspace-grid > .dc-debug-lab {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 280px);
+  min-height: 280px;
+  max-height: calc(100vh - 280px);
+  overflow: hidden;
+}
+.dc-ai-app .dc-debug-lab > .dc-debug-header {
+  flex: 0 0 auto;
+}
+.dc-ai-app .dc-debug-lab > .dc-debug-scroll-area {
+  display: block;
+  flex: 1 1 0%;
+  height: 0;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: scroll !important;
+  overscroll-behavior: contain;
+  scrollbar-width: auto;
+  scrollbar-color: #858895 #25262d;
+}
+@media (max-width: 700px) {
+  .dc-ai-app .dc-ai-workspace-grid > .dc-debug-lab {
+    height: calc(100vh - 220px);
+    min-height: 240px;
+    max-height: calc(100vh - 220px);
+  }
+}
