@@ -35,6 +35,8 @@ function renderFormattedText(text: string): React.ReactNode {
 }
 
 export const ChatWidget: React.FC = () => {
+  // Keep the global DevCollective Messages launcher off the separate AI workspace pages.
+  if (window.location.pathname.startsWith('/ai-workspace/')) return null;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');

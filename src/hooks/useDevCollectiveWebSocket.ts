@@ -19,7 +19,7 @@ export function useDevCollectiveWebSocket() {
 
   const subscribe = useCallback((listener: (event: MessagingEvent) => void) => {
     listenersRef.current.add(listener);
-    return () => listenersRef.current.delete(listener);
+    return () => { listenersRef.current.delete(listener); };
   }, []);
 
   const connect = useCallback(async () => {
