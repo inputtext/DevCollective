@@ -1837,3 +1837,33 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
 @media (prefers-reduced-motion: reduce) {
   .dc-ai-mode-toggle { transition: none; }
 }
+
+
+/* User-configurable wallpaper and panel transparency, scoped to Intelligence Studio. */
+.dc-ai-app[class*="dc-ai-wallpaper-"] { position: relative; isolation: isolate; overflow: clip; }
+.dc-ai-app[class*="dc-ai-wallpaper-"]::before { content: ""; position: absolute; z-index: -1; inset: -36px; pointer-events: none; opacity: .92; transition: filter .25s ease, opacity .25s ease, background .25s ease; }
+.dc-ai-wallpaper-aurora::before { background: radial-gradient(ellipse at 16% 18%, rgba(111, 83, 180, .48), transparent 36%), radial-gradient(ellipse at 78% 24%, rgba(58, 132, 122, .34), transparent 32%), radial-gradient(ellipse at 65% 88%, rgba(93, 74, 151, .28), transparent 38%), #111218; }
+.dc-ai-wallpaper-ocean::before { background: radial-gradient(ellipse at 12% 82%, rgba(34, 111, 160, .46), transparent 40%), radial-gradient(ellipse at 78% 12%, rgba(38, 143, 135, .34), transparent 36%), linear-gradient(135deg,#10151c,#111218 65%); }
+.dc-ai-wallpaper-dusk::before { background: radial-gradient(ellipse at 16% 10%, rgba(164, 83, 112, .34), transparent 35%), radial-gradient(ellipse at 86% 74%, rgba(128, 91, 170, .36), transparent 40%), #121116; }
+.dc-ai-wallpaper-mesh::before { background: radial-gradient(ellipse at 15% 20%, rgba(180,255,114,.14), transparent 30%), radial-gradient(ellipse at 80% 15%, rgba(142,203,255,.14), transparent 28%), radial-gradient(ellipse at 65% 85%, rgba(193,166,255,.13), transparent 35%), #111218; }
+.dc-ai-wallpaper-none::before { background: #0c0d11; opacity: 1; }
+.dc-ai-wallpaper-blur::before { filter: blur(28px); transform: scale(1.025); }
+.dc-ai-wallpaper-none.dc-ai-wallpaper-blur::before { filter: none; transform: none; }
+.dc-ai-opaque-panels .dc-ai-sidebar,.dc-ai-opaque-panels .dc-ai-topbar,.dc-ai-opaque-panels .dc-ai-hero,.dc-ai-opaque-panels .dc-ai-chat-panel,.dc-ai-opaque-panels .dc-ai-context-panel { backdrop-filter: none; }
+.dc-ai-glass-panels .dc-ai-sidebar { background: rgba(16,17,22,.72); backdrop-filter: blur(18px); }
+.dc-ai-glass-panels .dc-ai-topbar { background: rgba(20,21,27,.62); backdrop-filter: blur(18px); }
+.dc-ai-glass-panels .dc-ai-hero { background: linear-gradient(115deg,rgba(23,25,32,.62),rgba(17,18,24,.56)); backdrop-filter: blur(18px); }
+.dc-ai-glass-panels .dc-ai-chat-panel,.dc-ai-glass-panels .dc-ai-context-panel { background: rgba(18,19,25,.68); backdrop-filter: blur(18px); }
+.dc-ai-minimal.dc-ai-glass-panels .dc-ai-sidebar { background: rgba(23,24,28,.68); }
+.dc-ai-minimal.dc-ai-glass-panels .dc-ai-topbar { background: rgba(21,22,26,.62); }
+.dc-ai-minimal.dc-ai-glass-panels .dc-ai-hero { background: linear-gradient(110deg,rgba(var(--ai-accent-rgb),.08),rgba(25,26,31,.58) 58%); }
+.dc-ai-minimal.dc-ai-glass-panels .dc-ai-chat-panel,.dc-ai-minimal.dc-ai-glass-panels .dc-ai-context-panel { background: rgba(25,26,31,.68); }
+.dc-ai-appearance-wrap { position: relative; }
+.dc-ai-appearance-popover { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; width: 260px; padding: 14px; border: 1px solid #3a3c46; border-radius: 12px; background: #1b1c22; box-shadow: 0 18px 48px rgba(0,0,0,.4); color: #e9eaf0; font-family: Inter,ui-sans-serif,sans-serif; letter-spacing: 0; }
+.dc-ai-appearance-popover > strong { display: block; margin-bottom: 12px; font-size: .82rem; font-weight: 600; }
+.dc-ai-appearance-popover > label { display: grid; gap: 6px; color: #a7a9b3; font-size: .72rem; }
+.dc-ai-appearance-popover select { width: 100%; padding: 8px 9px; border: 1px solid #383a44; border-radius: 8px; background: #24252c; color: #f0f1f5; font: inherit; font-size: .76rem; }
+.dc-ai-appearance-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+.dc-ai-appearance-options button { padding: 8px 7px; border: 1px solid #373943; border-radius: 7px; background: #222329; color: #bfc1ca; font: inherit; font-size: .68rem; cursor: pointer; }
+.dc-ai-appearance-options button.is-selected { border-color: var(--ai-accent); background: rgba(var(--ai-accent-rgb),.12); color: var(--ai-accent); }
+@media (max-width: 560px) { .dc-ai-appearance-popover { right: -40px; width: min(260px, calc(100vw - 32px)); } }
