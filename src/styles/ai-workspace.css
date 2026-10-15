@@ -2062,3 +2062,47 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     overscroll-behavior-y: auto;
   }
 }
+
+
+/* The debugging panel owns its own vertical scrollbar, matching Project Mentor's conversation pane. */
+.dc-debug-lab {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 190px);
+  overflow: hidden;
+}
+.dc-debug-lab > .dc-debug-header {
+  flex: 0 0 auto;
+}
+.dc-debug-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #777986 #22232a;
+  padding-right: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.dc-debug-scroll-area::-webkit-scrollbar {
+  width: 10px;
+}
+.dc-debug-scroll-area::-webkit-scrollbar-track {
+  background: #22232a;
+  border-radius: 8px;
+}
+.dc-debug-scroll-area::-webkit-scrollbar-thumb {
+  background: #777986;
+  border: 2px solid #22232a;
+  border-radius: 8px;
+}
+.dc-debug-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: #a0a2ad;
+}
+@media (max-width: 700px) {
+  .dc-debug-lab {
+    max-height: calc(100vh - 130px);
+  }
+}
