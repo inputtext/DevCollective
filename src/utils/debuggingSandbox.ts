@@ -60,7 +60,7 @@ const SANDBOX_DOCUMENT = `<!doctype html>
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       output = 'Execution error: ' + message.slice(0, 300);
-      if (!tests.length) add('Code executes without throwing', false, output);
+      add('Execution completes without throwing', false, output);
     }
     safePostMessage({ type: 'dc-debug-result', token, result: { passed: tests.length > 0 && tests.every((test) => test.passed), tests, output } }, '*');
   });
