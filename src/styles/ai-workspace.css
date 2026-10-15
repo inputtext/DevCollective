@@ -1751,3 +1751,89 @@ body:has(.dc-ai-app) > button[class*="bottom-5"][class*="right-5"][class*="z-[60
     font-size: .6rem;
   }
 }
+
+
+/* Reversible minimalist theme for Intelligence Studio. Scoped to this shell only. */
+.dc-ai-app.dc-ai-minimal {
+  background: #15161a;
+  color: #e9eaf0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ai-panel: #191a1f;
+  --ai-panel-raised: #202127;
+  --ai-line: #2b2d34;
+  --ai-muted: #a0a3ae;
+}
+.dc-ai-minimal .dc-ai-sidebar { flex-basis: 226px; width: 226px; padding: 1.05rem .85rem .85rem; background: #17181c; border-color: var(--ai-line); }
+.dc-ai-minimal .dc-ai-brand { font-size: .67rem; font-weight: 650; letter-spacing: .08em; }
+.dc-ai-minimal .dc-ai-brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+.dc-ai-minimal .dc-ai-sidebar-label { margin-top: 1.7rem; font-family: inherit; font-size: .65rem; font-weight: 550; letter-spacing: .06em; text-transform: none; color: #858894; }
+.dc-ai-minimal .dc-ai-current-tool { gap: .6rem; padding: .65rem .6rem; border-color: rgba(var(--ai-accent-rgb),.22); border-radius: 9px; background: rgba(var(--ai-accent-rgb),.07); }
+.dc-ai-minimal .dc-ai-current-tool span { font-family: inherit; font-size: .63rem; letter-spacing: .01em; text-transform: none; }
+.dc-ai-minimal .dc-ai-current-tool strong { font-size: .78rem; font-weight: 600; }
+.dc-ai-minimal .dc-ai-tool-link { padding: .68rem .6rem; border-radius: 8px; font-size: .77rem; color: #aeb0ba; }
+.dc-ai-minimal .dc-ai-tool-link:hover,.dc-ai-minimal .dc-ai-tool-link.is-active { background: #222329; color: #f0f1f5; }
+.dc-ai-minimal .dc-ai-privacy-note { border-color: var(--ai-line); }
+.dc-ai-minimal .dc-ai-privacy-note strong { font-weight: 550; }
+.dc-ai-minimal .dc-ai-back-link { font-size: .75rem; }
+.dc-ai-minimal .dc-ai-topbar { min-height: 58px; padding: 0 clamp(1rem,2.3vw,2rem); border-color: var(--ai-line); font-family: inherit; font-size: .72rem; letter-spacing: 0; color: #a0a3ae; }
+.dc-ai-minimal .dc-ai-breadcrumb strong,.dc-ai-minimal .dc-ai-breadcrumb span { color: #e6e7ec; font-weight: 550; }
+.dc-ai-minimal .dc-ai-search { border: 1px solid #30323a; border-radius: 9px; background: #202127; }
+.dc-ai-minimal .dc-ai-avatar { border-color: #343640; background: #222329; font-size: .7rem; font-weight: 600; }
+.dc-ai-mode-toggle { padding: .42rem .62rem; border: 1px solid #373943; border-radius: 8px; background: transparent; color: #aeb1bc; font-family: Inter, ui-sans-serif, sans-serif; font-size: .68rem; font-weight: 500; letter-spacing: 0; cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease; }
+.dc-ai-mode-toggle:hover { border-color: #626572; background: #24252c; color: #f2f3f6; }
+.dc-ai-minimal .dc-ai-content { padding: 1.35rem clamp(1rem,2.2vw,2rem) 1rem; }
+.dc-ai-minimal .dc-ai-hero { min-height: 112px; padding: 1rem 1.4rem; border: 1px solid var(--ai-line); border-radius: 12px; background: linear-gradient(110deg,rgba(var(--ai-accent-rgb),.075),rgba(25,26,31,.8) 58%); }
+.dc-ai-minimal .dc-ai-eyebrow { font-family: inherit; font-size: .68rem; font-weight: 500; letter-spacing: .04em; }
+.dc-ai-minimal .dc-ai-hero h1 { margin: .45rem 0 .25rem; font-size: clamp(1.8rem,3vw,2.6rem); font-weight: 620; letter-spacing: -.055em; line-height: 1.12; }
+.dc-ai-minimal .dc-ai-hero-copy > p { color: #a7a9b3; font-size: .82rem; line-height: 1.55; }
+.dc-ai-minimal .dc-ai-hero-art { width: 112px; height: 88px; margin-right: .2rem; }
+.dc-ai-minimal .dc-ai-art-orbit { width: 76px; height: 76px; }
+.dc-ai-minimal .dc-ai-art-orbit-two { width: 94px; height: 94px; }
+.dc-ai-minimal .dc-ai-art-core { width: 48px; height: 48px; border-radius: 15px; }
+.dc-ai-minimal .dc-ai-workspace-grid { grid-template-columns: minmax(0,1fr) minmax(230px,.32fr); gap: .75rem; margin-top: .8rem; }
+.dc-ai-minimal .dc-ai-chat-panel,.dc-ai-minimal .dc-ai-context-panel { border-color: var(--ai-line); border-radius: 12px; background: var(--ai-panel); }
+.dc-ai-minimal .dc-ai-panel-heading { gap: .65rem; padding: .75rem .9rem; border-color: var(--ai-line); }
+.dc-ai-minimal .dc-ai-agent-avatar { width: 31px; height: 31px; border-radius: 9px; }
+.dc-ai-minimal .dc-ai-panel-heading strong { font-size: .8rem; font-weight: 600; }
+.dc-ai-minimal .dc-ai-panel-heading span { font-family: inherit; font-size: .68rem; letter-spacing: 0; }
+.dc-ai-minimal .dc-ai-panel-heading > button { width: 30px; height: 30px; border-color: #363842; border-radius: 8px; background: #222329; }
+.dc-ai-minimal .dc-ai-conversation { min-height: 320px; padding: 1rem; }
+.dc-ai-minimal .dc-ai-empty-icon { width: 46px; height: 46px; margin-bottom: .85rem; border-radius: 13px; }
+.dc-ai-minimal .dc-ai-empty-state h2 { font-size: 1.22rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.35; }
+.dc-ai-minimal .dc-ai-empty-state > p { color: #a7a9b3; font-size: .82rem; line-height: 1.7; }
+.dc-ai-minimal .dc-ai-suggestions { gap: .45rem; margin-top: 1.15rem; }
+.dc-ai-minimal .dc-ai-suggestions button { padding: .72rem .8rem; border-color: #30323a; border-radius: 9px; background: #202127; color: #dfe0e7; font-size: .79rem; line-height: 1.5; font-weight: 450; }
+.dc-ai-minimal .dc-ai-suggestions button:hover { background: #25262d; }
+.dc-ai-minimal .dc-ai-user-message { gap: .65rem; }
+.dc-ai-minimal .dc-ai-user-message > span { border-radius: 8px; font-size: .65rem; font-weight: 550; }
+.dc-ai-minimal .dc-ai-user-message p { padding: .75rem .85rem; border-color: #30323a; border-radius: 5px 10px 10px 10px; background: #222329; color: #e5e6ec; font-size: .87rem; line-height: 1.75; }
+.dc-ai-minimal .dc-ai-composer { margin: .2rem .8rem .8rem; padding: .65rem .75rem; border-color: #343640; border-radius: 11px; background: #1d1e23; }
+.dc-ai-minimal .dc-ai-composer textarea { min-height: 62px; padding: .35rem .2rem; color: #ececf1; font-size: .86rem; line-height: 1.7; }
+.dc-ai-minimal .dc-ai-composer textarea::placeholder { color: #858894; }
+.dc-ai-minimal .dc-ai-composer-footer { padding-top: .65rem; border-color: #30323a; }
+.dc-ai-minimal .dc-ai-composer-footer > span { font-size: .68rem; letter-spacing: 0; }
+.dc-ai-minimal .dc-ai-composer-footer > button { padding: .62rem .8rem; border-radius: 8px; font-size: .74rem; font-weight: 600; }
+.dc-ai-minimal .dc-ai-history-panel { padding: .95rem; }
+.dc-ai-minimal .dc-ai-history-heading { padding-bottom: .8rem; border-color: var(--ai-line); }
+.dc-ai-minimal .dc-ai-history-heading h2 { font-size: .88rem; font-weight: 600; letter-spacing: -.01em; }
+.dc-ai-minimal .dc-ai-history-heading span { color: #a0a3ae; font-size: .75rem; }
+.dc-ai-minimal .dc-ai-history-item { border-color: var(--ai-line); border-radius: 8px; }
+.dc-ai-minimal .dc-ai-history-item:hover { background: #202127; }
+.dc-ai-minimal .dc-ai-history-item strong { font-weight: 550; }
+.dc-ai-minimal .dc-ai-clear-history { border-color: var(--ai-line); border-radius: 8px; background: #202127; font-size: .75rem; }
+.dc-ai-minimal .dc-ai-context-panel { padding: 1rem; }
+.dc-ai-minimal .dc-ai-context-kicker { font-family: inherit; font-size: .66rem; font-weight: 550; letter-spacing: .04em; }
+.dc-ai-minimal .dc-ai-context-panel h2 { font-size: 1.02rem; font-weight: 600; letter-spacing: -.025em; }
+.dc-ai-minimal .dc-ai-context-panel > p { font-size: .8rem; line-height: 1.7; }
+.dc-ai-minimal .dc-ai-context-item { padding: .78rem 0; border-color: var(--ai-line); }
+.dc-ai-minimal .dc-ai-context-item strong { font-weight: 550; }
+.dc-ai-minimal .dc-ai-context-item small { font-size: .72rem; line-height: 1.6; }
+.dc-ai-minimal :is(button,input,textarea,select,a):focus-visible { outline: 2px solid var(--ai-accent); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .dc-ai-minimal .dc-ai-sidebar { flex-basis: 210px; width: 210px; }
+  .dc-ai-minimal .dc-ai-workspace-grid { grid-template-columns: minmax(0,1fr); }
+  .dc-ai-minimal .dc-ai-history-panel { max-height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-ai-mode-toggle { transition: none; }
+}
