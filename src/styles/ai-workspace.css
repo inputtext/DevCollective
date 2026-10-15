@@ -231,6 +231,7 @@
 .dc-ai-hero-copy > p { font-size:.78rem; }
 .dc-ai-hero-art { width:112px; height:90px; transform:scale(.76); margin-right:0; }
 .dc-ai-workspace-grid { grid-template-columns:minmax(0,1fr) 215px; gap:0; margin-top:.8rem; align-items:stretch; }
+.dc-ai-workspace-grid-no-history { grid-template-columns:minmax(0,1fr); }
 .dc-ai-chat-panel { border:0; border-radius:10px 0 0 10px; background:#202025; }
 .dc-ai-panel-heading { padding:.75rem .9rem; border-bottom-color:#302f37; }
 .dc-ai-agent-avatar { width:30px; height:30px; border-radius:8px; }
