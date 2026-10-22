@@ -36,6 +36,7 @@ export const Level0Page: React.FC = () => {
   });
   const moduleRailWidthRef = useRef(moduleRailWidth);
   useEffect(() => { moduleRailWidthRef.current = moduleRailWidth; }, [moduleRailWidth]);
+  useEffect(() => { try { window.localStorage.setItem('dc_level0_rail_width', String(moduleRailWidth)); } catch { /* optional */ } }, [moduleRailWidth]);
   const moduleStopRef = useRef<(() => void) | null>(null);
   useEffect(() => () => moduleStopRef.current?.(), []);
   const updateModuleRail = (value: number) => {
