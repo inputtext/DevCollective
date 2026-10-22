@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen, BriefcaseBusiness, CalendarDays, ChevronRight, CircleHelp, LayoutDashboard,
   Map, PanelLeftClose, PanelLeftOpen, Plus, Settings2, ShieldCheck, Sparkles,
@@ -16,6 +16,55 @@ type SidebarItem = {
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, user, sidebarCollapsed, toggleSidebar } = useAuth();
   const { isAdmin } = useAdminAccess();
+  const [railWidth, setRailWidth] = useState(() => {
+    try { return Math.min(360, Math.max(224, Number(window.localStorage.getItem('dc_sidebar_width')) || 268)); }
+    catch { return 268; }
+  });
+  const [resizing, setResizing] = useState(false);
+  const widthRef = useRef(railWidth);
+  const dragOrigin = useRef<{ x: number; width: number } | null>(null);
+  const stopDragging = useRef<(() => void) | null>(null);
+  useEffect(() => { widthRef.current = railWidth; }, [railWidth]);
+  useEffect(() => () => stopDragging.current?.(), []);
+
+  const setWidth = (next: number) => {
+    const max = Math.min(360, Math.max(224, window.innerWidth - 540));
+    const result = Math.max(224, Math.min(max, next));
+    widthRef.current = result;
+    setRailWidth(result);
+  };
+  const saveWidth = (next: number) => {
+    setWidth(next);
+    try { window.localStorage.setItem('dc_sidebar_width', String(widthRef.current)); } catch { /* storage disabled */ }
+  };
+  const onResizeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (sidebarCollapsed || event.button !== 0) return;
+    event.preventDefault();
+    dragOrigin.current = { x: event.clientX, width: widthRef.current };
+    setResizing(true);
+    const previousCursor = document.body.style.cursor;
+    const previousSelection = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    const onMove = (move: PointerEvent) => {
+      if (dragOrigin.current) setWidth(dragOrigin.current.width + move.clientX - dragOrigin.current.x);
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousSelection;
+      dragOrigin.current = null;
+      stopDragging.current = null;
+      setResizing(false);
+    };
+    const onEnd = () => { saveWidth(widthRef.current); cleanup(); };
+    stopDragging.current = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  };
 
   const groups: { heading: string; items: SidebarItem[] }[] = [
     {
@@ -55,7 +104,8 @@ export const Sidebar: React.FC = () => {
   return (
     <aside
       data-lenis-prevent-wheel
-      className={'dc-modern-sidebar dc-minimal-sidebar' + (sidebarCollapsed ? ' is-collapsed' : '')}
+      className={'dc-modern-sidebar dc-minimal-sidebar' + (sidebarCollapsed ? ' is-collapsed' : '') + (resizing ? ' is-resizing' : '')}
+      style={{ width: sidebarCollapsed ? 80 : railWidth, flexBasis: sidebarCollapsed ? 80 : railWidth }}
       aria-label="DevCollective sidebar"
     >
       <div className="dc-sidebar-brand">
@@ -177,6 +227,25 @@ export const Sidebar: React.FC = () => {
           </button>
         )}
       </div>
+      {!sidebarCollapsed && <div
+        className="dc-sidebar-resize-handle"
+        role="separator"
+        aria-label="Resize main sidebar"
+        aria-orientation="vertical"
+        aria-valuemin={224}
+        aria-valuemax={360}
+        aria-valuenow={railWidth}
+        tabIndex={0}
+        title="Drag to resize · Double-click to reset"
+        onPointerDown={onResizeStart}
+        onDoubleClick={() => saveWidth(268)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') { event.preventDefault(); saveWidth(railWidth + 12); }
+          if (event.key === 'ArrowLeft') { event.preventDefault(); saveWidth(railWidth - 12); }
+          if (event.key === 'Home') { event.preventDefault(); saveWidth(224); }
+          if (event.key === 'End') { event.preventDefault(); saveWidth(360); }
+        }}
+      ><span aria-hidden="true" /></div>}
     </aside>
   );
 };
