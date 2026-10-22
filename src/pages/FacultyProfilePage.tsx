@@ -182,4 +182,3 @@ export const FacultyProfilePage: React.FC = () => {
 
   </div>;
 };
-
