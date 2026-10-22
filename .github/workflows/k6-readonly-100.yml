@@ -1,0 +1,37 @@
+name: Read-only k6 load test (100 VUs)
+on:
+  push:
+    branches:
+      - audit/k6-readonly-100-20261022
+    paths:
+      - loadtest/k6-readonly-100.js
+      - .github/workflows/k6-readonly-100.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: Bounded 100-VU public GET test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Warm up app after possible Render free-tier cold start
+        run: |
+          curl --fail --silent --show-error --retry 2 --retry-delay 5 --max-time 90 -o /dev/null https://devcollective-app.onrender.com/api/health
+      - name: Run Grafana k6
+        shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm -e BASE_URL=https://devcollective-app.onrender.com -v "$PWD:/work" -w /work grafana/k6:0.54.0 run --summary-export=/work/loadtest/k6-summary.json /work/loadtest/k6-readonly-100.js 2>&1 | tee loadtest/k6-console.log
+      - name: Save k6 performance reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devcollective-k6-readonly-100
+          path: |
+            loadtest/k6-summary.json
+            loadtest/k6-console.log
+          if-no-files-found: warn
