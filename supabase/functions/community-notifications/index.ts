@@ -20,11 +20,23 @@ const json = (body: unknown, status = 200) =>
   });
 
 
+function safeProfileLink(value: unknown, host: "github.com" | "linkedin.com"): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value);
+    const allowedHosts = [host, `www.${host}`];
+    if (url.protocol !== "https:" || url.username || url.password || url.port || !allowedHosts.includes(url.hostname.toLowerCase())) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 async function actorMap(ids: string[]) {
   if (!ids.length) return new Map();
   const { data, error } = await supabase
     .from("devcollective_profiles")
-    .select("clerk_user_id,name,avatar")
+    .select("clerk_user_id,name,avatar,github_url,linkedin_url")
     .in("clerk_user_id", ids);
   if (error) throw error;
   return new Map((data || []).map((profile) => [profile.clerk_user_id, profile]));
@@ -78,8 +90,11 @@ Deno.serve(async (req) => {
         return {
           id: row.id,
           type: row.type,
+          actorId: row.actor_clerk_user_id,
           actorName: actor?.name || "Developer",
           actorAvatar: actor?.avatar || "",
+          actorGithubUrl: safeProfileLink(actor?.github_url, "github.com"),
+          actorLinkedinUrl: safeProfileLink(actor?.linkedin_url, "linkedin.com"),
           postId: row.post_id,
           commentId: row.comment_id,
           postTitle: post?.title || "your post",
