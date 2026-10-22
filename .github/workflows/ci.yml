@@ -35,5 +35,6 @@ jobs:
           npm install --no-save --package-lock=false jose@6
           JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/edge-auth.manual.mjs
           JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/account-deletion.manual.mjs
+          JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/community-edge-auth.manual.mjs
       - name: Confirm lockfile remains unchanged
         run: git diff --exit-code -- package.json package-lock.json
