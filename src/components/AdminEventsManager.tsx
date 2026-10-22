@@ -3,14 +3,9 @@ import { useAuth as useClerkAuth } from '@clerk/react';
 import { useAuth } from '../context/AuthContext';
 import { X, ShieldCheck, Trash2 } from 'lucide-react';
 import type { DevEvent } from '../types';
+import { isoToLocalDateTimeInput } from '../lib/dateTime';
 
 const API = `${String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/events`;
-
-const toLocalDateTimeInput = (iso: string) => {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
 
 const blank = {
   title: '', subtitle: '', description: '', startsAt: '', endsAt: '', venue: '', city: 'Nagpur', organizer: '',
@@ -103,8 +98,8 @@ export const AdminEventsManager: React.FC = () => {
       title: event.title,
       subtitle: event.subtitle,
       description: event.description,
-      startsAt: toLocalDateTimeInput(event.startsAt),
-      endsAt: toLocalDateTimeInput(event.endsAt),
+      startsAt: isoToLocalDateTimeInput(event.startsAt),
+      endsAt: isoToLocalDateTimeInput(event.endsAt),
       venue: event.venue,
       city: event.city,
       organizer: event.organizer,
