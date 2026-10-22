@@ -5,10 +5,6 @@ type State = { hasError: boolean };
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
-  declare readonly props: Readonly<Props>;
-  declare readonly setState: (
-    state: Partial<State> | ((prevState: Readonly<State>, props: Readonly<Props>) => Partial<State> | null),
-  ) => void;
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
