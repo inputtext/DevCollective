@@ -98,7 +98,7 @@ export const Sidebar: React.FC = () => {
                     type="button"
                     key={item.id}
                     className={'dc-modern-nav-item' + (active ? ' is-active' : '')}
-                    onClick={() => item.id === 'study-buddy' ? window.open(`${window.location.pathname}${window.location.search}#/workspace/study-buddy`, '_blank', 'noopener,noreferrer') : navigate(item.id)}
+                    onClick={() => { if (item.id === 'study-buddy') { const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes'); if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy'; } else navigate(item.id); }}
                     aria-current={active ? 'page' : undefined}
                     aria-label={item.label}
                     title={sidebarCollapsed ? item.label : undefined}

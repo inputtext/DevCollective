@@ -3,7 +3,10 @@
 This isolated UI branch is based on open PR #30 (`updated-ingle-project`) so its CRT, Project Generator, Roadmap Study Buddy and security-remediation changes are retained. Neither `main` nor `develop` is modified.
 
 ## Files and responsibilities
-- `src/pages/StudyBuddyPage.tsx`: standalone AI Study Buddy, reusing the existing authenticated AI chat endpoint.
+- `src/pages/AIWorkspacePage.tsx`: original standalone AI studio, recovered from `feature/ai-workspaces-phase-2`.
+- `src/components/AIWorkspaceLaunchers.tsx`: original four dashboard preview cards.
+- `src/styles/ai-workspace.css`: original dedicated dark AI workspace styles.
+- The replacement `StudyBuddyPage.tsx` is removed.
 - `src/pages/DashboardPage.tsx`: personal dashboard, stats, learning tasks, weekly progress, activity, command palette.
 - `src/styles/dashboard-ux.css`: pre-existing dashboard styling and component geometry.
 - `src/styles/minimal-workspace.css`: new scoped visual system, layouts, responsive treatments.
@@ -42,3 +45,6 @@ If the local branch already exists, use `git switch feat/minimal-workspace-redes
 - Workspace pages use optional #/workspace/... deep links, preserving Clerk/faculty query parameters. Validate reload/back/forward in Antigravity with signed-in and signed-out sessions.
 - Existing backend/Edge Functions are not changed by this UI branch.
 - Deploy a preview only after typecheck, build and authenticated browser walkthrough.
+
+## Restored original AI workspaces
+The original preview cards, dark studio UI, and `/ai-workspace/study-buddy` separate-window launch were restored from `feature/ai-workspaces-phase-2` without redesign. The original backend for Study Buddy, Project Mentor, and Debugging Practice was restored with existing authentication/quotas and compatibility for both `message` and `reply` responses. The three original Project Mentor SQL migrations are committed but not applied to Supabase.

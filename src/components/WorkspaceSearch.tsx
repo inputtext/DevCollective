@@ -12,7 +12,7 @@ const pages: Result[] = [
   { id: 'leaderboard', label: 'Leaderboard', detail: 'Member rankings', tab: 'leaderboard' },
   { id: 'mentors', label: 'Mentors', detail: 'Explore mentors and faculty', tab: 'mentors' },
   { id: 'project-generator', label: 'Project Generator', detail: 'Discover project ideas', tab: 'project-generator' },
-  { id: 'study-buddy', label: 'AI Study Buddy', detail: 'Ask questions and practice', tab: 'study-buddy' },
+  { id: 'study-buddy', label: 'AI Study Buddy', detail: 'Open original AI Studio in a new window', tab: 'roadmap' },
   { id: 'crt', label: 'CRT Preparation', detail: 'Prepare for placements', tab: 'crt' },
   { id: 'profile', label: 'Profile', detail: 'Your skills and identity', tab: 'profile' },
 ];
@@ -51,6 +51,11 @@ export const WorkspaceSearch: React.FC = () => {
       try { sessionStorage.setItem('dc_workspace_search', item.query); } catch { /* optional storage */ }
     }
     if (item.tab === 'community' && item.query) window.dispatchEvent(new CustomEvent('dc:community-search', { detail: item.query }));
+    if (item.id === 'study-buddy') {
+      const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes');
+      if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy';
+      setOpen(false); setSelected(0); setQuery(''); return;
+    }
     setActiveTab(item.tab);
     setOpen(false);
     setSelected(0);

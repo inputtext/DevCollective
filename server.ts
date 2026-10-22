@@ -15,6 +15,8 @@ import { supabaseAdmin } from './server/supabase';
 import { registerLearningProgressRoutes } from './server/learningProgress';
 import { getPlatformIdentity, registerAdminRoutes } from './server/adminRoutes';
 import { registerFacultyRoutes } from './server/facultyRoutes';
+import { registerAiRoutes } from './server/aiRoutes';
+import { registerDebuggingRoutes } from './server/debuggingRoutes';
 
 dotenv.config();
 const app = express(); const PORT = 3000; const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
@@ -51,6 +53,9 @@ async function generateWithFallback(ai: GoogleGenAI, params: { contents: any; co
   throw lastErr;
 }
 function getGeminiClient(): GoogleGenAI | null { const apiKey = process.env.GEMINI_API_KEY; return apiKey ? new GoogleGenAI({ apiKey, httpOptions: { timeout: 30_000, headers: { 'User-Agent': 'aistudio-build' } } }) : null; }
+// Original standalone workspaces are behind the existing auth and AI quota middleware.
+registerAiRoutes(app, requireAuth, { getGeminiClient, model: AI_MODEL, getGroqApiKey: () => process.env.GROQ_API_KEY || null, groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b', friendlyAiError, supabaseAdmin });
+registerDebuggingRoutes(app, requireAuth);
 function emptyProfile(userId: string, clerkUser: any, pending: any = {}) { const email = clerkUser.emailAddresses?.find((e: any) => e.id === clerkUser.primaryEmailAddressId)?.emailAddress || clerkUser.emailAddresses?.[0]?.emailAddress || ''; const name = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ') || clerkUser.username || email.split('@')[0] || 'Developer'; return { clerk_user_id: userId, name: pending.name || name, email, role: 'student', college: pending.college || '', branch: pending.branch || '', academic_year: pending.academicYear || '', avatar: clerkUser.imageUrl || '', bio: '', rep: 0, level: 1, streak_days: 0, github_url: '', linkedin_url: '', skills: [], selected_domains: [], auth_provider: 'clerk', has_completed_onboarding: false, created_at: new Date().toISOString() }; }
 function toUserProfile(row: any) { return row ? { id: row.clerk_user_id, name: row.name, email: row.email, role: row.role, college: row.college, branch: row.branch, academicYear: row.academic_year, avatar: row.avatar, bio: row.bio, rep: row.rep, level: row.level, streakDays: row.streak_days, githubUrl: row.github_url, linkedinUrl: row.linkedin_url, skills: row.skills || [], selectedDomains: row.selected_domains || [], authProvider: 'clerk', createdAt: row.created_at, accountStatus: row.account_status || 'active', hasCompletedOnboarding: row.has_completed_onboarding ?? false } : null; }
 async function getOrCreateProfile(userId: string, pending: any = {}) { if (!supabaseAdmin) throw new Error('Supabase is not configured. Set SUPABASE_URL and SUPABASE_SECRET_KEY on the server.'); const { data: existing, error: selectError } = await supabaseAdmin.from('devcollective_profiles').select('*').eq('clerk_user_id', userId).maybeSingle(); if (selectError) throw selectError; if (existing) return existing; const clerkUser = await clerkClient.users.getUser(userId); const profile = emptyProfile(userId, clerkUser, pending); const { data, error } = await supabaseAdmin.from('devcollective_profiles').insert(profile).select('*').single(); if (error) throw error; return data; }
@@ -269,7 +274,6 @@ async function runChat(req: express.Request, res: express.Response, system: stri
 }
 
 app.post('/api/chat', (req, res) => runChat(req, res, PLATFORM_ASSISTANT_PROMPT));
-app.post('/api/ai/study-buddy', (req, res) => runChat(req, res, STUDY_BUDDY_PROMPT));
 app.post('/api/ai/project-chat', (req, res) => runChat(req, res, PROJECT_AGENT_PROMPT, { tools: [createProjectPlanDeclaration] }));
 app.post('/api/ai/project-review', async (req, res) => {
   const repo = await fetchRepoSummary(String(req.body?.repoUrl || ''));

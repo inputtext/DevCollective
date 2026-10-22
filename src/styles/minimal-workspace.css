@@ -286,19 +286,6 @@ html.dark .dc-workspace-shell .dc-modern-sidebar .dc-modern-nav-item.is-active .
 .dc-page-dashboard .dc-dashboard-trend-day small { color:var(--on-surface-variant);font:500 11px Inter,sans-serif;text-transform:none; }
 @media(max-width:767px) { .dc-page-dashboard .dc-dashboard-intelligence { grid-template-columns:1fr; } .dc-page-dashboard .dc-dashboard-trend-chart { gap:7px; } }
 
-/* Dedicated AI Study Buddy workspace, same system as dashboard and other workspace pages. */
-.dc-workspace-shell .dc-minimal-studio-intro { padding:clamp(5px,1vw,18px); }
-.dc-workspace-shell .dc-minimal-studio-grid { display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,.65fr);gap:24px;align-items:start; }
-.dc-workspace-shell .dc-minimal-studio-chat,.dc-workspace-shell .dc-minimal-studio-tip,.dc-workspace-shell .dc-minimal-studio-link { background:var(--minimal-card);border:1px solid var(--minimal-line);border-radius:20px;overflow:hidden;box-shadow:none; }
-.dc-workspace-shell .dc-minimal-studio-chat { min-width:0; }
-.dc-workspace-shell .dc-minimal-studio-aside { display:grid;gap:16px; }
-.dc-workspace-shell .dc-minimal-studio-tip { padding:22px; }
-.dc-workspace-shell .dc-minimal-studio-link { display:flex;align-items:center;gap:13px;padding:18px 20px;width:100%;transition:background .2s ease; }
-.dc-workspace-shell .dc-minimal-studio-link:hover { background:var(--dc-blue);color:#171717; }
-@media(max-width:1100px) { .dc-workspace-shell .dc-minimal-studio-grid { grid-template-columns:1fr; } .dc-workspace-shell .dc-minimal-studio-aside { grid-template-columns:repeat(2,minmax(0,1fr)); } .dc-workspace-shell .dc-minimal-studio-link { grid-column:span 2; } }
-@media(max-width:640px) { .dc-workspace-shell .dc-minimal-studio-aside { grid-template-columns:1fr; } .dc-workspace-shell .dc-minimal-studio-link { grid-column:auto; } .dc-workspace-shell .dc-minimal-studio-tip { padding:18px; } }
-
-
 /* Matching mobile navigation. Unlike the old two-pills-per-row menu, each entry is a single surface. */
 .dc-app-shell .dc-modern-mobile-menu {
   max-height:calc(100vh - 74px); max-height:calc(100dvh - 74px);

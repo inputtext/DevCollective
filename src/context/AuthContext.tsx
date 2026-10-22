@@ -3,10 +3,10 @@ import { useAuth as useClerkAuth, useClerk, useUser, useSignIn } from '@clerk/re
 import { UserProfile, TaskItem, CommunityPost, CommunityComment, LeaderboardEntry, Mentor } from '../types';
 import { getPlatformEmailError, isAllowedPlatformEmail } from '../lib/accessControl';
 
-export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt' | 'study-buddy';
+export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt';
 // Hash routing is isolated to authenticated workspace pages so existing Clerk/faculty
 // query parameters and the public landing page continue to work unchanged.
-const shareablePages = new Set<PageTab>(['dashboard','community','roadmap','leaderboard','mentors','faculty-profile','profile','admin','level-0','events','project-generator','crt','study-buddy','profile-setup','choose-path']);
+const shareablePages = new Set<PageTab>(['dashboard','community','roadmap','leaderboard','mentors','faculty-profile','profile','admin','level-0','events','project-generator','crt','profile-setup','choose-path']);
 const readWorkspaceHash = (): PageTab | null => {
   if (typeof window === 'undefined' || !window.location.hash.startsWith('#/workspace/')) return null;
   const value = decodeURIComponent(window.location.hash.slice('#/workspace/'.length));
