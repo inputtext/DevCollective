@@ -1,52 +1,64 @@
 import React, { useMemo } from 'react';
-import { Briefcase, Brain, Users, Code2, Video, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Brain, Users, Code2, Video, CheckCircle2, Circle, Clock, Target, Layers3, Sparkles, GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { loadJson } from '../lib/aiClient';
 
-// Scaffold for the CRT (Campus Recruitment Training) section. The inner modules are added later.
+/** Planned recruitment modules are previews, not interactive exams yet. */
 const MODULES = [
-  { icon: Brain, title: 'Aptitude Test', desc: 'Timed quantitative, logical and verbal rounds with tab-switch detection so results are honest.' },
-  { icon: Users, title: 'HR Round Practice', desc: 'Common HR questions with AI feedback on your answers and how you present yourself.' },
-  { icon: Code2, title: 'Technical Interview', desc: 'Domain questions picked from your roadmap, scored by AI with hints on what you missed.' },
-  { icon: Video, title: 'Camera Mock Interview', desc: 'Webcam based practice: eye contact and posture tracking plus speech to text, ending with a report card.' },
-];
+  { icon: Brain, title: 'Aptitude assessment', desc: 'Quantitative, logical and verbal practice with timed rounds.', category: 'Assessment', tone: 'lavender' },
+  { icon: Code2, title: 'Technical interview', desc: 'Explain technical concepts and practise problem-solving aloud.', category: 'Interview', tone: 'blue' },
+  { icon: Users, title: 'HR round practice', desc: 'Strengthen storytelling, communication and behavioural answers.', category: 'Communication', tone: 'mint' },
+  { icon: Video, title: 'Camera mock interview', desc: 'A realistic simulated interview with review and feedback.', category: 'Simulation', tone: 'yellow' },
+] as const;
 
 export const CRTPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, setActiveTab } = useAuth();
   const checks = useMemo(() => {
     const uid = user?.id || null;
     return [
-      { label: 'Profile completed', done: !!(user as any)?.hasCompletedOnboarding },
-      { label: 'Roadmap generated', done: !!loadJson<any>(uid ? `devcollective_ai_roadmap_${uid}` : null, null) },
-      { label: 'Project plan started', done: !!loadJson<any>(uid ? `devcollective_project_plan_${uid}` : null, null) },
-      { label: 'First project phase finished', done: (loadJson<any>(uid ? `devcollective_project_progress_${uid}` : null, { completedPhases: 0 }).completedPhases || 0) > 0 },
+      { label: 'Complete your profile', detail: 'Introduce your background and skills', done: !!user?.hasCompletedOnboarding, target: 'profile' as const },
+      { label: 'Create a learning roadmap', detail: 'Plan the skills for your target role', done: !!loadJson<unknown>(uid ? 'devcollective_ai_roadmap_' + uid : null, null), target: 'roadmap' as const },
+      { label: 'Start a project plan', detail: 'Turn what you learned into work', done: !!loadJson<unknown>(uid ? 'devcollective_project_plan_' + uid : null, null), target: 'project-generator' as const },
+      { label: 'Complete your first project phase', detail: 'Build proof of hands-on progress', done: (loadJson<{ completedPhases?: number }>(uid ? 'devcollective_project_progress_' + uid : null, { completedPhases: 0 }).completedPhases || 0) > 0, target: 'project-generator' as const },
     ];
   }, [user]);
-  const ready = checks.filter((c) => c.done).length;
-  const card = 'bg-surface-container border-2 border-outline-variant rounded-2xl';
-
-  return (
-    <div className="space-y-8 pb-16">
+  const complete = checks.filter(c => c.done).length;
+  const percent = Math.round(complete / checks.length * 100);
+  return <div className="dc-saas-page dc-saas-crt">
+    <header className="dc-saas-page-header dc-saas-crt-heading">
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-secondary-container border border-outline-variant rounded-full text-xs font-label-mono font-bold mb-3 text-on-secondary"><Briefcase className="w-3.5 h-3.5" /><span>CRT / PLACEMENT TRAINING</span></div>
-        <h2 className="font-headline-lg text-3xl sm:text-4xl font-bold text-on-surface mb-2">Campus Recruitment Training</h2>
-        <p className="text-on-surface-variant text-base max-w-2xl">Your final stop. Finish your roadmap levels and a project, then practice the same rounds companies use during campus hiring.</p>
+        <div className="dc-saas-eyebrow"><BriefcaseBusiness size={15}/> Career development / CRT</div>
+        <h1 className="dc-saas-heading">Placement readiness</h1>
+        <p className="dc-saas-description">Build the foundation for campus placements. Understand your progress and get ready for aptitude, technical and HR rounds.</p>
       </div>
+      <div className="dc-saas-hero-aside"><GraduationCap size={21} /><span><strong>Campus recruitment training</strong><small>A workspace for your placement journey</small></span></div>
+    </header>
 
-      <div className={`${card} p-6 space-y-4`}>
-        <div className="flex items-center justify-between"><h3 className="font-bold text-on-surface">Your readiness</h3><span className="text-xs font-label-mono text-on-surface-variant">{ready}/{checks.length} done</span></div>
-        <div className="h-2.5 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden"><div className="h-full bg-secondary-container transition-all" style={{ width: `${(ready / checks.length) * 100}%` }} /></div>
-        <ul className="grid sm:grid-cols-2 gap-2">{checks.map((c) => <li key={c.label} className="flex items-center gap-2 text-sm text-on-surface">{c.done ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <Circle className="w-4 h-4 shrink-0 text-on-surface-variant" />}<span className={c.done ? '' : 'text-on-surface-variant'}>{c.label}</span></li>)}</ul>
-      </div>
+    <section className="dc-saas-metrics" aria-label="Placement progress">
+      <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><Target size={20}/></span><span className="dc-saas-metric-value">{percent}%</span><span className="dc-saas-metric-name">Preparation readiness</span><small>Based on platform milestones</small></div>
+      <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><CheckCircle2 size={20}/></span><span className="dc-saas-metric-value">{complete}<span className="dc-saas-metric-denominator"> / {checks.length}</span></span><span className="dc-saas-metric-name">Foundation checkpoints</span><small>{checks.length - complete} left to complete</small></div>
+      <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><Layers3 size={20}/></span><span className="dc-saas-metric-value">{MODULES.length}</span><span className="dc-saas-metric-name">Planned practice modules</span><small>Previews · Assessments coming soon</small></div>
+    </section>
 
-      <div className="grid sm:grid-cols-2 gap-4">
-        {MODULES.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className={`${card} p-5 flex gap-4`}>
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-primary-container text-on-primary border border-outline-variant flex items-center justify-center"><Icon className="w-5 h-5" /></div>
-            <div className="min-w-0"><div className="flex items-center gap-2 flex-wrap"><h4 className="font-bold text-on-surface">{title}</h4><span className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-outline-variant bg-tertiary-container text-on-tertiary text-[10px] font-label-mono font-bold uppercase"><Clock className="w-3 h-3" />Coming soon</span></div><p className="text-sm text-on-surface-variant mt-1 leading-relaxed">{desc}</p></div>
-          </div>
-        ))}
-      </div>
+    <div className="dc-saas-crt-layout">
+      <section className="dc-saas-crt-main">
+        <div className="dc-saas-section-heading"><div><span className="dc-saas-section-kicker">Practice library</span><h2>Recruitment rounds</h2><p>Explore what each upcoming practice module will cover.</p></div><span className="dc-saas-soft-tag"><Sparkles size={13}/> In development</span></div>
+        <div className="dc-saas-crt-module-grid">
+          {MODULES.map(({ icon: Icon, title, desc, category, tone }, index) => <article key={title} className="dc-saas-crt-module">
+            <div className="dc-saas-crt-module-top"><span className={'dc-saas-metric-icon ' + tone}><Icon size={21}/></span><span className="dc-saas-crt-index">0{index+1} / {category}</span></div>
+            <h3>{title}</h3><p>{desc}</p>
+            <span className="dc-saas-upcoming"><Clock size={13}/> Coming soon</span>
+          </article>)}
+        </div>
+      </section>
+      <aside className="dc-saas-crt-aside" aria-label="Preparation checklist">
+        <div className="dc-saas-crt-progress"><div><span className="dc-saas-section-kicker">Your next steps</span><h2>Getting ready</h2></div><span className="dc-saas-crt-progress-number">{percent}%</span></div>
+        <div className="dc-saas-progress-rail" role="progressbar" aria-valuenow={complete} aria-valuemin={0} aria-valuemax={checks.length} aria-label="Preparation checkpoints"><span style={{width:String(percent)+'%'}}/></div>
+        <div className="dc-saas-crt-checklist">{checks.map((item)=><button key={item.label} type="button" className={'dc-saas-crt-check' + (item.done?' is-done':'')} onClick={()=>setActiveTab(item.target)}>
+          <span className="dc-saas-crt-check-symbol">{item.done ? <CheckCircle2 size={18}/> : <Circle size={18}/>}</span>
+          <span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowRight size={16}/></button>)}</div>
+        <div className="dc-saas-crt-note"><Sparkles size={18}/><p><strong>One milestone at a time.</strong> Complete your learning and project foundations before your placement practice sessions launch.</p></div>
+      </aside>
     </div>
-  );
+  </div>;
 };
