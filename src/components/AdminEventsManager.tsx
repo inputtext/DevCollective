@@ -3,6 +3,7 @@ import { useAuth as useClerkAuth } from '@clerk/react';
 import { useAuth } from '../context/AuthContext';
 import { X, ShieldCheck, Trash2 } from 'lucide-react';
 import type { DevEvent } from '../types';
+import { isoToLocalDateTimeInput } from '../lib/dateTime';
 
 const API = `${String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/events`;
 
@@ -97,8 +98,8 @@ export const AdminEventsManager: React.FC = () => {
       title: event.title,
       subtitle: event.subtitle,
       description: event.description,
-      startsAt: event.startsAt.slice(0, 16),
-      endsAt: event.endsAt.slice(0, 16),
+      startsAt: isoToLocalDateTimeInput(event.startsAt),
+      endsAt: isoToLocalDateTimeInput(event.endsAt),
       venue: event.venue,
       city: event.city,
       organizer: event.organizer,

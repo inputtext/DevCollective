@@ -21,5 +21,20 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run lint
+      - name: Security regression tests
+        run: node --import tsx --test tests/*.test.ts
       - name: Production build
         run: npm run build
+      - name: Account-switch regression tests
+        run: |
+          REACT_VERSION=$(node -p "require('react/package.json').version")
+          npm install --no-save --package-lock=false "react-test-renderer@${REACT_VERSION}"
+          REACT_TEST_MODULE_ROOT="$(npm root)" node tests/account-switch.react.manual.cjs
+      - name: Edge Function JWT verification tests
+        run: |
+          npm install --no-save --package-lock=false jose@6
+          JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/edge-auth.manual.mjs
+          JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/account-deletion.manual.mjs
+          JOSE_TEST_MODULE=$(node -p "require.resolve('jose')") node tests/community-edge-auth.manual.mjs
+      - name: Confirm lockfile remains unchanged
+        run: git diff --exit-code -- package.json package-lock.json

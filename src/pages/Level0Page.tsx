@@ -9,7 +9,18 @@ interface ModuleProgress { verifiedSubmodules: string[]; completedAt?: string; }
 type ProgressMap = Record<string, ModuleProgress>;
 const ICONS: Record<string, React.ReactNode> = { layers: <Layers className="h-5 w-5" />, 'git-branch': <GitBranch className="h-5 w-5" />, network: <Network className="h-5 w-5" />, 'code-2': <Code2 className="h-5 w-5" />, 'graduation-cap': <GraduationCap className="h-5 w-5" />, cpu: <Cpu className="h-5 w-5" /> };
 const storageKey = (userId: string) => `devcollective_level_progress_${userId}`;
-function youtubeEmbedUrl(resourceUrl: string, embedUrl?: string) { if (embedUrl) return embedUrl; try { const url = new URL(resourceUrl); if (url.hostname.includes('youtu.be')) return `https://www.youtube.com/embed/${url.pathname.replace('/', '')}`; if (url.hostname.includes('youtube.com')) { const id = url.searchParams.get('v'); if (id) return `https://www.youtube.com/embed/${id}`; } } catch {} return undefined; }
+function youtubeEmbedUrl(resourceUrl: string, embedUrl?: string) {
+  try {
+    const url = new URL(embedUrl || resourceUrl);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return undefined;
+    let id: string | null = null;
+    if (url.hostname === 'youtu.be') id = url.pathname.slice(1);
+    if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com'].includes(url.hostname)) {
+      id = url.pathname.startsWith('/embed/') ? url.pathname.slice(7) : url.searchParams.get('v');
+    }
+    return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? `https://www.youtube.com/embed/${id}` : undefined;
+  } catch { return undefined; }
+}
 const progressFromServer = (data: any): ProgressMap => { const next: ProgressMap = {}; const modules = Array.isArray(data?.modules) ? data.modules : []; const submodules = Array.isArray(data?.submodules) ? data.submodules : []; const progress = Array.isArray(data?.progress) ? data.progress : []; for (const module of modules) next[module.id] = { verifiedSubmodules: [], completedAt: undefined }; for (const row of progress) { const submodule = submodules.find((item: any) => item.id === row.submodule_id); const module = modules.find((item: any) => item.id === submodule?.module_id); if (!module || !submodule) continue; const current = next[module.id] ?? { verifiedSubmodules: [] }; if (!current.verifiedSubmodules.includes(submodule.id)) current.verifiedSubmodules.push(submodule.id); next[module.id] = current; } for (const module of modules) { const moduleProgress = Array.isArray(data?.moduleProgress) ? data.moduleProgress.find((item: any) => item.module_id === module.id) : null; if (moduleProgress?.completed_at) next[module.id] = { ...(next[module.id] ?? { verifiedSubmodules: [] }), completedAt: moduleProgress.completed_at }; } return next; };
 
 export const Level0Page: React.FC = () => {
@@ -55,3 +66,4 @@ export const Level0Page: React.FC = () => {
       </main>}
     </div></div></div>;
 };
+
