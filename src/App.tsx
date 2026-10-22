@@ -36,6 +36,7 @@ import './styles/level0-theme.css';
 import './styles/level0-heading.css';
 import './styles/minimal-workspace.css';
 import './styles/ai-workspace.css';
+import './styles/saas-learning.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
