@@ -6,6 +6,12 @@ import type { DevEvent } from '../types';
 
 const API = `${String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')}/functions/v1/events`;
 
+const toLocalDateTimeInput = (iso: string) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+
 const blank = {
   title: '', subtitle: '', description: '', startsAt: '', endsAt: '', venue: '', city: 'Nagpur', organizer: '',
   registrationUrl: '', sourceUrl: '', ticketInfo: '', speakers: '', coordinators: '', contactInfo: '',
@@ -97,8 +103,8 @@ export const AdminEventsManager: React.FC = () => {
       title: event.title,
       subtitle: event.subtitle,
       description: event.description,
-      startsAt: event.startsAt.slice(0, 16),
-      endsAt: event.endsAt.slice(0, 16),
+      startsAt: toLocalDateTimeInput(event.startsAt),
+      endsAt: toLocalDateTimeInput(event.endsAt),
       venue: event.venue,
       city: event.city,
       organizer: event.organizer,
