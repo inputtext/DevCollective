@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { isValidEmail } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
-import { requireAdmin, normalizeEmail } from './adminRoutes';
+import { requireAdmin, normalizeEmail, isOfficialCollegeEmail } from './adminRoutes';
 
 const COLLEGE = 'GHRCEMN';
 
@@ -28,7 +28,7 @@ async function sendInviteEmail(email: string, inviteUrl: string) {
 }
 
 const facultyEmailAllowed = (email: string) =>
-  isValidEmail(normalizeEmail(email));
+  isOfficialCollegeEmail(normalizeEmail(email));
 
 const clampArray = (value: unknown, max = 30) =>
   Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean).slice(0, max) : [];
