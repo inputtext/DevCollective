@@ -1,0 +1,26 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const require=createRequire(process.cwd() + '/package.json');
+const {build}=require('esbuild');
+const josePath=process.env.JOSE_TEST_MODULE;
+if (!josePath) throw new Error('Set JOSE_TEST_MODULE to an absolute jose v6 module path.');
+const jose=await import(pathToFileURL(josePath));
+const {publicKey,privateKey}=await jose.generateKeyPair('RS256');
+const jwk=await jose.exportJWK(publicKey);jwk.kid='trusted';
+const seen=[];
+globalThis.__jwksFetch=async url=>{seen.push(String(url));return new Response(JSON.stringify({keys:[jwk]}),{headers:{'content-type':'application/json'}})};
+const env={CLERK_ISSUER_URL:'https://trusted.clerk.test',CLERK_AUTHORIZED_PARTIES:'https://app.example.test'};
+globalThis.Deno={env:{get:key=>env[key]}};
+await build({entryPoints:['supabase/functions/_shared/clerk.ts'],outfile:'/tmp/test-clerk-auth.mjs',bundle:true,platform:'node',format:'esm',plugins:[{name:'fixture-jwks',setup(b){b.onResolve({filter:/^https:\/\/esm.sh\/jose@6$/},()=>({path:'jose-fixture',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`import {createRemoteJWKSet as real,customFetch} from ${JSON.stringify(josePath)};export {jwtVerify} from ${JSON.stringify(josePath)}; export const createRemoteJWKSet=url=>real(url,{[customFetch]:globalThis.__jwksFetch});`,resolveDir:'/tmp'}))}}]});
+const {getClerkUserId}=await import('file:///tmp/test-clerk-auth.mjs');
+async function token(issuer='https://trusted.clerk.test',party='https://app.example.test',expired=false,key=privateKey){return new jose.SignJWT({azp:party}).setProtectedHeader({alg:'RS256',kid:'trusted'}).setIssuer(issuer).setSubject('user_alice').setIssuedAt().setExpirationTime(expired?'0s':'5m').sign(key)}
+const req=t=>new Request('https://edge.test',{headers:{authorization:`Bearer ${t}`}});
+assert.equal(await getClerkUserId(req(await token())),'user_alice');
+await assert.rejects(getClerkUserId(req(await token('https://evil.test'))));
+await assert.rejects(getClerkUserId(req(await token(undefined,'https://evil.test'))));
+await assert.rejects(getClerkUserId(req(await token(undefined,undefined,true))));
+const attacker=await jose.generateKeyPair('RS256');await assert.rejects(getClerkUserId(req(await token(undefined,undefined,false,attacker.privateKey))));
+await assert.rejects(getClerkUserId(req('garbage')));
+assert.ok(seen.every(url=>url==='https://trusted.clerk.test/.well-known/jwks.json'));
+console.log('PASS: legitimate JWT accepted; attacker issuer, party, signature, expired and malformed JWTs rejected; only pinned JWKS contacted.');

@@ -13,27 +13,28 @@ const WELCOME = "Hi! I am your Project Generator. I help you build a real projec
 
 export const ProjectGeneratorPage: React.FC = () => {
   const { user } = useAuth();
+  return <ProjectSession key={user?.id || 'anonymous'} />;
+};
+const ProjectSession: React.FC = () => {
+  const { user } = useAuth();
   const uid = user?.id || null;
   const planKey = uid ? `devcollective_project_plan_${uid}` : null;
   const progKey = uid ? `devcollective_project_progress_${uid}` : null;
   const reviewKey = uid ? `devcollective_project_review_${uid}` : null;
   const roadmap = useMemo(() => loadJson<any>(uid ? `devcollective_ai_roadmap_${uid}` : null, null), [uid]);
 
-  const [plan, setPlan] = useState<ProjectPlan | null>(null);
-  const [progress, setProgress] = useState<Progress>({ completedPhases: 0, doneTasks: {}, xp: 0 });
+  const [plan, setPlan] = useState<ProjectPlan | null>(() => loadJson<ProjectPlan | null>(planKey, null));
+  const [progress, setProgress] = useState<Progress>(() => loadJson<Progress>(progKey, { completedPhases: 0, doneTasks: {}, xp: 0 }));
   const [tab, setTab] = useState<'board' | 'review'>('board');
   const [tipFor, setTipFor] = useState<number | null>(null);
-  const loaded = useRef<string | null>(null);
-
-  useEffect(() => {
-    setPlan(loadJson<ProjectPlan | null>(planKey, null));
-    setProgress(loadJson<Progress>(progKey, { completedPhases: 0, doneTasks: {}, xp: 0 }));
-    loaded.current = uid;
-  }, [planKey, progKey, uid]);
-  useEffect(() => { if (loaded.current === uid) saveJson(progKey, progress); }, [progress, progKey, uid]);
+  const alive = useRef(false);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { saveJson(progKey, progress); }, [progress, progKey]);
 
   const onData = (data: any) => {
-    if (data?.plan?.phases?.length) {
+    if (!alive.current) return;
+    const p = data?.plan;
+    if (p && typeof p.title === 'string' && typeof p.architecture === 'string' && Array.isArray(p.techStack) && p.techStack.every((t: unknown) => typeof t === 'string') && Array.isArray(p.phases) && p.phases.length > 0 && p.phases.length <= 8 && p.phases.every((ph: Phase) => ph && typeof ph.title === 'string' && Array.isArray(ph.tasks) && ph.tasks.length > 0 && ph.tasks.every(t => typeof t === 'string') && Number.isFinite(ph.xp) && ph.xp >= 0 && ph.xp <= 150)) {
       setPlan(data.plan); saveJson(planKey, data.plan);
       const fresh = { completedPhases: 0, doneTasks: {}, xp: 0 }; setProgress(fresh); setTab('board');
     }
@@ -68,8 +69,9 @@ export const ProjectGeneratorPage: React.FC = () => {
         message: desc.trim() || 'Please review my project.', repoUrl: repo.trim(), context: buildContext(),
         image: shot ? { mimeType: shot.mimeType, data: shot.data } : undefined,
       });
+      if (!alive.current) return;
       setReview(data.reply); saveJson(reviewKey, data.reply);
-    } catch (e: any) { setReviewErr(e.message); } finally { setReviewing(false); }
+    } catch (e: any) { if (alive.current) setReviewErr(e.message); } finally { if (alive.current) setReviewing(false); }
   };
 
   const card = 'bg-surface-container border-2 border-outline-variant rounded-2xl';
@@ -181,3 +183,4 @@ export const ProjectGeneratorPage: React.FC = () => {
     </div>
   );
 };
+

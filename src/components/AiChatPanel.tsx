@@ -32,9 +32,14 @@ interface Props {
   heightClass?: string;
 }
 
-export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, buildContext, placeholder = 'Type your message...', suggestions, onData, heightClass = 'h-full' }) => {
+// Changing identity remounts all state synchronously, before any save effects run.
+export const AiChatPanel: React.FC<Props> = (props) => <AiChatSession key={`${props.endpoint}:${props.storageKey || 'anonymous'}`} {...props} />;
+const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildContext, placeholder = 'Type your message...', suggestions, onData, heightClass = 'h-full' }) => {
   const welcomeMsg: PanelMessage = { role: 'model', text: welcome };
-  const [messages, setMessages] = useState<PanelMessage[]>([welcomeMsg]);
+  const [messages, setMessages] = useState<PanelMessage[]>(() => {
+    const saved = loadJson<PanelMessage[]>(storageKey, []);
+    return Array.isArray(saved) && saved.length ? saved.filter(m => m && ['user', 'model'].includes(m.role) && typeof m.text === 'string').slice(-60) : [welcomeMsg];
+  });
   const [input, setInput] = useState('');
   const [image, setImage] = useState<ChatImagePayload | null>(null);
   const [sending, setSending] = useState(false);
@@ -43,18 +48,10 @@ export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, bu
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<any>(null);
-  const loadedKey = useRef<string | null>(null);
-
-  // Load saved chat whenever the account/key changes
-  useEffect(() => {
-    const saved = loadJson<PanelMessage[]>(storageKey, []);
-    setMessages(saved.length ? saved : [welcomeMsg]);
-    loadedKey.current = storageKey;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
-
-  // Save after every change (only after the first load for this key, so we never wipe saved chats)
-  useEffect(() => { if (storageKey && loadedKey.current === storageKey) saveJson(storageKey, messages.slice(-60)); }, [messages, storageKey]);
+  const alive = useRef(false);
+  const generation = useRef(0);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; generation.current++; }; }, []);
+  useEffect(() => { saveJson(storageKey, messages.slice(-60)); }, [messages, storageKey]);
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, [messages, sending]);
   useEffect(() => () => { try { recogRef.current?.stop(); } catch { /* ignore */ } }, []);
 
@@ -64,6 +61,7 @@ export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, bu
     const userMsg: PanelMessage = { role: 'user', text: text || '(sent an image)', image: image?.preview };
     const history = messages.map((m) => ({ role: m.role, text: m.image ? `${m.text}\n[the user attached an image]` : m.text }));
     const sentImage = image;
+    const requestGeneration = generation.current;
     setMessages((prev) => [...prev, userMsg]);
     setInput(''); setImage(null); setError(null); setSending(true);
     try {
@@ -72,10 +70,12 @@ export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, bu
         image: sentImage ? { mimeType: sentImage.mimeType, data: sentImage.data } : undefined,
         context: buildContext?.(),
       });
+      if (!alive.current || generation.current !== requestGeneration) return;
+      if (typeof data.reply !== 'string') throw new Error('The assistant returned an invalid response.');
       setMessages((prev) => [...prev, { role: 'model', text: data.reply }]);
       onData?.(data);
-    } catch (e: any) { setError(e.message || 'Something went wrong.'); }
-    finally { setSending(false); }
+    } catch (e: any) { if (alive.current && generation.current === requestGeneration) setError(e.message || 'Something went wrong.'); }
+    finally { if (alive.current && generation.current === requestGeneration) setSending(false); }
   };
 
   const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,7 +102,7 @@ export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, bu
     recogRef.current = r; setListening(true); r.start();
   };
 
-  const clearChat = () => { setMessages([welcomeMsg]); setError(null); saveJson(storageKey, [welcomeMsg]); };
+  const clearChat = () => { generation.current++; setSending(false); setMessages([welcomeMsg]); setError(null); saveJson(storageKey, [welcomeMsg]); };
 
   return (
     <div className={`flex flex-col min-h-0 ${heightClass}`}>
@@ -140,3 +140,4 @@ export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, bu
     </div>
   );
 };
+

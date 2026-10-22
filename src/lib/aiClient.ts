@@ -3,7 +3,8 @@
 // Always returns parsed JSON. If the server answers with an HTML page (for example a missing route),
 // we turn it into a readable error instead of "Unexpected token '<'".
 export async function postJson<T = any>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!url.startsWith('/api/') || url.startsWith('//')) throw new Error('Invalid API route.');
+  const res = await fetch(url, { credentials: 'same-origin', signal: AbortSignal.timeout(120_000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const raw = await res.text();
   let data: any = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { /* not JSON */ }
@@ -53,3 +54,4 @@ export function saveJson(key: string | null, value: unknown) {
   if (!key) return;
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full, ignore */ }
 }
+

@@ -1,5 +1,6 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import { isValidEmail } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
 import { requireAdmin, normalizeEmail } from './adminRoutes';
@@ -27,7 +28,7 @@ async function sendInviteEmail(email: string, inviteUrl: string) {
 }
 
 const facultyEmailAllowed = (email: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email));
+  isValidEmail(normalizeEmail(email));
 
 const clampArray = (value: unknown, max = 30) =>
   Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean).slice(0, max) : [];
@@ -171,7 +172,7 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
       if (!supabaseAdmin) throw new Error('Supabase is not configured.');
       const userId = (req as any).authUserId as string;
       const clerkUser = await clerkClient.users.getUser(userId);
-      const email = normalizeEmail(clerkUser.emailAddresses?.find((item: any) => item.id === clerkUser.primaryEmailAddressId)?.emailAddress || '');
+      const email = normalizeEmail(clerkUser.emailAddresses?.find((item: any) => item.id === clerkUser.primaryEmailAddressId && item.verification?.status === 'verified')?.emailAddress || '');
       if (!email || !facultyEmailAllowed(email)) return res.status(403).json({ error: 'Your Clerk account must use a valid email address.' });
       if (clerkUser.primaryEmailAddress?.verification?.status !== 'verified') return res.status(403).json({ error: 'Verify the invited email before submitting faculty access.' });
 
@@ -235,6 +236,26 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
       return res.status(500).json({ error: error.message || 'Could not load faculty directory.' });
     }
   });
+
+  app.get('/api/faculty/mentoring-requests', requireAuth, async (req, res) => {
+    try {
+      if (!supabaseAdmin) throw new Error('Supabase is not configured.');
+      const userId = (req as any).authUserId as string;
+      const mode = req.query.mode === 'sent' ? 'sent' : 'received';
+      const column = mode === 'sent' ? 'student_clerk_user_id' : 'faculty_clerk_user_id';
+      const { data: requests, error } = await supabaseAdmin.from('devcollective_faculty_mentoring_requests')
+        .select('*').eq(column, userId).order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      const ids = Array.from(new Set((requests || []).map((item: any) => mode === 'sent' ? item.faculty_clerk_user_id : item.student_clerk_user_id)));
+      const { data: profiles } = ids.length ? await supabaseAdmin.from('devcollective_profiles').select('clerk_user_id,name,email,avatar,role,college,branch').in('clerk_user_id', ids) : { data: [] };
+      const profileMap = new Map((profiles || []).map((profile: any) => [profile.clerk_user_id, profile]));
+      return res.json({ requests: (requests || []).map((request: any) => ({ ...request, participant: profileMap.get(mode === 'sent' ? request.faculty_clerk_user_id : request.student_clerk_user_id) || null })) });
+    } catch (error: any) {
+      console.error('[faculty] mentoring requests load failed:', error);
+      return res.status(500).json({ error: error.message || 'Could not load mentoring requests.' });
+    }
+  });
+
 
   app.get('/api/faculty/:clerkUserId', requireAuth, async (req, res) => {
     try {
@@ -323,24 +344,6 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
     }
   });
 
-  app.get('/api/faculty/mentoring-requests', requireAuth, async (req, res) => {
-    try {
-      if (!supabaseAdmin) throw new Error('Supabase is not configured.');
-      const userId = (req as any).authUserId as string;
-      const mode = req.query.mode === 'sent' ? 'sent' : 'received';
-      const column = mode === 'sent' ? 'student_clerk_user_id' : 'faculty_clerk_user_id';
-      const { data: requests, error } = await supabaseAdmin.from('devcollective_faculty_mentoring_requests')
-        .select('*').eq(column, userId).order('created_at', { ascending: false }).limit(50);
-      if (error) throw error;
-      const ids = Array.from(new Set((requests || []).map((item: any) => mode === 'sent' ? item.faculty_clerk_user_id : item.student_clerk_user_id)));
-      const { data: profiles } = ids.length ? await supabaseAdmin.from('devcollective_profiles').select('clerk_user_id,name,email,avatar,role,college,branch').in('clerk_user_id', ids) : { data: [] };
-      const profileMap = new Map((profiles || []).map((profile: any) => [profile.clerk_user_id, profile]));
-      return res.json({ requests: (requests || []).map((request: any) => ({ ...request, participant: profileMap.get(mode === 'sent' ? request.faculty_clerk_user_id : request.student_clerk_user_id) || null })) });
-    } catch (error: any) {
-      console.error('[faculty] mentoring requests load failed:', error);
-      return res.status(500).json({ error: error.message || 'Could not load mentoring requests.' });
-    }
-  });
 
   app.post('/api/faculty/mentoring-requests/:requestId/decision', requireAuth, async (req, res) => {
     try {
@@ -440,3 +443,4 @@ function getInviteUrl(req: Request, token: string) {
   const base = process.env.APP_URL || 'http://' + (req.headers.host || 'localhost:3000');
   return base.replace(/\/$/, '') + '/?faculty-register=1&invite=' + encodeURIComponent(token);
 }
+

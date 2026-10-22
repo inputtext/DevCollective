@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { createRemoteJWKSet, jwtVerify } from "https://esm.sh/jose@6";
+import { getClerkUserId } from "../_shared/clerk.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,23 +19,6 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-async function getClerkUserId(req: Request): Promise<string> {
-  const header = req.headers.get("authorization") || "";
-  const token = header.replace(/^Bearer\s+/i, "").trim();
-  if (!token) throw new Error("Not authenticated.");
-
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Invalid authentication token.");
-  const decoded = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-  const issuer = String(decoded.iss || "").replace(/\/$/, "");
-  if (!issuer || !issuer.startsWith("https://")) throw new Error("Invalid authentication token.");
-
-  const jwks = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
-  const verified = await jwtVerify(token, jwks, { issuer });
-  const userId = String(verified.payload.sub || "");
-  if (!userId) throw new Error("Invalid authentication token.");
-  return userId;
-}
 
 async function actorMap(ids: string[]) {
   if (!ids.length) return new Map();
@@ -180,3 +163,4 @@ Deno.serve(async (req) => {
     return json({ error: message }, status);
   }
 });
+
