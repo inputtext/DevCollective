@@ -20,13 +20,32 @@ const env = {
 };
 globalThis.__edgeSupabaseMock = {
   from(table) {
+    const filters = {};
+    const inFilters = {};
     const query = {
       select() { return query; },
-      eq() { return query; },
+      eq(column, value) { filters[column] = value; return query; },
+      in(column, values) { inFilters[column] = values; return query; },
       order() { return query; },
       limit() { return query; },
       maybeSingle() { return Promise.resolve({ data: null, error: null }); },
-      then(resolve, reject) { return Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject); },
+      then(resolve, reject) {
+        let data = [];
+        if (table === 'devcollective_notifications' && filters.recipient_clerk_user_id === 'user_alice') {
+          data = [{
+            id: 'notification-1', recipient_clerk_user_id: 'user_alice',
+            actor_clerk_user_id: 'user_actor', type: 'connection_request',
+            post_id: null, comment_id: null, created_at: '2026-10-22T10:00:00.000Z', read_at: null,
+          }];
+        }
+        if (table === 'devcollective_profiles' && inFilters.clerk_user_id?.includes('user_actor')) {
+          data = [{
+            clerk_user_id: 'user_actor', name: 'Test Actor', avatar: '',
+            github_url: 'https://github.com/inputtext', linkedin_url: 'javascript:alert(1)',
+          }];
+        }
+        return Promise.resolve({ data, error: null, count: data.length }).then(resolve, reject);
+      },
     };
     return query;
   },
@@ -92,6 +111,12 @@ for (const fn of functions) {
 
   const trusted = await handler(request(await token()));
   assert.equal(trusted.status, 200, fn.name + ' accepts trusted Clerk token');
+  if (fn.name === 'community-notifications') {
+    const body = await trusted.json();
+    assert.equal(body.notifications[0].actorId, 'user_actor', 'notification carries actor identity');
+    assert.equal(body.notifications[0].actorGithubUrl, 'https://github.com/inputtext', 'trusted GitHub links are retained');
+    assert.equal(body.notifications[0].actorLinkedinUrl, null, 'unsafe external profile links are omitted');
+  }
 }
 
 console.log('PASS: community-comments and community-notifications reject anonymous, wrong-party, and forged tokens and accept trusted signed Clerk tokens.');
