@@ -49,6 +49,7 @@ export const WorkspaceSearch: React.FC = () => {
     if (item.query && item.tab === 'community') {
       try { sessionStorage.setItem('dc_workspace_search', item.query); } catch { /* optional storage */ }
     }
+    if (item.tab === 'community' && item.query) window.dispatchEvent(new CustomEvent('dc:community-search', { detail: item.query }));
     setActiveTab(item.tab);
     setOpen(false);
     setSelected(0);

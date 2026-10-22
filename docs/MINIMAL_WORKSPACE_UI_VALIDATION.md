@@ -38,6 +38,6 @@ If the local branch already exists, use `git switch feat/minimal-workspace-redes
 
 ## Deliberate limits
 - Search is local to already loaded posts and mentors; a server-backed search index is separate future work.
-- Browser-deep-link routing is not changed in this phase because Clerk/faculty URL parameters need regression testing.
+- Workspace pages use optional #/workspace/... deep links, preserving Clerk/faculty query parameters. Validate reload/back/forward in Antigravity with signed-in and signed-out sessions.
 - Existing backend/Edge Functions are not changed by this UI branch.
 - Deploy a preview only after typecheck, build and authenticated browser walkthrough.

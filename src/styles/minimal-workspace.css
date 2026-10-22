@@ -154,3 +154,17 @@ html.dark .dc-workspace-shell { --minimal-card:var(--surface); --minimal-line:co
 @media(prefers-reduced-motion:reduce) {
   .dc-workspace-shell :where(*,*::before,*::after) { transition-duration:.01ms!important;animation-duration:.01ms!important; }
 }
+
+/* Reference-inspired, data-grounded seven-day activity visualization. */
+.dc-page-dashboard .dc-dashboard-intelligence { grid-template-columns:minmax(0,1.25fr) minmax(280px,.78fr); }
+.dc-page-dashboard .dc-dashboard-weekly { min-width:0; }
+.dc-page-dashboard .dc-dashboard-trend-label { font:500 12px Inter,sans-serif; color:var(--on-surface-variant);margin:18px 0 9px; }
+.dc-page-dashboard .dc-dashboard-trend-chart { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:12px;height:134px;border-radius:13px;padding:14px 12px 4px;background:var(--surface-container-low); }
+.dc-page-dashboard .dc-dashboard-trend-day { display:flex;align-items:center;justify-content:flex-end;flex-direction:column;height:100%;min-width:0;gap:6px; }
+.dc-page-dashboard .dc-dashboard-trend-bar { display:block;width:min(100%,47px);min-height:7px;flex-shrink:0;border-radius:999px;background:var(--dc-lavender); }
+.dc-page-dashboard .dc-dashboard-trend-day:nth-child(3n+2) .dc-dashboard-trend-bar { background:var(--dc-blue); }
+.dc-page-dashboard .dc-dashboard-trend-day:nth-child(3n) .dc-dashboard-trend-bar { background:var(--dc-mint); }
+.dc-page-dashboard .dc-dashboard-trend-day small { color:var(--on-surface-variant);font:500 11px Inter,sans-serif;text-transform:none; }
+.dc-minimal-sidebar nav button > span[class*="flex h-8"] { width:35px;height:35px;border-radius:11px; }
+.dc-minimal-sidebar nav button[aria-current="page"] > span[class*="flex h-8"] { background:var(--dc-blue);color:#171717; }
+@media(max-width:767px) { .dc-page-dashboard .dc-dashboard-intelligence { grid-template-columns:1fr; } .dc-page-dashboard .dc-dashboard-trend-chart { gap:7px; } }

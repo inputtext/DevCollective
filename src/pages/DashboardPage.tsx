@@ -94,6 +94,12 @@ export const DashboardPage: React.FC = () => {
   const selectedPathCount = user.selectedDomains?.length || 0;
   const visibleLeaderboard = leaderboard.slice(0, 5);
   const recentActivity = activity.slice(0, 4);
+  const dailyActions = Array.from({ length: 7 }, (_, day) => {
+    const start = new Date(now); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (6 - day));
+    const end = new Date(start); end.setDate(end.getDate() + 1);
+    const count = activity.filter(item => item.timestamp >= start.getTime() && item.timestamp < end.getTime()).length;
+    return { label: start.toLocaleDateString(undefined, { weekday: 'short' }), count };
+  });
   const streakSlots = Array.from({ length: 7 }, (_, index) => index < Math.min(user.streakDays, 7));
 
   const continueItem = useMemo(() => {
@@ -263,6 +269,24 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       <section className="dc-dashboard-intelligence" data-gsap-reveal>
+        <div className="dc-dashboard-weekly">
+          <div className="dc-dashboard-section-heading compact">
+            <div><p className="dc-dashboard-section-label">Progress / Current run</p><h3 className="dc-dashboard-card-title">Activity trends</h3></div>
+            <CalendarDays className="w-4 h-4 text-on-surface-variant" />
+          </div>
+          <div className="dc-dashboard-week-grid">
+            <div><span>TASKS</span><strong>{completedTasksCount}</strong><small>{taskProgress}% complete</small></div>
+            <div><span>REP</span><strong>+{Math.max(0, activity.filter((item) => item.meta.includes('REP EARNED')).reduce((sum, item) => sum + Number(item.meta.match(/\+(\d+)/)?.[1] || 0), 0))}</strong><small>FROM DASHBOARD ACTIVITY</small></div>
+            <div><span>STREAK</span><strong>{user.streakDays}D</strong><small>CURRENT RUN</small></div>
+          </div>
+          <p className="dc-dashboard-trend-label">Recent dashboard actions · Last 7 days</p>
+          <div className="dc-dashboard-trend-chart" role="img" aria-label={`Dashboard activity by day: ${dailyActions.map(item => `${item.label} ${item.count}`).join(", ")}`}>
+            {dailyActions.map((item, index) => <div key={index} className="dc-dashboard-trend-day" title={`${item.label}: ${item.count} action${item.count === 1 ? "" : "s"}`}><span className="dc-dashboard-trend-bar" style={{ height: `${Math.max(12, Math.min(100, 12 + item.count * 25))}%` }} /><small>{item.label}</small></div>)}
+          </div>
+          <div className="dc-dashboard-streak-track" aria-label={`${user.streakDays} day current streak`}>
+            {streakSlots.map((active, index) => <span key={index} className={active ? 'active' : ''}>{index + 1}</span>)}
+          </div>
+        </div>
         <div className={`dc-dashboard-continue ${continueItem.tone}`}>
           <div className="dc-dashboard-continue-icon"><Clock3 className="w-5 h-5" /></div>
           <div className="min-w-0 flex-1">
@@ -273,20 +297,6 @@ export const DashboardPage: React.FC = () => {
           <button onClick={continueItem.onClick} className="dc-dashboard-continue-button">{continueItem.action} <ArrowRight className="w-3.5 h-3.5" /></button>
         </div>
 
-        <div className="dc-dashboard-weekly">
-          <div className="dc-dashboard-section-heading compact">
-            <div><p className="dc-dashboard-section-label">Progress / Current run</p><h3 className="dc-dashboard-card-title">THIS WEEK</h3></div>
-            <CalendarDays className="w-4 h-4 text-on-surface-variant" />
-          </div>
-          <div className="dc-dashboard-week-grid">
-            <div><span>TASKS</span><strong>{completedTasksCount}</strong><small>{taskProgress}% complete</small></div>
-            <div><span>REP</span><strong>+{Math.max(0, activity.filter((item) => item.meta.includes('REP EARNED')).reduce((sum, item) => sum + Number(item.meta.match(/\+(\d+)/)?.[1] || 0), 0))}</strong><small>FROM DASHBOARD ACTIVITY</small></div>
-            <div><span>STREAK</span><strong>{user.streakDays}D</strong><small>CURRENT RUN</small></div>
-          </div>
-          <div className="dc-dashboard-streak-track" aria-label={`${user.streakDays} day current streak`}>
-            {streakSlots.map((active, index) => <span key={index} className={active ? 'active' : ''}>{index + 1}</span>)}
-          </div>
-        </div>
       </section>
 
       <section className="grid grid-cols-1 xl:grid-cols-[1.2fr_.8fr] gap-6" data-gsap-reveal>
