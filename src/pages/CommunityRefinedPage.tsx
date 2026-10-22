@@ -34,6 +34,12 @@ export const CommunityRefinedPage: React.FC = () => {
 
   const [view, setView] = useState<View>('all');
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    try { const pending = sessionStorage.getItem('dc_workspace_search'); if (pending) { setQuery(pending); sessionStorage.removeItem('dc_workspace_search'); } } catch { /* storage unavailable */ }
+    const onSearch = (event: Event) => { const term = (event as CustomEvent<string>).detail; if (typeof term === 'string') { setQuery(term); setView('all'); } };
+    window.addEventListener('dc:community-search', onSearch);
+    return () => window.removeEventListener('dc:community-search', onSearch);
+  }, []);
   const [showCreate, setShowCreate] = useState(false);
   const [postCategory, setPostCategory] = useState<CommunityPost['category']>('Build in Public');
   const [postTitle, setPostTitle] = useState('');

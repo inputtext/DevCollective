@@ -32,6 +32,7 @@ import './styles/rep-reward.css';
 import './styles/social-profile.css';
 import './styles/level0-theme.css';
 import './styles/level0-heading.css';
+import './styles/minimal-workspace.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
@@ -51,6 +52,8 @@ const Level0Page = lazy(() => import('./pages/Level0Page').then((module) => ({ d
 const ProjectGeneratorPage = lazy(() => import('./pages/ProjectGeneratorPage').then((module) => ({ default: module.ProjectGeneratorPage })));
 const CRTPage = lazy(() => import('./pages/CRTPage').then((module) => ({ default: module.CRTPage })));
 const EventsPage = lazy(() => import('./pages/EventsPage').then((module) => ({ default: module.EventsPage })));
+const StudyBuddyPage = lazy(() => import('./pages/StudyBuddyPage').then((module) => ({ default: module.StudyBuddyPage })));
+
 
 const PageLoadingFallback: React.FC = () => (
   <div className="min-h-[50vh] bg-background text-on-background flex items-center justify-center p-6" role="status" aria-live="polite" aria-label="Loading DevCollective workspace">
@@ -91,7 +94,7 @@ const RepRewardToast: React.FC = () => {
 const MainContent: React.FC = () => {
   const { user, loadingAuth, activeTab, setActiveTab } = useAuth();
   const publicTabs = ['landing', 'login', 'register', 'faculty-register'];
-  const protectedTabs = ['dashboard', 'community', 'roadmap', 'leaderboard', 'mentors', 'faculty-profile', 'profile', 'admin', 'level-0', 'events', 'project-generator', 'crt'];
+  const protectedTabs = ['dashboard', 'community', 'roadmap', 'leaderboard', 'mentors', 'faculty-profile', 'profile', 'admin', 'level-0', 'events', 'project-generator', 'crt', 'study-buddy'];
   const isProtected = protectedTabs.includes(activeTab);
   const needsAuthHydration = !publicTabs.includes(activeTab);
   const platformAccess = usePlatformAccess(isProtected && user?.role !== 'faculty');
@@ -125,7 +128,7 @@ const MainContent: React.FC = () => {
     return <div className={`dc-app-shell ${isFullLayout ? "dc-public-shell" : "dc-workspace-shell"} min-h-screen bg-background text-on-background flex flex-col md:flex-row`}><Sidebar /><div className="flex-1 flex flex-col min-w-0"><Navbar /><main className="flex-1 p-6 md:p-10 min-w-0"><div className="max-w-xl mx-auto p-8 bg-surface-container border-2 border-outline-variant rounded-xl text-center space-y-4 dc-hard-shadow-sm"><div className="w-16 h-16 bg-dc-pink border-2 border-outline-variant flex items-center justify-center mx-auto font-bold text-xl">403</div><h2 className="font-headline-md text-2xl font-bold">Access Denied</h2><p className="text-sm text-on-surface-variant">The Admin portal is restricted to users with verified DevCollective administrator access.</p><button onClick={() => setActiveTab('dashboard')} className="px-6 py-3 bg-surface border-2 border-outline-variant font-bold dc-hard-shadow-sm">Return to Dashboard</button></div></main></div></div>;
   }
 
-  return <div className={`dc-app-shell ${isFullLayout ? "dc-public-shell" : "dc-workspace-shell"} min-h-screen bg-background text-on-background flex flex-col md:flex-row`}><MotionSystem /><RepRewardToast />{!isFullLayout && <Sidebar />}<div className="flex-1 flex flex-col min-w-0"><Navbar /><main className={`flex-1 min-w-0 dc-page-${activeTab} ${isFullLayout ? 'w-full' : 'p-4 sm:p-8 lg:p-10'}`}><Suspense fallback={<PageLoadingFallback />}><ErrorBoundary>{activeTab === 'landing' && <><LandingPage /><LandingEventsSection /></>}{activeTab === 'login' && <LoginPage />}{activeTab === 'register' && <RegisterPage />}{activeTab === 'faculty-register' && <FacultyRegisterPage />}{activeTab === 'profile-setup' && <ProfileSetupPage />}{activeTab === 'choose-path' && <ChoosePathPage />}{activeTab === 'dashboard' && <DashboardPage />}{activeTab === 'community' && <CommunityPage />}{activeTab === 'roadmap' && <RoadmapPage />}{activeTab === 'project-generator' && <ProjectGeneratorPage />}{activeTab === 'crt' && <CRTPage />}{activeTab === 'leaderboard' && <LeaderboardPage />}{activeTab === 'mentors' && <MentorDirectoryPage />}{activeTab === 'faculty-profile' && <FacultyProfilePage />}{activeTab === 'profile' && <StudentProfilePage />}{activeTab === 'admin' && <AdminPage />}{activeTab === 'level-0' && <Level0Page />}{activeTab === 'events' && <EventsPage />}</ErrorBoundary></Suspense></main></div><OAuthGuideModal />{user && <ChatWidget />}{user && <ResumeUploadPromptModal />}<SocialProfileOverlay /><SocialProfileMessagingAction /></div>;
+  return <div className={`dc-app-shell ${isFullLayout ? "dc-public-shell" : "dc-workspace-shell"} min-h-screen bg-background text-on-background flex flex-col md:flex-row`}><MotionSystem /><RepRewardToast />{!isFullLayout && <Sidebar />}<div className="flex-1 flex flex-col min-w-0"><Navbar /><main className={`flex-1 min-w-0 dc-page-${activeTab} ${isFullLayout ? 'w-full' : 'p-4 sm:p-8 lg:p-10'}`}><Suspense fallback={<PageLoadingFallback />}><ErrorBoundary>{activeTab === 'landing' && <><LandingPage /><LandingEventsSection /></>}{activeTab === 'login' && <LoginPage />}{activeTab === 'register' && <RegisterPage />}{activeTab === 'faculty-register' && <FacultyRegisterPage />}{activeTab === 'profile-setup' && <ProfileSetupPage />}{activeTab === 'choose-path' && <ChoosePathPage />}{activeTab === 'dashboard' && <DashboardPage />}{activeTab === 'community' && <CommunityPage />}{activeTab === 'roadmap' && <RoadmapPage />}{activeTab === 'study-buddy' && <StudyBuddyPage />}{activeTab === 'project-generator' && <ProjectGeneratorPage />}{activeTab === 'crt' && <CRTPage />}{activeTab === 'leaderboard' && <LeaderboardPage />}{activeTab === 'mentors' && <MentorDirectoryPage />}{activeTab === 'faculty-profile' && <FacultyProfilePage />}{activeTab === 'profile' && <StudentProfilePage />}{activeTab === 'admin' && <AdminPage />}{activeTab === 'level-0' && <Level0Page />}{activeTab === 'events' && <EventsPage />}</ErrorBoundary></Suspense></main></div><OAuthGuideModal />{user && <ChatWidget />}{user && <ResumeUploadPromptModal />}<SocialProfileOverlay /><SocialProfileMessagingAction /></div>;
 };
 
 export default function App() { return <AuthProvider><NotificationProvider><SocialProvider><MainContent /></SocialProvider></NotificationProvider></AuthProvider>; }

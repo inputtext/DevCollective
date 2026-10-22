@@ -1,9 +1,17 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth as useClerkAuth, useClerk, useUser, useSignIn } from '@clerk/react';
 import { UserProfile, TaskItem, CommunityPost, CommunityComment, LeaderboardEntry, Mentor } from '../types';
 import { getPlatformEmailError, isAllowedPlatformEmail } from '../lib/accessControl';
 
-export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt';
+export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt' | 'study-buddy';
+// Hash routing is isolated to authenticated workspace pages so existing Clerk/faculty
+// query parameters and the public landing page continue to work unchanged.
+const shareablePages = new Set<PageTab>(['dashboard','community','roadmap','leaderboard','mentors','faculty-profile','profile','admin','level-0','events','project-generator','crt','study-buddy','profile-setup','choose-path']);
+const readWorkspaceHash = (): PageTab | null => {
+  if (typeof window === 'undefined' || !window.location.hash.startsWith('#/workspace/')) return null;
+  const value = decodeURIComponent(window.location.hash.slice('#/workspace/'.length));
+  return shareablePages.has(value as PageTab) ? value as PageTab : null;
+};
 interface AuthContextType {
   user: UserProfile | null; loadingAuth: boolean; sidebarCollapsed: boolean; toggleSidebar: () => void; activeTab: PageTab; setActiveTab: (tab: PageTab) => void;
   tasks: TaskItem[]; posts: CommunityPost[]; commentsByPost: Record<string, CommunityComment[]>; leaderboard: LeaderboardEntry[]; mentors: Mentor[];
@@ -29,7 +37,26 @@ const setLandingDestination = (setActiveTab: React.Dispatch<React.SetStateAction
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isLoaded: clerkLoaded, isSignedIn, getToken } = useClerkAuth(); const { user: clerkUser } = useUser(); const { signIn } = useSignIn(); const clerk = useClerk();
-  const [user, setUser] = useState<UserProfile | null>(null); const [loadingAuth, setLoadingAuth] = useState(true); const [repAnimation, setRepAnimation] = useState<{ amount: number; id: number } | null>(null); const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('devcollective_sidebar_collapsed') === 'true'); const [activeTab, setActiveTab] = useState<PageTab>('landing'); const [tasks, setTasks] = useState<TaskItem[]>([]); const [posts, setPosts] = useState<CommunityPost[]>([]); const [commentsByPost, setCommentsByPost] = useState<Record<string, CommunityComment[]>>({}); const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]); const [mentors, setMentors] = useState<Mentor[]>([]); const [showOAuthModal, setShowOAuthModal] = useState(false); const [oauthProviderToSimulate, setOauthProviderToSimulate] = useState<'google' | 'github' | null>(null); const [showResumePrompt, setShowResumePrompt] = useState(false); const [authRedirectError, setAuthRedirectError] = useState<string | null>(null); const [oauthInfo] = useState({ googleConfigured: true, githubConfigured: true, appUrl: window.location.origin, googleCallbackUrl: '', githubCallbackUrl: '' });
+  const [user, setUser] = useState<UserProfile | null>(null); const [loadingAuth, setLoadingAuth] = useState(true); const [repAnimation, setRepAnimation] = useState<{ amount: number; id: number } | null>(null); const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('devcollective_sidebar_collapsed') === 'true'); const [activeTab, setActiveTab] = useState<PageTab>(() => readWorkspaceHash() || 'landing'); const [tasks, setTasks] = useState<TaskItem[]>([]); const [posts, setPosts] = useState<CommunityPost[]>([]); const [commentsByPost, setCommentsByPost] = useState<Record<string, CommunityComment[]>>({}); const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]); const [mentors, setMentors] = useState<Mentor[]>([]); const [showOAuthModal, setShowOAuthModal] = useState(false); const [oauthProviderToSimulate, setOauthProviderToSimulate] = useState<'google' | 'github' | null>(null); const [showResumePrompt, setShowResumePrompt] = useState(false); const [authRedirectError, setAuthRedirectError] = useState<string | null>(null); const [oauthInfo] = useState({ googleConfigured: true, githubConfigured: true, appUrl: window.location.origin, googleCallbackUrl: '', githubCallbackUrl: '' });
+  const restoringHistory = useRef(false);
+  useEffect(() => {
+    const restore = () => {
+      restoringHistory.current = true;
+      setActiveTab(readWorkspaceHash() || 'landing');
+    };
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+  useEffect(() => {
+    if (restoringHistory.current) { restoringHistory.current = false; return; }
+    const url = window.location.pathname + window.location.search;
+    if (shareablePages.has(activeTab)) {
+      const hash = '#/workspace/' + activeTab;
+      if (window.location.hash !== hash) window.history.pushState({ dcWorkspaceTab: activeTab }, '', url + hash);
+    } else if (window.location.hash.startsWith('#/workspace/')) {
+      window.history.replaceState({}, '', url);
+    }
+  }, [activeTab]);
   const toggleSidebar = () => setSidebarCollapsed((prev) => { const next = !prev; localStorage.setItem('devcollective_sidebar_collapsed', String(next)); return next; });
   const apiFetch = useCallback(async (url: string, init: RequestInit = {}) => { const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); const res = await fetch(url, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Request failed.'); return data; }, [getToken]);
   const commentServiceFetch = useCallback(async (path: string, init: RequestInit = {}) => { const baseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, ''); if (!baseUrl) throw new Error('Supabase URL is not configured.'); const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); headers.set('Content-Type', 'application/json'); const res = await fetch(`${baseUrl}/functions/v1/community-comments${path}`, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Community comment request failed.'); return data; }, [getToken]);
