@@ -172,26 +172,27 @@ export const RoadmapPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 pb-16">
+    <div className="dc-saas-page dc-saas-roadmaps space-y-8 pb-16">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="dc-saas-page-header flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/30 rounded-full text-xs font-label-mono text-primary font-bold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>AI-POWERED CAREER ARCHITECT</span>
           </div>
-          <h2 className="font-headline-lg text-3xl sm:text-4xl font-bold text-white mb-2">
-            Learning Roadmaps
-          </h2>
+          <h1 className="dc-saas-heading font-headline-lg text-3xl sm:text-4xl font-bold text-on-surface mb-2">
+            Learning roadmaps
+          </h1>
           <p className="font-body-lg text-on-surface-variant text-base max-w-2xl">
             Chat with your Roadmap Mentor to build a custom, step-by-step tech learning plan tailored to what you're interested in and where you're starting from.
           </p>
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex items-center gap-2 bg-surface-container border-2 border-outline-variant p-1.5 rounded-2xl">
+        <div className="dc-saas-segment flex items-center gap-2 bg-surface-container border-2 border-outline-variant p-1.5 rounded-2xl" role="group" aria-label="Roadmap view">
           <button
             onClick={() => setActiveTab('ai')}
+            aria-pressed={activeTab === 'ai'}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-label-mono uppercase transition-all ${
               activeTab === 'ai'
                 ? 'bg-gradient-to-r from-primary-container to-secondary-container text-white shadow-md'
@@ -203,6 +204,7 @@ export const RoadmapPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('standard')}
+            aria-pressed={activeTab === 'standard'}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-label-mono uppercase transition-all ${
               activeTab === 'standard'
                 ? 'bg-surface-container-high text-white shadow-md'
@@ -215,8 +217,13 @@ export const RoadmapPage: React.FC = () => {
         </div>
       </div>
 
+      <section className="dc-saas-metrics" aria-label="Roadmap overview">
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><Layers size={19} /></span><span className="dc-saas-metric-value">{generatedRoadmap ? generatedRoadmap.levels.length : initialRoadmapLevels.length}</span><span className="dc-saas-metric-name">{generatedRoadmap ? 'Custom milestones' : 'Foundation levels'}</span><small>{generatedRoadmap ? 'Generated for your goal' : 'Explore the standard track'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><Clock size={19} /></span><span className="dc-saas-metric-value">{generatedRoadmap ? generatedRoadmap.estimatedWeeksTotal : '—'}</span><span className="dc-saas-metric-name">Estimated weeks</span><small>{generatedRoadmap ? 'Your generated timeline' : 'Available after you create a plan'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><Sparkles size={19} /></span><span className="dc-saas-metric-value">{generatedRoadmap ? 'Ready' : 'Start'}</span><span className="dc-saas-metric-name">Personal learning plan</span><small>{generatedRoadmap ? 'Continue your pathway below' : 'Talk to your mentor to begin'}</small></div>
+      </section>
       {/* Roadmap Mentor Chat Box (replaces the old static form) */}
-      <div className="bg-surface-container border-2 border-primary/40 rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+      <div className="dc-saas-feature-panel bg-surface-container border-2 border-primary/40 rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
         <div className="absolute -top-24 -right-24 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -326,7 +333,7 @@ export const RoadmapPage: React.FC = () => {
         generatedRoadmap ? (
           <div className="space-y-10">
             {/* AI Generated Overview Header Card */}
-            <div className="bg-surface-container border-2 border-outline-variant rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="dc-saas-overview bg-surface-container border-2 border-outline-variant rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-outline-variant/60 pb-6">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
@@ -390,7 +397,7 @@ export const RoadmapPage: React.FC = () => {
             <RoadmapStudyBuddy roadmap={generatedRoadmap} />
 
             {/* Generated Level Milestones */}
-            <div className="relative max-w-4xl mx-auto space-y-12">
+            <div className="dc-saas-roadmap-timeline relative max-w-4xl mx-auto space-y-12">
               {generatedRoadmap.levels.map((lvl) => (
                 <div key={lvl.levelNumber} className="relative z-10 flex flex-col items-center">
                   {/* Level Card */}
