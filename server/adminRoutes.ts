@@ -46,7 +46,28 @@ export const requirePlatformAuth = async (req: Request, res: Response, next: Nex
   try {
     const identity = await getPlatformIdentity(authUserId);
     if (!isAllowedPlatformEmail(identity.email)) {
-      return res.status(403).json({ error: `Use your official college email in the format firstname.surname.cse@${COLLEGE_EMAIL_DOMAIN}.` });
+      const { data: facultyProfile, error: facultyLookupError } = await supabaseAdmin
+        .from('devcollective_profiles')
+        .select('role,account_status')
+        .eq('clerk_user_id', authUserId)
+        .maybeSingle();
+      if (facultyLookupError) throw facultyLookupError;
+      if (facultyProfile?.role !== 'faculty' || facultyProfile?.account_status !== 'active') {
+        return res.status(403).json({ error: `Use your official college email in the format firstname.surname.cse@${COLLEGE_EMAIL_DOMAIN}.` });
+      }
+
+      // External email addresses are allowed only for faculty accounts that
+      // completed the admin-controlled approval workflow. A role flag alone
+      // must never be sufficient to bypass college-only student access.
+      const { data: approval, error: approvalError } = await supabaseAdmin
+        .from('devcollective_faculty_profiles')
+        .select('approval_status')
+        .eq('clerk_user_id', authUserId)
+        .maybeSingle();
+      if (approvalError) throw approvalError;
+      if (approval?.approval_status !== 'approved') {
+        return res.status(403).json({ error: 'Faculty access requires an approved faculty profile.' });
+      }
     }
     (req as any).platformIdentity = identity;
     return next();
