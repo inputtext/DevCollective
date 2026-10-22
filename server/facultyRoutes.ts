@@ -2,7 +2,8 @@ import type { Express, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
-import { requireAdmin, normalizeEmail, isOfficialCollegeEmail } from './adminRoutes';
+import { isValidEmail } from './security';
+import { requireAdmin, normalizeEmail } from './adminRoutes';
 
 const COLLEGE = 'GHRCEMN';
 
@@ -27,7 +28,7 @@ async function sendInviteEmail(email: string, inviteUrl: string) {
 }
 
 const facultyEmailAllowed = (email: string) =>
-  isOfficialCollegeEmail(normalizeEmail(email));
+  isValidEmail(normalizeEmail(email));
 
 const clampArray = (value: unknown, max = 30) =>
   Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean).slice(0, max) : [];
