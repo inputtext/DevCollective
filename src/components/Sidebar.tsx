@@ -98,7 +98,7 @@ export const Sidebar: React.FC = () => {
                     type="button"
                     key={item.id}
                     className={'dc-modern-nav-item' + (active ? ' is-active' : '')}
-                    onClick={() => navigate(item.id)}
+                    onClick={() => item.id === 'study-buddy' ? window.open(`${window.location.pathname}${window.location.search}#/workspace/study-buddy`, '_blank', 'noopener,noreferrer') : navigate(item.id)}
                     aria-current={active ? 'page' : undefined}
                     aria-label={item.label}
                     title={sidebarCollapsed ? item.label : undefined}
