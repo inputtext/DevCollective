@@ -76,7 +76,7 @@ export const DashboardPage: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPaletteOpen(true);
       }
@@ -90,7 +90,7 @@ export const DashboardPage: React.FC = () => {
 
   const completedTasksCount = tasks.filter((task) => task.completed).length;
   const taskProgress = tasks.length ? Math.round((completedTasksCount / tasks.length) * 100) : 0;
-  const firstName = user.name.split(' ')[0].toUpperCase();
+  const firstName = user.name.split(' ')[0];
   const selectedPathCount = user.selectedDomains?.length || 0;
   const visibleLeaderboard = leaderboard.slice(0, 5);
   const recentActivity = activity.slice(0, 4);
@@ -174,7 +174,7 @@ export const DashboardPage: React.FC = () => {
   const filteredPaletteActions = paletteActions.filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(paletteQuery.toLowerCase().trim()));
 
   return (
-    <div className="space-y-7 pb-16 relative">
+    <div className="dc-minimal-dashboard space-y-7 pb-16 relative">
       {user.hasCompletedOnboarding === false && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
           <div className="bg-surface border-2 border-outline-variant p-8 max-w-lg w-full shadow-[7px_7px_0_#171717] space-y-6">
@@ -218,13 +218,13 @@ export const DashboardPage: React.FC = () => {
 
       <section className="dc-dashboard-hero" data-gsap-reveal>
         <div className="relative z-10">
-          <p className="dc-dashboard-kicker">Workspace / Personal Command Center</p>
-          <h2 className="dc-dashboard-title mt-4">GOOD TO SEE YOU,<br /><span className="accent">{firstName}.</span></h2>
-          <p className="dc-dashboard-copy">A focused snapshot of your learning progress, reputation, and what to do next. Your workspace gets richer as you actually use it.</p>
+          <p className="dc-dashboard-kicker">Your workspace · Personal overview</p>
+          <h1 className="dc-dashboard-title mt-4">Hello, <span className="accent">{firstName}!</span></h1>
+          <p className="dc-dashboard-copy">Here's your learning overview. Pick up where you left off, discover something new, or connect with your community.</p>
           <div className="dc-dashboard-hero-actions">
             <button onClick={() => navigateAndRemember('roadmap')} className="dc-dashboard-action"><Map className="w-4 h-4" /> Explore roadmap <ArrowRight className="w-3.5 h-3.5" /></button>
             <button onClick={() => navigateAndRemember('profile')} className="dc-dashboard-action secondary"><UserRound className="w-4 h-4" /> Edit profile</button>
-            <button onClick={() => setPaletteOpen(true)} className="dc-dashboard-action command-trigger"><Terminal className="w-4 h-4" /> Command <kbd>Ctrl K</kbd></button>
+            <button onClick={() => setPaletteOpen(true)} className="dc-dashboard-action command-trigger"><Terminal className="w-4 h-4" /> Command <kbd>Ctrl Shift K</kbd></button>
           </div>
         </div>
 
@@ -248,6 +248,7 @@ export const DashboardPage: React.FC = () => {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-gsap-reveal>
         {stats.map((stat) => (
           <div key={stat.label} className={`dc-dashboard-stat ${stat.tone}`}>
+            <span className="dc-dashboard-stat-icon" aria-hidden="true">{stat.label === 'REP' ? <Trophy className="w-5 h-5" /> : stat.label === 'LEVEL' ? <Zap className="w-5 h-5" /> : stat.label === 'STREAK' ? <Flame className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}</span>
             <span className="dc-dashboard-stat-label">{stat.label}</span>
             <span className="dc-dashboard-stat-value">{stat.value}{stat.label === 'STREAK' && <Flame className="w-5 h-5" />}</span>
             <span className="dc-dashboard-stat-note">{stat.note}</span>

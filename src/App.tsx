@@ -32,6 +32,7 @@ import './styles/rep-reward.css';
 import './styles/social-profile.css';
 import './styles/level0-theme.css';
 import './styles/level0-heading.css';
+import './styles/minimal-workspace.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
