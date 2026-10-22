@@ -59,7 +59,7 @@ for (const fn of functions) {
     plugins: [{
       name: 'edge-test-fixtures',
       setup(b) {
-        b.onResolve({ filter: /edge-runtime\\.d\\.ts/ }, () => ({ path: 'edge-runtime', namespace: 'edge-fixture' }));
+        b.onResolve({ filter: /edge-runtime/ }, () => ({ path: 'edge-runtime', namespace: 'edge-fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'edge-fixture' }, () => ({ contents: '', loader: 'js' }));
         b.onResolve({ filter: /supabase-js@2/ }, () => ({ path: 'supabase', namespace: 'supabase-fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'supabase-fixture' }, () => ({ contents: 'export const createClient = () => globalThis.__edgeSupabaseMock;', loader: 'js' }));
