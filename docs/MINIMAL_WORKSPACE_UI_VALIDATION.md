@@ -48,3 +48,28 @@ If the local branch already exists, use `git switch feat/minimal-workspace-redes
 
 ## Restored original AI workspaces
 The original preview cards, dark studio UI, and `/ai-workspace/study-buddy` separate-window launch were restored from `feature/ai-workspaces-phase-2` without redesign. The original backend for Study Buddy, Project Mentor, and Debugging Practice was restored with existing authentication/quotas and compatibility for both `message` and `reply` responses. The three original Project Mentor SQL migrations are committed but not applied to Supabase.
+
+## SaaS learning workspace pass
+
+This pass upgrades **only** the authenticated Roadmaps, Project Generator, CRT, Level 0, and the **main** workspace sidebar. The previous standalone **AI Studio / Study Buddy** is intentionally excluded from all new selectors and was not edited.
+
+- `src/styles/saas-learning.css`: responsive surface tokens, typography hierarchy, progress cards, tabs, placement readiness, Level 0 curriculum layout, and drag-handle styling.
+- `src/pages/RoadmapPage.tsx`: plan summary KPIs, structured header, segmented modes, mentor panel and roadmap timeline.
+- `src/pages/ProjectGeneratorPage.tsx`: phase and XP summary, chat/board workbench layout and selected-mode styling. Existing AI generation and task controls retained.
+- `src/pages/CRTPage.tsx`: placement readiness indicators, actionable four-step setup checklist, and clearly marked forthcoming practice modules. **The modules are not operational tests yet.**
+- `src/pages/Level0Page.tsx`: calm curriculum/lesson panels; collapsible/resizable module rail; original verification and resources retained.
+- `src/components/Sidebar.tsx`: pointer-drag resize (224–360px), collapse to 80px, keyboard Left/Right/Home/End, double-click reset to 268px. Width is saved in localStorage. No resize handle on mobile.
+- `src/App.tsx`: imports the new styles only; the original AI Studio is on a separate `/ai-workspace/*` layout.
+
+### Visual regression checks in Antigravity
+
+At **375px, 768px, 1024px, 1440px** and in **light/dark** themes, inspect all four redesigned screens.
+
+1. Drag the main desktop sidebar separator to 224px, 320px and 360px; collapse/reopen it and reload. Test arrow keys and double-click reset.
+2. Level 0: drag the module navigation from 250px to 430px, collapse/reopen it, expand modules, switch lessons, run verification, and revisit after reload.
+3. Roadmaps: switch AI/Standard; send a message, view existing custom plan and roadmap milestones. Confirm Roadmap Study Buddy still works.
+4. Project Generator: empty state; create a plan; tick tasks; advance phase; switch Board/Review and run review.
+5. CRT: 0/4 and partial-readiness states; each checklist entry navigates to its real destination. Coming-soon cards should **not** imply a working test.
+6. AI Studio: confirm the existing four dashboard preview cards still open **separate** windows with unchanged original styling; its dark UI is not governed by the new SaaS CSS.
+
+No production deploy or Supabase migration is performed by this branch; do not merge without an authenticated, visual regression walkthrough.
