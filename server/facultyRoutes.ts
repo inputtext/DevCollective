@@ -1,6 +1,5 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { isValidEmail } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
 import { requireAdmin, normalizeEmail, isOfficialCollegeEmail } from './adminRoutes';
