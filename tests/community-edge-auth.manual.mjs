@@ -59,11 +59,11 @@ for (const fn of functions) {
     plugins: [{
       name: 'edge-test-fixtures',
       setup(b) {
-        b.onResolve({ filter: /^jsr:@supabase\\/functions-js\\/edge-runtime\\.d\\.ts$/ }, () => ({ path: 'edge-runtime', namespace: 'edge-fixture' }));
+        b.onResolve({ filter: /edge-runtime\\.d\\.ts/ }, () => ({ path: 'edge-runtime', namespace: 'edge-fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'edge-fixture' }, () => ({ contents: '', loader: 'js' }));
-        b.onResolve({ filter: /^https:\\/\\/esm\\.sh\\/@supabase\\/supabase-js@2$/ }, () => ({ path: 'supabase', namespace: 'supabase-fixture' }));
+        b.onResolve({ filter: /supabase-js@2/ }, () => ({ path: 'supabase', namespace: 'supabase-fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'supabase-fixture' }, () => ({ contents: 'export const createClient = () => globalThis.__edgeSupabaseMock;', loader: 'js' }));
-        b.onResolve({ filter: /^https:\\/\\/esm\\.sh\\/jose@6$/ }, () => ({ path: 'jose', namespace: 'jose-fixture' }));
+        b.onResolve({ filter: /jose@6/ }, () => ({ path: 'jose', namespace: 'jose-fixture' }));
         b.onLoad({ filter: /.*/, namespace: 'jose-fixture' }, () => ({
           contents: `import { createRemoteJWKSet as real, customFetch } from ${JSON.stringify(josePath)}; export { jwtVerify } from ${JSON.stringify(josePath)}; export const createRemoteJWKSet = url => real(url, { [customFetch]: globalThis.__jwksFetch });`,
           resolveDir: '/tmp', loader: 'js',
