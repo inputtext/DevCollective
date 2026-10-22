@@ -8,7 +8,7 @@ import { useAuth, type PageTab } from '../context/AuthContext';
 import { useAdminAccess } from '../hooks/useAdminAccess';
 
 type SidebarItem = {
-  id: PageTab;
+  id: PageTab | 'study-buddy';
   label: string;
   icon: React.ReactNode;
 };
