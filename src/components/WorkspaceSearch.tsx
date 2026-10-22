@@ -12,6 +12,7 @@ const pages: Result[] = [
   { id: 'leaderboard', label: 'Leaderboard', detail: 'Member rankings', tab: 'leaderboard' },
   { id: 'mentors', label: 'Mentors', detail: 'Explore mentors and faculty', tab: 'mentors' },
   { id: 'project-generator', label: 'Project Generator', detail: 'Discover project ideas', tab: 'project-generator' },
+  { id: 'study-buddy', label: 'AI Study Buddy', detail: 'Ask questions and practice', tab: 'study-buddy' },
   { id: 'crt', label: 'CRT Preparation', detail: 'Prepare for placements', tab: 'crt' },
   { id: 'profile', label: 'Profile', detail: 'Your skills and identity', tab: 'profile' },
 ];

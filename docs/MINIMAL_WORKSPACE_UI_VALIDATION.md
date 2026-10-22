@@ -3,6 +3,7 @@
 This isolated UI branch is based on open PR #30 (`updated-ingle-project`) so its CRT, Project Generator, Roadmap Study Buddy and security-remediation changes are retained. Neither `main` nor `develop` is modified.
 
 ## Files and responsibilities
+- `src/pages/StudyBuddyPage.tsx`: standalone AI Study Buddy, reusing the existing authenticated AI chat endpoint.
 - `src/pages/DashboardPage.tsx`: personal dashboard, stats, learning tasks, weekly progress, activity, command palette.
 - `src/styles/dashboard-ux.css`: pre-existing dashboard styling and component geometry.
 - `src/styles/minimal-workspace.css`: new scoped visual system, layouts, responsive treatments.

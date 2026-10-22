@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth, PageTab } from '../context/AuthContext';
 import { useAdminAccess } from '../hooks/useAdminAccess';
-import { LayoutDashboard, Users, Map, Trophy, UserCheck, User, ShieldCheck, PlusCircle, Settings, HelpCircle, Terminal, PanelLeftClose, PanelLeftOpen, BookOpen, CalendarDays, ChevronRight, Rocket, Briefcase } from 'lucide-react';
+import { LayoutDashboard, Users, Map, Trophy, UserCheck, User, ShieldCheck, PlusCircle, Settings, HelpCircle, Terminal, PanelLeftClose, PanelLeftOpen, BookOpen, CalendarDays, ChevronRight, Rocket, Briefcase, Sparkles } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, user, sidebarCollapsed, toggleSidebar } = useAuth();
@@ -24,6 +24,7 @@ export const Sidebar: React.FC = () => {
   const primary = navItems.slice(0, 3);
   const learning = [...levelItems, ...navItems.filter(item => ['roadmap','project-generator','crt'].includes(item.id))];
   const secondary = navItems.filter(item => ['leaderboard','mentors','profile','admin'].includes(item.id));
+  const intelligence = [{ id: 'study-buddy' as PageTab, label: 'AI Study Buddy', icon: <Sparkles className="h-[18px] w-[18px]" /> }];
 
   const renderNavItem = (item: { id: PageTab; label: string; icon: React.ReactNode }) => {
     const isActive = activeTab === item.id;
@@ -51,7 +52,7 @@ export const Sidebar: React.FC = () => {
     {sidebarCollapsed && <button onClick={toggleSidebar} title="Expand sidebar" aria-label="Expand sidebar" className="mt-3 flex h-8 w-full items-center justify-center rounded-lg border border-outline-variant/60 text-on-surface-variant transition-colors hover:border-primary/50 hover:bg-surface-container-high hover:text-primary"><PanelLeftOpen className="h-4 w-4" /></button>}
     </div>
 
-    <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Main navigation"><div className="space-y-1">{renderGroup('Workspace', primary)}{renderGroup('Learn & build', learning)}{renderGroup('Connect', secondary)}</div></nav>
+    <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Main navigation"><div className="space-y-1">{renderGroup('Workspace', primary)}{renderGroup('Learn & build', learning)}{renderGroup('Connect', secondary)}{renderGroup('Intelligence', intelligence)}</div></nav>
 
     <div className="shrink-0 border-t border-outline-variant/70 bg-surface/95 px-3 pb-3 pt-3">
       <button onClick={() => setActiveTab('community')} title={sidebarCollapsed ? 'Post Project' : undefined} className={['group mb-3 flex w-full items-center justify-center rounded-lg bg-primary-container text-white','font-label-mono text-[10px] font-bold uppercase tracking-[0.1em]','transition-all duration-200 hover:brightness-110 active:translate-y-px','shadow-[3px_3px_0_0_#27272A]',sidebarCollapsed ? 'h-10 px-2' : 'h-10 gap-2 px-3'].join(' ')}><PlusCircle className="h-4 w-4 shrink-0 transition-transform group-hover:rotate-90" />{!sidebarCollapsed && <span>Post Project</span>}</button>
