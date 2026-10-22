@@ -326,3 +326,13 @@ html.dark .dc-workspace-shell .dc-modern-sidebar .dc-modern-nav-item.is-active .
 @media(max-width:380px) {
   .dc-app-shell .dc-modern-mobile-menu { padding-inline:11px; }
 }
+
+
+/* Override the old shared dark-mode rule that forced ALL aside nav items to 7px radius. */
+html.dark .dc-app-shell.dc-workspace-shell aside.dc-modern-sidebar nav button.dc-modern-nav-item {
+  border-radius:13px!important;
+  box-shadow:none!important;
+}
+html.dark .dc-app-shell.dc-workspace-shell aside.dc-modern-sidebar nav button.dc-modern-nav-item.is-active {
+  box-shadow:var(--sidebar-shadow)!important;
+}
