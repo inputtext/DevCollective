@@ -73,3 +73,26 @@ At **375px, 768px, 1024px, 1440px** and in **light/dark** themes, inspect all fo
 6. AI Studio: confirm the existing four dashboard preview cards still open **separate** windows with unchanged original styling; its dark UI is not governed by the new SaaS CSS.
 
 No production deploy or Supabase migration is performed by this branch; do not merge without an authenticated, visual regression walkthrough.
+
+
+## Community + Events SaaS UI pass (23 October 2026)
+
+Scope: **Community listing/feed** and **Events directory** only. No changes to the original separate-window AI Studio, its preview launchers, EventDetail/GaneshEventDetail, API contracts, data schemas, or production branches.
+
+**Changes**
+- `src/pages/CommunityRefinedPage.tsx`: section header, three real-data overview metrics, accessible filter group, streamlined local search, refined post actions and trending/contributor empty states. Existing posting, likes, comments, nested replies, profiles, connections and tags retain their handlers.
+- `src/pages/EventsPage.tsx`: browse-all default, dynamic counts, status filter, local event search, responsive cards. Existing individual branded event pages, registration links and organizer details retain their behavior.
+- `src/styles/saas-community-events.css`: all new styles scoped to `.dc-workspace-shell .dc-saas-community` or `.dc-workspace-shell .dc-saas-events`; event-detail designs and `/ai-workspace/*` excluded.
+- `src/App.tsx`: stylesheet import only.
+
+**Local visual regression checklist**
+1. Test Community at 375, 768, 1024, 1440px, dark/light modes and 200% browser zoom; check posting modal, long content, expanded comments and nested replies.
+2. Verify search and all six Community filter tabs; confirm Ctrl/Cmd+K handoff from workspace search still populates the Community search query.
+3. Like/unlike a post; submit a comment and nested reply; open another user profile; inspect sidebar tag search and contributor data.
+4. Create a post, switch categories, publish and handle validation/errors; ensure user content is never lost through CSS-only changes.
+5. Events: check All (default), Upcoming, Ongoing, Past, empty states, search query, sorted date cards and the actual counts.
+6. Open Ganesh and other individual event details and navigate back; check their bespoke branding, external registration links and historical event status.
+7. Re-test Dashboard and original AI Studio new-window cards; verify no visual or behavioral changes to standalone Study Buddy.
+8. Pull, `npm ci`, `npm run lint`, `node --import tsx --test tests/*.test.ts`, `npm run build` and `npm run dev`.
+
+Only existing data and filters are shown. No fabricated member/activity counts or new event-creation capabilities were added. Community search filters posts already loaded by the app; Events search filters events returned by the configured endpoint or fallback data.
