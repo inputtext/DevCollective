@@ -4,6 +4,7 @@ import { isValidEmail } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
 import { requireAdmin, normalizeEmail } from './adminRoutes';
+import { invitationHistoryStatuses, parseInvitationHistoryPurge } from './facultyInvitationHistory';
 
 const COLLEGE = 'GHRCEMN';
 
@@ -120,6 +121,53 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
       return res.status(500).json({ error: error.message || 'Could not load faculty invitations.' });
     }
     return res.json({ invitations: data || [] });
+  });
+
+
+  // Only completed invitation records may be purged. Pending links are live
+  // credentials: never revoke or delete them from the history cleanup flow.
+  // The access-controlled audit log remains immutable and is not deleted.
+  app.delete('/api/admin/faculty-invitations/history', requireAuth, requireAdmin, async (req, res) => {
+    if (!supabaseAdmin) return res.status(503).json({ error: 'Supabase is not configured.' });
+    const scope = parseInvitationHistoryPurge(req.body);
+    if (!scope) return res.status(400).json({
+      error: 'A valid history scope and typed confirmation are required.',
+    });
+
+    const actorId = (req as any).authUserId as string;
+    const statuses = invitationHistoryStatuses(scope);
+    try {
+      // Durable audit intent must succeed BEFORE any destructive operation.
+      const { error: intentError } = await supabaseAdmin.from('devcollective_faculty_audit_log').insert({
+        faculty_clerk_user_id: null, actor_clerk_user_id: actorId,
+        action: 'invitation_history_cleanup_requested', details: { scope, statuses },
+      });
+      if (intentError) throw intentError;
+
+      const { error: deleteError, count } = await supabaseAdmin
+        .from('devcollective_faculty_invitations')
+        .delete({ count: 'exact' })
+        .in('status', [...statuses]);
+      if (deleteError) throw deleteError;
+
+      const deleted = count ?? 0;
+      const { error: completeError } = await supabaseAdmin.from('devcollective_faculty_audit_log').insert({
+        faculty_clerk_user_id: null, actor_clerk_user_id: actorId,
+        action: 'invitation_history_cleanup_completed',
+        details: { scope, statuses, deleted },
+      });
+      if (completeError) {
+        console.error('[faculty] invitation cleanup completed but final audit write failed:', completeError);
+      }
+      return res.json({
+        success: true, scope, deleted,
+        pendingPreserved: true,
+        auditRecorded: !completeError,
+      });
+    } catch (error: any) {
+      console.error('[faculty] invitation history cleanup failed:', error);
+      return res.status(500).json({ error: 'Could not clear faculty invitation history. Please retry or contact an administrator.' });
+    }
   });
 
   app.post('/api/admin/faculty-invitations/:id/revoke', requireAuth, requireAdmin, async (req, res) => {
