@@ -118,3 +118,22 @@ This pass exclusively redesigns **Leaderboard, Mentors, Student Profile, and Adm
 7. Commands: `npm ci`, `npm run lint`, `node --import tsx --test tests/*.test.ts`, `npm run build`, `npm run dev`.
 
 The new visual layer changes no credentials, access policies or deployed endpoints. Production main remains untouched until separately reviewed and merged.
+
+
+## Compact Profile Setup — editor layout pass
+
+**Scope:** Profile Setup only. The older editorial 520px min-height block, 178px photo and duplicate fixed navbar were replaced with a compact editor. Existing Clerk image upload, PDF resume extraction, academic fields, GitHub/LinkedIn URLs, skill chips, bio, validation, save and skip/navigation handlers remain.
+
+**Files:** `src/pages/ProfileSetupPage.tsx`, new scoped `src/styles/profile-setup-compact.css`, and a single stylesheet import in `src/App.tsx`. Login, Sign Up, Choose Learning Path and the original AI Studio are unchanged.
+
+**Validation:** 
+1. Check at 100% and 125% zoom on desktop; do not judge the legibility of the page at 25% browser zoom, which necessarily scales down text.
+2. Verify both columns display without the empty 520px intro region and that the Save/Continue actions stay visible at the lower edge.
+3. Check at 375px, 768px, 1024px, 1440px, dark/light, and 200% text zoom. On small screens the fields intentionally stack; the sticky footer must remain reachable.
+4. Upload valid JPG/PNG/WebP photos and verify the 5MB and MIME checks, error messages, and Clerk image update.
+5. Import a PDF resume, confirm parsing feedback, extracted fields and safe error display.
+6. Add/remove multiple skills; edit every select/input/textarea field, confirm required fields and 250-char bio limit; test Save and Skip paths both for existing profiles and new onboarding.
+7. Ensure the existing top-level Navbar works, with no duplicate navbar inside Profile Setup, and overlays/chat widgets do not block the footer.
+8. Run `npm run lint`, `node --import tsx --test tests/*.test.ts` and `npm run build`.
+
+The next planned pass is Choose Learning Path, then Login and Sign Up — not included here.
