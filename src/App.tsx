@@ -38,6 +38,7 @@ import './styles/minimal-workspace.css';
 import './styles/ai-workspace.css';
 import './styles/saas-learning.css';
 import './styles/saas-community-events.css';
+import './styles/saas-connect.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
