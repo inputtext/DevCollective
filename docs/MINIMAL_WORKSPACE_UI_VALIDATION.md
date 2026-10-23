@@ -137,3 +137,21 @@ The new visual layer changes no credentials, access policies or deployed endpoin
 8. Run `npm run lint`, `node --import tsx --test tests/*.test.ts` and `npm run build`.
 
 The next planned pass is Choose Learning Path, then Login and Sign Up — not included here.
+
+
+## Compact Learning Path / Login / Sign Up pass
+
+Scope: `src/pages/ChoosePathPage.tsx`, `src/pages/LoginPage.tsx`, `src/pages/RegisterPage.tsx`, new `src/styles/compact-auth-onboarding.css`, and **one CSS import** in `src/App.tsx`. All authentication, OAuth, password recovery, device verification, email code verification, student-email restrictions, selected-domain saves and redirects remain unchanged. Faculty invitation registration, Profile Setup and the standalone AI Studio have **not** been touched.
+
+**Design:** Removed oversized editorial typography and tall spacing on Login / student Sign Up; replaced them with a compact explanatory rail and clear form panel. Sign Up keeps all six fields, social methods, verification and CAPTCHA. Learning Path retains seven domain choices, chips, AI recommendation signal and journey timeline, with compact cards and a visible sticky Continue button at tablet/mobile widths. At <=990px the sidebar Continue is hidden in favor of the sticky action; at desktop the original sidebar Continue remains.
+
+**Manual checks before any merge:**
+1. 100% zoom at 1440x900 and 1366x768, also at 375px / 768px / 1024px viewport widths, 200% text zoom and light/dark themes. Check clipping, top Navbar, keyboard tabbing and touch targets. Normal phone layouts may naturally require scrolling to reach optional controls, but the Learning Path primary action should remain accessible.
+2. Login: correct credentials, incorrect password, unknown email redirect to student registration, password show/hide, Google/GitHub OAuth, verification code, failed verification, forgot-password email/code/reset phases and return to sign-in.
+3. Student Sign Up: required six fields, password length, permitted/disallowed campus domain, correct email-code delivery/verification/error, password toggle, OAuth sign-up, fallback to Login and faculty invitation navigation. Verify Clerk CAPTCHA remains in the page.
+4. Learning Path: choose/deselect all seven domains; check chip removal, recommendation signal changes and count; with none selected, both actions should be disabled. Complete onboarding and confirm selectedDomains and completion flag persist.
+5. Profile Setup existing layout should remain intact; its Save/Skip continue to Learning Path should still work.
+6. Verify the **original AI Study Buddy** launches in its own window with unchanged dark styles and dashboard preview cards.
+7. Run: `npm ci`, `npm run lint`, `node --import tsx --test tests/*.test.ts`, `npm run build`, and `npm run dev`.
+
+This branch has no production deploy, database migration or code changes to Clerk/Supabase service implementations.
