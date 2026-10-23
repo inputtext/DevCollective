@@ -254,3 +254,143 @@
 @media(prefers-reduced-motion:reduce){
  .dc-workspace-shell .dc-saas-action-primary,.dc-workspace-shell .dc-saas-mentor-card {transition:none!important;}
 }
+
+
+/* Faculty onboarding / approvals — disambiguate invited recipients from
+   registered faculty. This is presentation only, never an approval bypass. */
+.dc-workspace-shell .dc-saas-admin .dc-faculty-admin-panel {
+  min-width:0;padding:clamp(17px,2vw,25px);border:1px solid var(--connect-border);
+  border-radius:20px;background:var(--connect-card);box-shadow:var(--connect-shadow);
+}
+.dc-workspace-shell .dc-faculty-panel-title {
+  font:730 clamp(21px,2.2vw,27px)/1.2 Inter,system-ui,sans-serif;
+  letter-spacing:-.045em;text-transform:none;
+}
+.dc-workspace-shell .dc-faculty-stage-overview {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:17px 0 14px;
+}
+.dc-workspace-shell .dc-faculty-stage-overview > div {
+  display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:5px;
+  padding:15px;border:1px solid var(--connect-border);border-radius:14px;
+  background:var(--connect-soft);
+}
+.dc-workspace-shell .dc-faculty-stage-overview > div > svg {
+  width:36px;height:36px;padding:8px;border-radius:11px;
+  color:#17212d;background:var(--dc-blue);
+}
+.dc-workspace-shell .dc-faculty-stage-overview > div:nth-child(2) > svg {background:var(--dc-lavender);}
+.dc-workspace-shell .dc-faculty-stage-overview > div:nth-child(3) > svg {background:var(--dc-mint);}
+.dc-workspace-shell .dc-faculty-stage-overview strong {font:750 27px Inter,sans-serif;letter-spacing:-.05em;margin-top:2px;}
+.dc-workspace-shell .dc-faculty-stage-overview span {font:680 12px/1.35 Inter,sans-serif;}
+.dc-workspace-shell .dc-faculty-stage-overview small {font:450 11px/1.5 Inter,sans-serif;color:var(--connect-muted);}
+.dc-workspace-shell .dc-faculty-approval-explainer {
+  display:flex;align-items:flex-start;gap:10px;padding:13px 15px;margin-bottom:18px;
+  background:color-mix(in srgb,var(--dc-blue) 18%,var(--connect-card));
+  border:1px solid var(--connect-border);border-radius:12px;
+  font:460 12px/1.65 Inter,sans-serif;
+}
+.dc-workspace-shell .dc-faculty-approval-explainer svg {flex:0 0 17px;margin-top:1px;}
+.dc-workspace-shell .dc-faculty-create-form {display:flex;align-items:stretch;gap:9px;min-width:0;}
+.dc-workspace-shell .dc-faculty-create-form input {
+  min-width:0;min-height:43px;padding:10px 12px;border:1px solid var(--connect-border);
+  border-radius:11px;background:var(--surface-container-lowest);
+  box-shadow:none!important;font:450 13px Inter,sans-serif;
+}
+.dc-workspace-shell .dc-faculty-create-form button {
+  min-height:43px;display:flex;align-items:center;gap:8px;justify-content:center;flex-shrink:0;
+  padding:10px 15px;border:0;border-radius:11px;
+  background:#252d38;color:#fff;font:650 12px Inter,sans-serif;
+  letter-spacing:0;text-transform:none;box-shadow:none!important;
+}
+.dc-workspace-shell .dc-faculty-create-form button:disabled {opacity:.5;cursor:not-allowed;}
+.dc-workspace-shell .dc-faculty-notice {
+  border:1px solid var(--connect-border);border-radius:11px;background:var(--dc-mint);
+  padding:12px 14px;font:520 12px/1.5 Inter,sans-serif;color:#17212d;
+}
+.dc-workspace-shell .dc-faculty-notice.is-error {background:var(--dc-pink);}
+.dc-workspace-shell .dc-faculty-invite-link {
+  margin-top:12px;border:1px solid var(--connect-border);border-radius:12px;padding:13px;
+  background:var(--connect-soft);min-width:0;
+}
+.dc-workspace-shell .dc-faculty-invite-link p {font:460 11px/1.5 Inter,sans-serif;color:var(--connect-muted);margin-bottom:9px;}
+.dc-workspace-shell .dc-faculty-invite-link > div {display:flex;align-items:center;gap:8px;}
+.dc-workspace-shell .dc-faculty-invite-link input {
+  min-width:0;flex:1;height:39px;border:1px solid var(--connect-border);
+  border-radius:9px;background:var(--connect-card);padding:7px 10px;font:450 12px Inter,sans-serif;
+}
+.dc-workspace-shell .dc-faculty-invite-link button {
+  display:flex;align-items:center;gap:7px;justify-content:center;padding:9px 11px;
+  min-height:39px;border:1px solid var(--connect-border);border-radius:9px;
+  font:630 12px Inter,sans-serif;
+}
+.dc-workspace-shell .dc-faculty-admin-panel > div.grid.lg\:grid-cols-2 {gap:17px;margin-top:22px;}
+.dc-workspace-shell .dc-faculty-admin-panel > div.grid.lg\:grid-cols-2 > div {
+  min-width:0;padding:17px;border:1px solid var(--connect-border);
+  border-radius:16px;background:var(--connect-card);
+}
+.dc-workspace-shell .dc-faculty-column-title {font:720 16px/1.3 Inter,sans-serif;letter-spacing:-.03em;}
+.dc-workspace-shell .dc-faculty-count {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:27px;height:26px;padding:0 8px;border:1px solid var(--connect-border);
+  border-radius:8px;color:var(--connect-muted);font:670 11px Inter,sans-serif;
+}
+.dc-workspace-shell .dc-faculty-help {font:460 11px/1.5 Inter,sans-serif;color:var(--connect-muted);margin:0 0 12px;}
+.dc-workspace-shell .dc-faculty-admin-panel .dc-faculty-invite-status {
+  flex-shrink:0;max-width:50%;font:660 10px/1.3 Inter,sans-serif;
+  text-transform:none;white-space:normal;text-align:right;
+  padding:6px 9px;border-radius:99px;background:var(--surface-container-high);
+}
+.dc-workspace-shell .dc-faculty-admin-panel .dc-faculty-invite-status.status-pending {background:var(--dc-blue);color:#171717;}
+.dc-workspace-shell .dc-faculty-admin-panel .dc-faculty-invite-status.status-accepted {background:var(--dc-mint);color:#171717;}
+.dc-workspace-shell .dc-faculty-admin-panel .dc-faculty-invite-status.status-revoked {background:var(--dc-pink);color:#171717;}
+.dc-workspace-shell .dc-faculty-admin-panel .dc-faculty-item-guidance {
+  margin-top:10px;font:450 11px/1.65 Inter,sans-serif;
+  color:var(--connect-muted);
+}
+.dc-workspace-shell .dc-faculty-admin-panel .space-y-2 > div.border-2 {
+  padding:14px;border:1px solid var(--connect-border);border-radius:12px;background:var(--connect-soft);
+  box-shadow:none;
+}
+.dc-workspace-shell .dc-faculty-admin-panel .space-y-2 > div.border-2 strong {overflow-wrap:anywhere;}
+.dc-workspace-shell .dc-faculty-invite-actions {flex-wrap:wrap;}
+.dc-workspace-shell .dc-faculty-invite-actions button,
+.dc-workspace-shell .dc-faculty-review-items button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:37px;padding:8px 11px;border:1px solid var(--connect-border);
+  border-radius:9px;font:660 11px Inter,sans-serif;
+  letter-spacing:0;text-transform:none;box-shadow:none!important;
+}
+.dc-workspace-shell .dc-faculty-invite-actions button:disabled,
+.dc-workspace-shell .dc-faculty-review-items button:disabled {opacity:.5;cursor:not-allowed;}
+.dc-workspace-shell .dc-faculty-approval-filters {margin:0 0 13px;}
+.dc-workspace-shell .dc-faculty-approval-filters > div {display:flex;flex-wrap:wrap;gap:5px;}
+.dc-workspace-shell .dc-faculty-approval-filters button {
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;text-align:left;
+  padding:7px 9px;min-height:38px;border:1px solid var(--connect-border);
+  border-radius:9px;background:var(--connect-card);
+  font:630 11px Inter,sans-serif;text-transform:none;letter-spacing:0;
+}
+.dc-workspace-shell .dc-faculty-approval-filters button[aria-pressed="true"] {background:var(--dc-blue);color:#17212d;}
+.dc-workspace-shell .dc-faculty-approval-filters button strong {font-weight:720;}
+.dc-workspace-shell .dc-faculty-approval-filters button span {display:inline!important;margin:0!important;}
+.dc-workspace-shell .dc-faculty-empty {
+  display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  padding:23px 15px;border:1px dashed var(--connect-border);
+  border-radius:12px;background:var(--connect-soft);
+}
+.dc-workspace-shell .dc-faculty-empty strong {font:700 13px Inter,sans-serif;}
+.dc-workspace-shell .dc-faculty-empty p {color:var(--connect-muted);font:440 11.5px/1.6 Inter,sans-serif;}
+.dc-workspace-shell .dc-faculty-empty button {display:flex;align-items:center;gap:6px;padding:9px 10px;border:1px solid var(--connect-border);border-radius:9px;font:640 11px Inter,sans-serif;}
+@media(max-width:900px) {
+  .dc-workspace-shell .dc-faculty-stage-overview {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dc-workspace-shell .dc-faculty-stage-overview > :last-child {grid-column:1/-1;}
+}
+@media(max-width:520px) {
+  .dc-workspace-shell .dc-faculty-admin-panel {padding:14px;}
+  .dc-workspace-shell .dc-faculty-stage-overview {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-faculty-stage-overview > :last-child {grid-column:auto;}
+  .dc-workspace-shell .dc-faculty-create-form {flex-direction:column;}
+  .dc-workspace-shell .dc-faculty-admin-panel > div.grid.lg\:grid-cols-2 > div {padding:12px;}
+  .dc-workspace-shell .dc-faculty-invite-link > div {flex-direction:column;align-items:stretch;}
+  .dc-workspace-shell .dc-faculty-invite-actions button {flex:1;}
+}
