@@ -106,44 +106,74 @@ export const ProfileSetupPage: React.FC = () => {
 
   const handleSkip = () => setActiveTab(user?.hasCompletedOnboarding ? 'profile' : 'choose-path');
 
-  return <div className="profile-setup-page min-h-screen bg-background text-on-background flex flex-col pt-20">
-    <nav className="fixed top-0 w-full z-50 flex justify-between items-center h-20 px-6 md:px-10 bg-background/80 backdrop-blur-xl border-b-2 border-outline-variant">
-      <div className="flex items-center gap-6"><span className="font-label-mono text-xs font-bold tracking-[0.16em]">DEV_COLLECTIVE</span><button onClick={() => setActiveTab('profile')} className="hidden sm:flex items-center gap-2 font-label-mono text-xs uppercase text-on-surface-variant"><ArrowLeft className="w-4 h-4" /> Profile</button></div>
-    </nav>
-    <main className="flex-grow p-4 sm:p-8 md:p-12">
-      <div className="w-full max-w-3xl mx-auto space-y-8">
-        <div className="flex justify-between items-end"><div><h2 className="dc-display text-5xl">PROFILE SETUP.</h2><p className="font-label-mono text-xs text-on-surface-variant uppercase mt-2">STEP 2 OF 3</p></div><div className="w-32 h-2 bg-surface-container-high border border-outline-variant"><div className="h-full bg-primary w-[65%]" /></div></div>
-        <div className="bg-surface border-2 border-outline-variant p-6 sm:p-10 shadow-[7px_7px_0_#171717]">
-          <form onSubmit={handleSubmit} className="space-y-7">
-            <div className="flex flex-col items-center gap-4">
-              <div className="profile-photo-frame w-44 h-44 p-2 flex items-center justify-center overflow-hidden">
-                <div className="profile-photo-inner w-full h-full flex items-center justify-center overflow-hidden rounded-full">
-                  {currentAvatar ? <img src={currentAvatar} alt={user?.name ? `${user.name} profile` : 'Profile'} className="w-full h-full object-cover" /> : <Camera className="w-10 h-10 text-on-surface-variant" />}
+  return <div className="profile-setup-page dc-compact-profile-setup" aria-label="Profile setup">
+    <main className="dc-profile-setup-layout">
+      <header className="dc-profile-setup-heading">
+        <div>
+          <p className="dc-profile-setup-eyebrow"><Sparkles size={14}/> Account / Personalisation</p>
+          <h1>Set up your profile<span>.</span></h1>
+          <p>Tell the community a little about you. Import your resume to fill in details faster.</p>
+        </div>
+        <div className="dc-profile-setup-progress" aria-label="Step 2 of 3">
+          <div className="dc-profile-setup-progress-head"><span>Profile setup</span><strong>Step 2 of 3</strong></div>
+          <div className="dc-profile-setup-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={2} aria-label="Onboarding progress"><span /></div>
+        </div>
+      </header>
+      <form onSubmit={handleSubmit} className="dc-profile-setup-form">
+        <div className="dc-profile-setup-grid">
+          <section className="dc-profile-setup-identity" aria-label="Profile photo and resume">
+            <div className="dc-profile-setup-section-head"><span className="dc-profile-setup-step">01</span><div><h2>Make it yours</h2><p>Photo and quick import</p></div></div>
+            <div className="dc-profile-setup-photo-row">
+              <div className="profile-photo-frame dc-profile-setup-photo-frame">
+                <div className="profile-photo-inner">
+                  {currentAvatar ? <img src={currentAvatar} alt={user?.name ? user.name + ' profile' : 'Profile'} className="w-full h-full object-cover" /> : <Camera size={30} className="text-on-surface-variant" />}
                 </div>
               </div>
-              <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhotoSelect} className="hidden" id="profile-photo-input" />
-              <button type="button" onClick={() => photoInputRef.current?.click()} disabled={isUploadingAvatar} className="profile-photo-button inline-flex items-center gap-2 px-4 py-2.5 font-label-mono text-[10px] uppercase tracking-[0.12em] disabled:opacity-50">
-                {isUploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
-                {isUploadingAvatar ? 'Uploading photo...' : currentAvatar ? 'Change profile photo' : 'Add profile photo'}
-              </button>
-              <p className="font-label-mono text-[9px] uppercase tracking-[0.12em] text-on-surface-variant">JPG / PNG / WEBP · MAX 5 MB</p>
-              {avatarError && <p className="text-xs text-error flex items-center gap-2 max-w-sm text-center"><AlertTriangle className="w-4 h-4 shrink-0" />{avatarError}</p>}
+              <div className="dc-profile-setup-photo-options">
+                <strong>{user?.name || 'Your photo'}</strong>
+                <p>JPG, PNG or WebP · up to 5 MB</p>
+                <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhotoSelect} className="sr-only" id="profile-photo-input" aria-label="Choose profile photo" />
+                <button type="button" onClick={() => photoInputRef.current?.click()} disabled={isUploadingAvatar} className="profile-photo-button dc-profile-setup-outline-button">
+                  {isUploadingAvatar ? <Loader2 size={15} className="animate-spin"/> : <ImagePlus size={15}/>}
+                  {isUploadingAvatar ? 'Uploading...' : currentAvatar ? 'Change photo' : 'Upload photo'}
+                </button>
+              </div>
             </div>
+            {avatarError && <p className="dc-profile-setup-error" role="alert"><AlertTriangle size={15}/>{avatarError}</p>}
+            <div className="dc-profile-setup-resume">
+              <div className="dc-profile-setup-mini-heading"><Sparkles size={16}/><span>Auto-fill from resume</span><small>Optional</small></div>
+              <input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleResumeSelect} className="sr-only" id="resume-upload-input" aria-label="Upload PDF resume" />
+              <label htmlFor="resume-upload-input" className="dc-profile-setup-upload-target">
+                {isParsingResume ? <Loader2 size={21} className="animate-spin"/> : appliedFromResume ? <Check size={21}/> : <UploadCloud size={21}/>}
+                <span><strong>{isParsingResume ? 'Reading your resume...' : resumeFileName || 'Import resume (PDF)'}</strong><small>Extract academic info, skills and links</small></span>
+                <span className="dc-profile-setup-upload-action">{resumeFileName ? 'Replace' : 'Browse'}</span>
+              </label>
+              {resumeError && <p className="dc-profile-setup-error" role="alert"><AlertTriangle size={15}/>{resumeError}</p>}
+              {resumeNote && !resumeError && <p className="dc-profile-setup-hint">{resumeNote}</p>}
+            </div>
+            <div className="dc-profile-setup-tip"><Sparkles size={17}/><p>You can update everything again later from your Profile page.</p></div>
+          </section>
 
-            <div><label className="font-label-mono text-xs uppercase text-on-surface-variant flex items-center gap-2 mb-2"><Sparkles className="w-4 h-4 text-primary" /> Auto-fill from Resume</label><input ref={fileInputRef} type="file" accept="application/pdf" onChange={handleResumeSelect} className="hidden" id="resume-upload-input" /><label htmlFor="resume-upload-input" className="flex items-center justify-between gap-4 p-5 border-2 border-dashed border-outline-variant cursor-pointer hover:bg-dc-blue"><div className="flex items-center gap-3 min-w-0">{isParsingResume ? <Loader2 className="w-5 h-5 animate-spin" /> : appliedFromResume ? <Check className="w-5 h-5" /> : <UploadCloud className="w-5 h-5" />}<div className="min-w-0"><p className="text-sm truncate">{isParsingResume ? 'Reading your resume...' : resumeFileName || 'Upload your resume (PDF)'}</p><p className="text-[11px] text-on-surface-variant">AI only extracts information actually present in your resume.</p></div></div><span className="font-label-mono text-[10px] uppercase text-primary">{resumeFileName ? 'Replace' : 'Choose file'}</span></label>{resumeError && <p className="text-xs text-error mt-2 flex gap-2"><AlertTriangle className="w-4 h-4" />{resumeError}</p>}{resumeNote && !resumeError && <p className="text-[11px] text-on-surface-variant mt-2">{resumeNote}</p>}</div>
-
-            <div className="grid sm:grid-cols-2 gap-5"><label className="space-y-2"><span className="font-label-mono text-xs uppercase text-on-surface-variant">Branch of Study</span><select value={branch} onChange={(e) => setBranch(e.target.value)} required className="w-full bg-surface border-2 border-outline-variant p-3.5 text-sm"><option value="" disabled>Select branch</option><option>Computer Science</option><option>Information Technology</option><option>Data Science</option><option>Artificial Intelligence</option><option>Software Engineering</option></select></label><label className="space-y-2"><span className="font-label-mono text-xs uppercase text-on-surface-variant">Academic Year</span><select value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} required className="w-full bg-surface border-2 border-outline-variant p-3.5 text-sm"><option value="" disabled>Select year</option><option>First Year</option><option>Second Year</option><option>Third Year</option><option>Final Year</option><option>Post-Graduate</option></select></label></div>
-
-            <div className="space-y-3"><label className="font-label-mono text-xs uppercase text-on-surface-variant">External Profiles</label><input type="url" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} placeholder="GitHub URL (optional)" className="w-full bg-surface border-2 border-outline-variant p-3.5 text-sm" /><input type="url" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="LinkedIn URL (optional)" className="w-full bg-surface border-2 border-outline-variant p-3.5 text-sm" /></div>
-
-            <div className="space-y-2"><label className="font-label-mono text-xs uppercase text-on-surface-variant">Skills & Tech Stack</label><div className="flex flex-wrap gap-2 p-3 bg-surface border-2 border-outline-variant min-h-[56px] items-center">{skills.map((skill) => <span key={skill} className="flex items-center gap-1.5 bg-dc-blue border-2 border-outline-variant px-2.5 py-1 font-label-mono text-[10px] uppercase">{skill}<button type="button" onClick={() => setSkills(skills.filter((item) => item !== skill))}><X className="w-3 h-3" /></button></span>)}<input value={newSkillInput} onChange={(e) => setNewSkillInput(e.target.value)} onKeyDown={handleAddSkill} placeholder="Add skill + Enter" className="bg-transparent border-none outline-none text-xs p-1 flex-1 min-w-[120px]" /></div></div>
-
-            <div className="space-y-2"><div className="flex justify-between"><label className="font-label-mono text-xs uppercase text-on-surface-variant">Tell us about yourself</label><span className="font-label-mono text-[10px] text-on-surface-variant">{bio.length}/250</span></div><textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 250))} rows={4} placeholder="Your bio (optional)" className="w-full bg-surface border-2 border-outline-variant p-3.5 text-sm resize-none" /></div>
-
-            <div className="flex gap-3 pt-2"><button type="submit" disabled={isSaving} className="flex-1 bg-primary text-on-primary border-2 border-outline-variant shadow-[4px_4px_0_#171717] py-4 font-label-mono text-xs uppercase font-bold">{isSaved ? 'Saved' : isSaving ? 'Saving...' : user?.hasCompletedOnboarding ? 'Save Profile' : 'Continue to Learning Path'}</button><button type="button" onClick={handleSkip} className="px-6 border-2 border-outline-variant py-4 font-label-mono text-xs uppercase">{user?.hasCompletedOnboarding ? 'Back to Profile' : 'Skip for now'}</button></div>
-          </form>
+          <section className="dc-profile-setup-details" aria-label="Profile details">
+            <div className="dc-profile-setup-section-head"><span className="dc-profile-setup-step lavender">02</span><div><h2>Your details</h2><p>Academic background, skills and links</p></div></div>
+            <div className="dc-profile-setup-fields">
+              <label className="dc-profile-setup-field"><span>Branch of study <em>*</em></span><select value={branch} onChange={e => setBranch(e.target.value)} required><option value="" disabled>Select branch</option><option>Computer Science</option><option>Information Technology</option><option>Data Science</option><option>Artificial Intelligence</option><option>Software Engineering</option></select></label>
+              <label className="dc-profile-setup-field"><span>Academic year <em>*</em></span><select value={academicYear} onChange={e => setAcademicYear(e.target.value)} required><option value="" disabled>Select year</option><option>First Year</option><option>Second Year</option><option>Third Year</option><option>Final Year</option><option>Post-Graduate</option></select></label>
+              <label className="dc-profile-setup-field"><span>GitHub profile</span><input type="url" value={githubUrl} onChange={e => setGithubUrl(e.target.value)} placeholder="https://github.com/username" /></label>
+              <label className="dc-profile-setup-field"><span>LinkedIn profile</span><input type="url" value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/in/username" /></label>
+              <div className="dc-profile-setup-field dc-profile-setup-full"><label htmlFor="profile-add-skill">Skills & tech stack</label><div className="dc-profile-setup-skillbox">{skills.map(skill => <span key={skill} className="dc-profile-setup-skill">{skill}<button type="button" aria-label={'Remove ' + skill} onClick={() => setSkills(skills.filter(item => item !== skill))}><X size={13}/></button></span>)}<input id="profile-add-skill" value={newSkillInput} onChange={e => setNewSkillInput(e.target.value)} onKeyDown={handleAddSkill} placeholder="Add a skill + Enter" /></div></div>
+              <label className="dc-profile-setup-field dc-profile-setup-full"><span className="dc-profile-setup-field-label">About you <small>{bio.length}/250</small></span><textarea value={bio} onChange={e => setBio(e.target.value.slice(0,250))} rows={3} maxLength={250} placeholder="What are you building or learning right now?" /></label>
+            </div>
+          </section>
         </div>
-      </div>
+        <footer className="dc-profile-setup-actions">
+          <p><Check size={16}/> Your details stay editable after setup.</p>
+          <div className="dc-profile-setup-action-buttons">
+            <button type="button" onClick={handleSkip} className="dc-profile-setup-secondary">{user?.hasCompletedOnboarding ? 'Back to profile' : 'Skip for now'}</button>
+            <button type="submit" disabled={isSaving || isUploadingAvatar || isParsingResume} className="dc-profile-setup-primary">{isSaving ? <Loader2 size={17} className="animate-spin"/> : <Check size={17}/>} {isSaved ? 'Saved' : isSaving ? 'Saving...' : user?.hasCompletedOnboarding ? 'Save profile' : 'Continue to learning path'}</button>
+          </div>
+        </footer>
+      </form>
     </main>
   </div>;
 };
