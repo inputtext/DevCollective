@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clipboard, History, MailPlus, RefreshCw, ShieldCheck, UserRound, XCircle, Clock3, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Clipboard, History, MailPlus, RefreshCw, ShieldCheck, UserRound, XCircle, Clock3, ArrowRight, Trash2, AlertTriangle } from 'lucide-react';
 import { inviteStatusLabel, invitationCanBeResent, facultyDecisionsFor } from '../lib/facultyAdminWorkflow';
 import { useAuth as useClerkAuth } from '@clerk/react';
+import { invitationHistoryConfirmation, type InvitationHistoryScope } from '../../server/facultyInvitationHistory';
 
 type FacultyInvite = { id: string; email: string; college: string; status: string; expires_at: string; created_at: string; accepted_at?: string | null };
 type FacultyProfile = {
@@ -23,6 +24,8 @@ export const FacultyAdminPanel: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [auditId, setAuditId] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditEvent[]>([]);
+  const [cleanupScope, setCleanupScope] = useState<InvitationHistoryScope | null>(null);
+  const [cleanupConfirmation, setCleanupConfirmation] = useState('');
 
   const authFetch = async (url: string, init: RequestInit = {}) => {
     const token = await getToken();
@@ -88,6 +91,27 @@ export const FacultyAdminPanel: React.FC = () => {
     catch (err: any) { setMessage(err.message); }
   };
 
+
+  const removeInvitationHistory = async () => {
+    if (!cleanupScope || cleanupConfirmation !== invitationHistoryConfirmation(cleanupScope) || busy) return;
+    setBusy(true); setMessage(''); setMessageError(false);
+    try {
+      const data = await authFetch('/api/admin/faculty-invitations/history', {
+        method: 'DELETE',
+        body: JSON.stringify({ scope: cleanupScope, confirmation: cleanupConfirmation }),
+      });
+      await load();
+      setCleanupScope(null);
+      setCleanupConfirmation('');
+      setMessage(String(data.deleted ?? 0) + ' completed invitation record(s) cleared. Pending invitations and faculty accounts were preserved.' +
+        (data.auditRecorded === false ? ' Warning: the completion audit entry could not be saved; review server logs.' : ''));
+      setMessageError(data.auditRecorded === false);
+    } catch (err: any) {
+      setMessage(err.message || 'Could not delete invitation history.');
+      setMessageError(true);
+    } finally { setBusy(false); }
+  };
+
   const filteredProfiles = useMemo(() => statusFilter === 'all' ? profiles : profiles.filter((profile) => profile.approval_status === statusFilter), [profiles, statusFilter]);
   const counts = useMemo(() => profiles.reduce<Record<string, number>>((acc, item) => { acc[item.approval_status] = (acc[item.approval_status] || 0) + 1; return acc; }, {}), [profiles]);
   const awaitingFacultyAcceptance = invites.filter(invite => invite.status === 'pending').length;
@@ -116,7 +140,12 @@ export const FacultyAdminPanel: React.FC = () => {
 
 
     <div className="grid lg:grid-cols-2 gap-5 mt-7">
-      <div><div className="flex items-center justify-between mb-3"><h4 className="dc-faculty-column-title">Recent invitations</h4><span className="dc-faculty-count">{invites.length}</span></div><p className="dc-faculty-help">The recipient—not the admin—must accept the invitation link.</p><div className="space-y-2">{invites.length ? invites.map((invite) => <div key={invite.id} className="border-2 border-outline-variant p-3 text-xs"><div className="flex justify-between gap-3"><strong>{invite.email}</strong><span className={'dc-faculty-invite-status status-' + invite.status}>{inviteStatusLabel(invite.status)}</span></div><p className="text-on-surface-variant mt-1">{invite.status === 'accepted' ? 'Submitted ' + (invite.accepted_at ? new Date(invite.accepted_at).toLocaleDateString() : '') : 'Expires ' + new Date(invite.expires_at).toLocaleDateString()}</p>
+      <div><div className="flex items-center justify-between mb-3"><h4 className="dc-faculty-column-title">Recent invitations</h4><span className="dc-faculty-count">{invites.length}</span></div>
+        <div className="dc-faculty-history-tools" role="group" aria-label="Invitation history cleanup">
+          <button type="button" disabled={busy} onClick={() => {setCleanupScope('revoked');setCleanupConfirmation('');}}><Trash2 size={14}/> Delete revoked history</button>
+          <button type="button" disabled={busy} onClick={() => {setCleanupScope('completed');setCleanupConfirmation('');}}><Trash2 size={14}/> Clear completed history</button>
+        </div>
+        <p className="dc-faculty-help">The recipient—not the admin—must accept the invitation link.</p><div className="space-y-2">{invites.length ? invites.map((invite) => <div key={invite.id} className="border-2 border-outline-variant p-3 text-xs"><div className="flex justify-between gap-3"><strong>{invite.email}</strong><span className={'dc-faculty-invite-status status-' + invite.status}>{inviteStatusLabel(invite.status)}</span></div><p className="text-on-surface-variant mt-1">{invite.status === 'accepted' ? 'Submitted ' + (invite.accepted_at ? new Date(invite.accepted_at).toLocaleDateString() : '') : 'Expires ' + new Date(invite.expires_at).toLocaleDateString()}</p>
           {invitationCanBeResent(invite.status) && <p className="dc-faculty-item-guidance">Awaiting recipient registration. Once email verification and the faculty form are complete, the account will appear in Faculty Management with an Approve action.</p>}
           {invitationCanBeResent(invite.status) && <div className="dc-faculty-invite-actions flex gap-2 mt-3"><button disabled={busy} onClick={() => void invitationAction(invite.id, 'resend')} className="inline-flex items-center gap-1 bg-dc-blue border-2 border-outline-variant px-3 py-2 font-bold uppercase"><RefreshCw className="w-3.5 h-3.5" /> Resend link</button><button disabled={busy} onClick={() => void invitationAction(invite.id, 'revoke')} className="inline-flex items-center gap-1 bg-dc-pink border-2 border-outline-variant px-3 py-2 font-bold uppercase"><XCircle className="w-3.5 h-3.5" /> Revoke</button></div>}</div>) : <p className="text-xs text-on-surface-variant">No invitations yet.</p>}</div></div>
 
@@ -136,5 +165,30 @@ export const FacultyAdminPanel: React.FC = () => {
           {statusFilter !== 'all' && <button type="button" onClick={() => setStatusFilter('all')}>View all faculty records <ArrowRight size={14}/></button>}
         </div>}</div></div>
     </div>
+
+    {cleanupScope && <div className="dc-faculty-cleanup-overlay" role="presentation"
+      onMouseDown={event => { if (event.target === event.currentTarget && !busy) {setCleanupScope(null);setCleanupConfirmation('');} }}>
+      <div className="dc-faculty-cleanup-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dc-faculty-cleanup-title" aria-describedby="dc-faculty-cleanup-description">
+        <AlertTriangle size={26} aria-hidden="true"/>
+        <h3 id="dc-faculty-cleanup-title">{cleanupScope === 'revoked' ? 'Delete revoked invitation history?' : 'Clear completed invitation history?'}</h3>
+        <p id="dc-faculty-cleanup-description">
+          {cleanupScope === 'revoked'
+            ? 'Permanently delete revoked invitation records.'
+            : 'Permanently delete revoked, expired and accepted invitation records.'}
+          {' '}Live pending invitations, registered faculty accounts and protected audit logs will be retained.
+          This cannot be undone.
+        </p>
+        <label htmlFor="dc-faculty-cleanup-confirm">To confirm, type <strong>{invitationHistoryConfirmation(cleanupScope)}</strong></label>
+        <input id="dc-faculty-cleanup-confirm" value={cleanupConfirmation} autoFocus
+          autoComplete="off" onChange={event => setCleanupConfirmation(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Escape' && !busy) {setCleanupScope(null);setCleanupConfirmation('');} }}
+          placeholder={invitationHistoryConfirmation(cleanupScope)} />
+        <div className="dc-faculty-cleanup-buttons">
+          <button type="button" disabled={busy} onClick={() => {setCleanupScope(null);setCleanupConfirmation('');}}>Cancel</button>
+          <button type="button" className="is-destructive" disabled={busy || cleanupConfirmation !== invitationHistoryConfirmation(cleanupScope)}
+            onClick={() => void removeInvitationHistory()}><Trash2 size={16}/>{busy ? 'Clearing...' : 'Permanently clear'}</button>
+        </div>
+      </div>
+    </div>}
   </section>;
 };
