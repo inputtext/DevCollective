@@ -206,41 +206,44 @@ export const CommunityRefinedPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[1500px] mx-auto space-y-4">
-      <DcCard shadow="sm" className="dc-community-header p-4 sm:p-5">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="min-w-0">
-            <div className="font-label-mono text-[9px] uppercase text-on-surface-variant tracking-widest">COMMUNITY / DISCOVER / COLLABORATE</div>
-            <div className="flex items-baseline gap-3 flex-wrap mt-1">
-              <h1 className="dc-display text-4xl sm:text-5xl leading-none">Learn. Share. Build Together.</h1>
-              <span className="font-label-mono text-[9px] uppercase text-on-surface-variant">{posts.length} contributions</span>
-            </div>
-            <p className="text-sm text-on-surface-variant mt-2 max-w-2xl">Ask questions, share your progress, find collaborators, and be part of the DevCollective community.</p>
-          </div>
-          <button onClick={() => setShowCreate(true)} className="dc-community-create shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary text-on-primary border-2 border-outline-variant dc-hard-shadow-sm font-label-mono text-[9px] uppercase font-bold">
-            <Plus className="w-4 h-4" /> Create post
-          </button>
-        </div>
-        <div className="dc-community-filterbar grid lg:grid-cols-[1fr_auto] gap-3 mt-4">
-          <label className="flex items-center gap-2 border-2 border-outline-variant bg-background px-3 h-10">
-            <Search className="w-4 h-4 text-on-surface-variant shrink-0" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people, projects, discussions..." className="bg-transparent outline-none w-full text-sm" />
-          </label>
-          <div className="flex gap-1 overflow-x-auto pb-1">
-            {(['all','discussions','projects','questions','showcase','building'] as View[]).map((item) => (
-              <button key={item} onClick={() => setView(item)} className={`px-3 h-10 border-2 border-outline-variant font-label-mono text-[8px] uppercase whitespace-nowrap ${view === item ? 'bg-dc-yellow font-bold' : 'bg-surface hover:bg-dc-blue'}`}>
-                {({ all: 'All', discussions: 'Discussions', projects: 'Projects', questions: 'Help', showcase: 'Showcase', building: 'Building' } as Record<View, string>)[item]}
-              </button>
-            ))}
+    <div className="dc-saas-page dc-saas-community w-full max-w-[1500px] mx-auto space-y-5 pb-16">
+      <header className="dc-saas-page-header dc-saas-community-header">
+        <div className="dc-saas-community-intro">
+          <div className="dc-saas-eyebrow"><Users size={15} /> Your network / Community</div>
+          <h1 className="dc-saas-heading">Where builders connect.</h1>
+          <p className="dc-saas-description">Share what you're building, ask great questions, find collaborators and learn alongside other developers.</p>
+          <div className="dc-saas-community-header-tags" aria-label="Community spaces">
+            <span><GitBranch size={14} /> Projects</span><span><MessageSquare size={14} /> Discussions</span><span><Sparkles size={14} /> Build in public</span>
           </div>
         </div>
-      </DcCard>
-
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start">
+        <button type="button" onClick={() => setShowCreate(true)} className="dc-saas-community-primary"><Plus size={18} /> Create a post <ArrowUpRight size={15} /></button>
+      </header>
+      <section className="dc-saas-metrics dc-saas-community-metrics" aria-label="Community overview">
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><Users size={19}/></span><span className="dc-saas-metric-value">{overview?.stats.members ?? '—'}</span><span className="dc-saas-metric-name">Community members</span><small>{overview ? 'Total members' : 'Live overview unavailable'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><MessageSquare size={19}/></span><span className="dc-saas-metric-value">{overview?.stats.posts ?? posts.length}</span><span className="dc-saas-metric-name">Shared posts</span><small>{overview ? 'Across the community' : 'Posts currently loaded'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><GitBranch size={19}/></span><span className="dc-saas-metric-value">{overview?.stats.projects ?? posts.filter(post => post.category === 'Projects').length}</span><span className="dc-saas-metric-name">Projects shared</span><small>{overview ? 'Community-wide' : 'Projects currently loaded'}</small></div>
+      </section>
+      <div className="dc-saas-community-toolbar">
+        <label className="dc-saas-community-search">
+          <Search size={18} aria-hidden="true" />
+          <span className="sr-only">Search community</span>
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search posts, projects, people..." />
+          {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear community search"><X size={16}/></button>}
+        </label>
+        <div className="dc-saas-community-filters" role="group" aria-label="Filter posts by type">
+          {(['all','discussions','projects','questions','showcase','building'] as View[]).map(item => (
+            <button key={item} type="button" onClick={() => setView(item)} aria-pressed={view === item}
+              className={view === item ? 'is-active' : ''}>
+              {({ all: 'All posts', discussions: 'Discussions', projects: 'Projects', questions: 'Questions', showcase: 'Hackathons', building: 'Building' } as Record<View,string>)[item]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="dc-saas-community-layout grid xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <section className="dc-community-main min-w-0 space-y-3">
           <div className="flex items-center justify-between px-1">
-            <div className="font-label-mono text-[9px] uppercase tracking-widest">COMMUNITY FEED / {view}</div>
-            <span className="font-label-mono text-[9px] text-on-surface-variant">{filtered.length} shown</span>
+            <div className="dc-saas-feed-heading"><span className="dc-saas-section-kicker">Latest conversations</span><h2>Community feed</h2></div>
+            <span className="dc-saas-feed-count">{filtered.length} {filtered.length === 1 ? 'post' : 'posts'}</span>
           </div>
 
           {filtered.length === 0 && <DcEmptyState icon={<Users className="w-6 h-6" />} title="Nothing here yet." description="Start the conversation." />}
@@ -248,10 +251,10 @@ export const CommunityRefinedPage: React.FC = () => {
           {filtered.map((post) => {
             const t = typeFor(post); const Icon = t.icon;
             return (
-              <DcCard key={post.id} shadow="sm" interactive className="dc-community-post">
+              <DcCard key={post.id} shadow="none" className="dc-community-post dc-saas-community-post">
                 <div className="px-4 py-3 border-b border-outline-variant/60 flex items-center justify-between gap-3">
-                  <button onClick={() => openProfile(post.authorId)} className="flex items-center gap-2 min-w-0 text-left">
-                    {post.authorAvatar ? <img src={post.authorAvatar} alt="" className="w-8 h-8 border border-outline-variant object-cover shrink-0" /> : <div className="w-8 h-8 border border-outline-variant bg-dc-yellow flex items-center justify-center text-xs font-bold shrink-0">{post.authorName.slice(0,1)}</div>}
+                  <button onClick={() => openProfile(post.authorId)} className="dc-saas-author flex items-center gap-2 min-w-0 text-left">
+                    {post.authorAvatar ? <img src={post.authorAvatar} alt="" className="dc-saas-author-avatar w-8 h-8 border border-outline-variant object-cover shrink-0" /> : <div className="dc-saas-author-avatar w-8 h-8 border border-outline-variant bg-dc-yellow flex items-center justify-center text-xs font-bold shrink-0">{post.authorName.slice(0,1)}</div>}
                     <div className="min-w-0"><div className="flex items-center gap-2"><p className="text-xs font-bold truncate">{post.authorName}</p><span className="dc-community-level">Level {post.authorLevel || 1}</span></div><p className="font-label-mono text-[8px] uppercase text-on-surface-variant truncate">{meta(post)}</p></div>
                   </button>
                   <DcBadge tone={post.category === 'Projects' ? 'blue' : post.category === 'Questions' ? 'yellow' : post.category === 'Build in Public' ? 'pink' : post.category === 'Hackathons' ? 'lavender' : 'default'} className="gap-1 border shrink-0"><Icon className="w-3 h-3" /> {t.label}</DcBadge>
@@ -263,8 +266,8 @@ export const CommunityRefinedPage: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-outline-variant/50">
                     <div className="flex items-center gap-1">
-                      <button onClick={() => void toggleLikePost(post.id)} className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant font-label-mono text-[8px] uppercase ${post.likedByMe ? 'bg-dc-pink font-bold' : 'hover:bg-dc-pink'}`}><Heart className="w-3.5 h-3.5" /> {post.likes}</button>
-                      <button onClick={() => setCommentPost(post)} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant font-label-mono text-[8px] uppercase hover:bg-dc-blue"><MessageSquare className="w-3.5 h-3.5" /> {post.commentsCount}</button>
+                      <button onClick={() => void toggleLikePost(post.id)} aria-label={`Like post, ${post.likes} likes`} aria-pressed={Boolean(post.likedByMe)} className={`dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant ${post.likedByMe ? 'is-liked' : ''}`}><Heart className="w-3.5 h-3.5" /> {post.likes}</button>
+                      <button onClick={() => setCommentPost(post)} className="dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant"><MessageSquare className="w-3.5 h-3.5" /> {post.commentsCount}</button>
                     </div>
                     {post.category === 'Projects' && <span className="font-label-mono text-[8px] uppercase text-on-surface-variant">Open to collaborators</span>}
                   </div>
@@ -276,7 +279,7 @@ export const CommunityRefinedPage: React.FC = () => {
 
         <aside className="dc-community-sidebar space-y-3 xl:sticky xl:top-4">
           <div className="dc-community-side-card">
-            <h3>Community Stats</h3>
+            <h3>At a glance</h3>
             <div className="dc-community-stat-grid">
               <div><span>◌</span><strong>{overview?.stats.members ?? '—'}</strong><small>Members</small></div>
               <div><span>▤</span><strong>{overview?.stats.posts ?? posts.length}</strong><small>Posts</small></div>
@@ -285,12 +288,12 @@ export const CommunityRefinedPage: React.FC = () => {
             </div>
           </div>
           <div className="dc-community-side-card">
-            <div className="dc-community-side-heading"><h3>Popular Tags</h3><button onClick={() => setQuery('')}>View all</button></div>
-            <div className="dc-community-tags">{(overview?.popularTags || []).map((item) => <button key={item.tag} onClick={() => setQuery(item.tag)}>{item.tag} <span>{item.count}</span></button>)}</div>
+            <div className="dc-community-side-heading"><h3>Trending topics</h3><button onClick={() => setQuery('')}>View all</button></div>
+            <div className="dc-community-tags">{(overview?.popularTags || []).length ? (overview?.popularTags || []).map((item) => <button key={item.tag} onClick={() => setQuery(item.tag)}>{item.tag} <span>{item.count}</span></button>) : <p className="dc-saas-side-empty">Popular topics will appear as discussions grow.</p>}</div>
           </div>
           <div className="dc-community-side-card">
             <div className="dc-community-side-heading"><h3>Top Contributors</h3><span>REP</span></div>
-            <div className="dc-community-contributors">{(overview?.topContributors || []).map((person, index) => <div key={person.id}>
+            <div className="dc-community-contributors">{!overview?.topContributors?.length && <p className="dc-saas-side-empty">Contributor rankings will appear here.</p>}{(overview?.topContributors || []).map((person, index) => <div key={person.id}>
               <span className="dc-community-rank">{index + 1}</span>
               {person.avatar ? <img src={person.avatar} alt="" /> : <div className="dc-community-avatar-fallback small">{person.name.slice(0,1)}</div>}
               <div className="min-w-0"><strong>{person.name}</strong><small>Level {person.level} · {person.academicYear || 'Batch not set'}</small></div>
@@ -299,19 +302,19 @@ export const CommunityRefinedPage: React.FC = () => {
           </div>
           <div className="dc-community-event-card">
             <div className="dc-community-event-icon">ϟ</div>
-            <h3>Host an Event?</h3>
-            <p>Share your workshop, webinar or study session with the community.</p>
-            <button onClick={() => setActiveTab('events')}>Create Event</button>
+            <h3>Explore campus events</h3>
+            <p>Discover college meetups, workshops and developer gatherings.</p>
+            <button onClick={() => setActiveTab('events')}>Browse events <ArrowUpRight size={15}/></button>
           </div>
         </aside>
       </div>
 
-      {showCreate && <div className="fixed inset-0 z-[110] bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"><form onSubmit={publish} className="w-full max-w-2xl bg-background border-2 border-outline-variant dc-shadow-lg rounded-[var(--dc-radius-card)]">
-        <header className="flex items-center justify-between p-4 border-b-2 border-outline-variant"><div><p className="font-label-mono text-[8px] uppercase text-primary">COMMUNITY / CREATE</p><h2 className="dc-display text-3xl">MAKE SOMETHING.</h2></div><button type="button" onClick={() => setShowCreate(false)} className="p-2 border border-outline-variant"><X className="w-4 h-4" /></button></header>
+      {showCreate && <div className="dc-saas-community-modal fixed inset-0 z-[110] bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"><form onSubmit={publish} className="w-full max-w-2xl bg-background border-2 border-outline-variant dc-shadow-lg rounded-[var(--dc-radius-card)]">
+        <header className="flex items-center justify-between p-4 border-b-2 border-outline-variant"><div><p className="font-label-mono text-[8px] uppercase text-primary">COMMUNITY / CREATE</p><h2 className="dc-saas-modal-title">Create a post</h2></div><button type="button" onClick={() => setShowCreate(false)} className="p-2 border border-outline-variant"><X className="w-4 h-4" /></button></header>
         <div className="p-4 space-y-3"><div className="flex flex-wrap gap-1">{categories.map((category) => <button type="button" key={category} onClick={() => category !== 'All' && setPostCategory(category as CommunityPost['category'])} className={`px-2.5 py-1.5 border border-outline-variant font-label-mono text-[8px] uppercase ${postCategory === category ? 'bg-dc-yellow font-bold' : 'hover:bg-dc-blue'}`}>{category}</button>)}</div><input value={postTitle} onChange={(e) => setPostTitle(e.target.value.slice(0, 140))} placeholder="Title (optional)" className="w-full h-10 px-3 border-2 border-outline-variant bg-surface text-sm outline-none" /><textarea value={postContent} onChange={(e) => setPostContent(e.target.value.slice(0, 4000))} placeholder="What are you building, learning, asking or shipping?" rows={7} className="w-full p-3 border-2 border-outline-variant bg-surface text-sm outline-none resize-y" />{publishError && <p className="text-xs text-primary">{publishError}</p>}<div className="flex justify-end"><button disabled={!postContent.trim() || publishing} className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-on-primary border-2 border-outline-variant dc-hard-shadow-sm font-label-mono text-[9px] uppercase font-bold">{publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Publish</button></div></div>
       </form></div>}
 
-      {commentPost && <div className="fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"><div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-background border-2 border-outline-variant shadow-[7px_7px_0_#171717]"><header className="sticky top-0 z-10 bg-background flex items-center justify-between p-4 border-b-2 border-outline-variant"><div className="min-w-0"><p className="font-label-mono text-[8px] uppercase text-primary">DISCUSSION</p><h2 className="text-base font-bold truncate">{commentPost.title || 'Community post'}</h2></div><button onClick={() => setCommentPost(null)} className="p-2 border border-outline-variant"><X className="w-4 h-4" /></button></header><div className="p-4 space-y-3"><div className="border-2 border-outline-variant bg-surface p-3"><p className="text-sm leading-relaxed">{commentPost.content}</p><div className="font-label-mono text-[8px] uppercase text-on-surface-variant mt-2">{commentPost.authorName} · {commentPost.authorAcademicYear || "Batch not set"} · Level {commentPost.authorLevel || 1} · {commentPost.authorRep} REP</div></div>{roots.length > 0 ? roots.map((comment) => renderComment(comment)) : <p className="text-xs text-on-surface-variant py-3">No comments yet. Start the discussion.</p>}<form onSubmit={commentSubmit} className="flex gap-2 sticky bottom-0 bg-background pt-2"><input value={commentText} onChange={(e) => setCommentText(e.target.value.slice(0, 2000))} placeholder="Add a useful comment..." className="flex-1 min-w-0 h-10 px-3 border-2 border-outline-variant bg-surface text-sm outline-none" /><button disabled={!commentText.trim() || commentBusy || replyBusy} className="px-3 border-2 border-outline-variant bg-primary text-on-primary"><Send className="w-4 h-4" /></button></form></div></div></div>}
+      {commentPost && <div className="dc-saas-community-modal fixed inset-0 z-[115] bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"><div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-background border-2 border-outline-variant shadow-[7px_7px_0_#171717]"><header className="sticky top-0 z-10 bg-background flex items-center justify-between p-4 border-b-2 border-outline-variant"><div className="min-w-0"><p className="font-label-mono text-[8px] uppercase text-primary">DISCUSSION</p><h2 className="dc-saas-modal-title truncate">{commentPost.title || 'Community post'}</h2></div><button onClick={() => setCommentPost(null)} className="p-2 border border-outline-variant"><X className="w-4 h-4" /></button></header><div className="p-4 space-y-3"><div className="border-2 border-outline-variant bg-surface p-3"><p className="text-sm leading-relaxed">{commentPost.content}</p><div className="font-label-mono text-[8px] uppercase text-on-surface-variant mt-2">{commentPost.authorName} · {commentPost.authorAcademicYear || "Batch not set"} · Level {commentPost.authorLevel || 1} · {commentPost.authorRep} REP</div></div>{roots.length > 0 ? roots.map((comment) => renderComment(comment)) : <p className="text-xs text-on-surface-variant py-3">No comments yet. Start the discussion.</p>}<form onSubmit={commentSubmit} className="flex gap-2 sticky bottom-0 bg-background pt-2"><input value={commentText} onChange={(e) => setCommentText(e.target.value.slice(0, 2000))} placeholder="Add a useful comment..." className="flex-1 min-w-0 h-10 px-3 border-2 border-outline-variant bg-surface text-sm outline-none" /><button disabled={!commentText.trim() || commentBusy || replyBusy} className="px-3 border-2 border-outline-variant bg-primary text-on-primary"><Send className="w-4 h-4" /></button></form></div></div></div>}
     </div>
   );
 };
