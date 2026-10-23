@@ -273,3 +273,67 @@
   .dc-landing-premium :where(.dc-landing-module,.dc-landing-btn-primary,.dc-landing-btn-secondary,.dc-landing-note-button){transition:none!important;}
   .dc-landing-premium .dc-landing-laptop{transform:none;}
 }
+
+
+/* Landing campus events: dates reflect the actual record status, including archived events. */
+.dc-landing-premium .dc-landing-events{
+  background:var(--surface-container-low);border-block:1px solid var(--ld-line);
+}
+.dc-landing-premium .dc-landing-events-inner{
+  max-width:1460px;margin:auto;
+  padding:clamp(56px,6vw,90px) clamp(19px,4vw,65px);
+}
+.dc-landing-premium .dc-landing-events-heading{
+  display:flex;align-items:end;justify-content:space-between;gap:20px;max-width:none;
+}
+.dc-landing-premium .dc-landing-events-heading > div{max-width:760px;}
+.dc-landing-premium .dc-landing-events-heading > button{flex-shrink:0;}
+.dc-landing-premium .dc-landing-event-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;
+}
+.dc-landing-premium .dc-landing-event-card{
+  display:flex;flex-direction:column;align-items:flex-start;min-width:0;
+  padding:23px;border:1px solid var(--ld-line);border-radius:18px;
+  background:var(--ld-surface);color:var(--ld-ink);text-align:left;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.dc-landing-premium .dc-landing-event-card:hover{transform:translateY(-3px);box-shadow:0 13px 23px rgba(0,0,0,.055);}
+.dc-landing-premium .dc-landing-event-status{
+  padding:6px 10px;border-radius:99px;background:var(--dc-blue);
+  font-size:10.5px;font-weight:700;margin-bottom:19px;color:#182235;
+}
+.dc-landing-premium .dc-landing-event-card strong{
+  font-size:clamp(17px,1.7vw,23px);font-weight:730;letter-spacing:-.04em;line-height:1.2;
+}
+.dc-landing-premium .dc-landing-event-card p{
+  color:var(--ld-muted);font-size:12.5px;line-height:1.62;margin:10px 0 18px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+}
+.dc-landing-premium .dc-landing-event-date,
+.dc-landing-premium .dc-landing-event-venue{
+  display:flex;align-items:flex-start;gap:8px;min-width:0;
+  font-size:11.5px;line-height:1.5;color:var(--ld-muted);margin-top:9px;
+}
+.dc-landing-premium .dc-landing-event-date svg,
+.dc-landing-premium .dc-landing-event-venue svg{flex-shrink:0;}
+.dc-landing-premium .dc-landing-event-more{
+  display:flex;align-items:center;gap:9px;padding-top:22px;margin-top:auto;
+  font-size:12px;font-weight:700;
+}
+.dc-landing-premium .dc-landing-event-empty{
+  grid-column:1/-1;padding:50px 20px;background:var(--ld-surface);
+  border:1px dashed var(--ld-line);border-radius:16px;text-align:center;
+  color:var(--ld-muted);font-size:13px;
+}
+@media(max-width:1100px){
+  .dc-landing-premium .dc-landing-event-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:700px){
+  .dc-landing-premium .dc-landing-events-inner{padding:54px 17px;}
+  .dc-landing-premium .dc-landing-events-heading{flex-direction:column;align-items:stretch;}
+  .dc-landing-premium .dc-landing-events-heading > button{align-self:flex-start;}
+  .dc-landing-premium .dc-landing-event-grid{grid-template-columns:1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+  .dc-landing-premium .dc-landing-event-card{transition:none;}
+}
