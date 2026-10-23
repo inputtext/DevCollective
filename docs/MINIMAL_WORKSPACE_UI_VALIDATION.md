@@ -96,3 +96,25 @@ Scope: **Community listing/feed** and **Events directory** only. No changes to t
 8. Pull, `npm ci`, `npm run lint`, `node --import tsx --test tests/*.test.ts`, `npm run build` and `npm run dev`.
 
 Only existing data and filters are shown. No fabricated member/activity counts or new event-creation capabilities were added. Community search filters posts already loaded by the app; Events search filters events returned by the configured endpoint or fallback data.
+
+
+## Connect & Account SaaS UI pass — 23 October 2026
+
+This pass exclusively redesigns **Leaderboard, Mentors, Student Profile, and Admin Terminal**. The source files below retain their API contracts, authorisation, messaging, form submission handlers, and protected permissions.
+
+- `src/pages/LeaderboardPage.tsx`: new summary metrics, top-ranked members from **real leaderboard data**, all-time ranking table, branch search, and a clipboard-backed share link. Removed misleading weekly/monthly selectors, since this data source does not supply period-specific rankings. No fabricated rank.
+- `src/pages/MentorDirectoryPage.tsx`: new directory layout, counts, filter/search toolbar, consistent senior and faculty cards, and retained faculty profile + message links. The existing session prompt does not persist a booking; it is explicitly labelled as a **preview** and recommends direct messaging instead.
+- `src/pages/StudentProfilePage.tsx`: refined member banner/avatar, profile statistics, skills, interests, links, and activity surfaces. Existing identity editor, onboarding, social network, mentor access, and account deletion components are preserved.
+- `src/pages/AdminPage.tsx`: secure administration overview, eight live-data metrics, refresh action, separate events/mentor review/faculty panels, and protected approval/resume workflows.
+- `src/styles/saas-connect.css`: scoped visual treatments; imported once by `src/App.tsx`. No selectors target the standalone AI Studio or original event-detail pages.
+
+### Verification before merge
+1. At 375px/768px/1024px/1440px and light/dark modes, inspect all four pages. Test with the desktop sidebar both expanded and collapsed, including resized widths.
+2. Leaderboard: empty and populated states, real rank/REP, name/college search, branch pills, copy-link action. The removed period tabs must not imply unsupported data.
+3. Mentors: filters All/Senior/Faculty, faculty API loading and failure, search, faculty profile deep link, messaging, and the preview-only session dialog.
+4. Profile: long name/bio, missing details, edit/save/validation, portfolio links, mentor application modal, social connections and delete-account confirmation.
+5. Admin Terminal: **non-admin access denied**, still-verifying state, successful verified admin flow, counts, refresh, event management, pending/approved/rejected filters, resume links, approvals/rejections, and faculty admin panel.
+6. Regression: Community and Events, Dashboard, Roadmaps, Project Generator, CRT, Level 0, and the **original separate-window AI Studio**, its preview launchers and dark appearance.
+7. Commands: `npm ci`, `npm run lint`, `node --import tsx --test tests/*.test.ts`, `npm run build`, `npm run dev`.
+
+The new visual layer changes no credentials, access policies or deployed endpoints. Production main remains untouched until separately reviewed and merged.
