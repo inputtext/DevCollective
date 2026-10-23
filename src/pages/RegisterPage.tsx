@@ -70,28 +70,23 @@ export const RegisterPage: React.FC = () => {
   const resetRegistration = () => { signUp.reset(); setVerificationMode(false); setVerificationCode(''); setPassword(''); setError(null); setSuccess(null); };
 
   return (
-    <div className="dc-public min-h-screen overflow-hidden bg-background text-on-background">
-      <div className="max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12">
-        <div className="flex items-center justify-between border-b-2 border-outline-variant pb-4">
+    <div className="dc-public dc-auth-page dc-compact-register">
+      <div className="dc-auth-layout">
+        <div className="dc-auth-topline">
           <button onClick={() => setActiveTab('landing')} className="dc-mono text-[10px] sm:text-xs uppercase tracking-[0.16em] inline-flex items-center gap-2 hover:text-primary"><ArrowLeft className="w-4 h-4" /> DC / BACK</button>
           <span className="dc-mono text-[10px] sm:text-xs uppercase tracking-[0.18em] hidden sm:block">DC / 02 — PROFILE INITIALIZATION</span>
           <span className="dc-mono text-[10px] uppercase tracking-[0.16em] flex items-center gap-2"><span className="dc-status-dot" /> {verificationMode ? 'VERIFY' : 'STUDENT'}</span>
         </div>
 
-        <main className="grid lg:grid-cols-[0.72fr_1.28fr] gap-10 lg:gap-16 py-12 sm:py-16 lg:py-20">
-          <aside className="lg:sticky lg:top-10 lg:self-start">
-            <p className="dc-mono text-[10px] uppercase tracking-[0.22em] mb-6">[ CREATE YOUR IDENTITY ]</p>
-            <h1 className="dc-display text-[clamp(4rem,8vw,7.5rem)]">JOIN.<br /><span className="text-primary">BUILD.</span><br />SHIP.</h1>
-            <p className="mt-8 max-w-md text-base sm:text-lg leading-relaxed text-on-surface-variant">Create your student developer account, verify your college email, and enter the collective.</p>
-            <div className="mt-10 border-2 border-outline-variant bg-surface dc-hard-shadow-sm">
-              <div className="border-b-2 border-outline-variant px-4 py-3 dc-mono text-[9px] uppercase tracking-[0.16em]">INITIALIZATION / STATUS</div>
-              <div className="p-5 space-y-4 dc-mono text-[10px] uppercase"><div className="flex justify-between"><span>IDENTITY</span><span className="text-primary">ACTIVE</span></div><div className="flex justify-between"><span>ROLE</span><span>STUDENT</span></div><div className="flex justify-between"><span>ACCOUNT</span><span>{verificationMode ? 'VERIFY' : fullName ? 'READY' : 'PENDING'}</span></div></div>
-            </div>
-            <div className="mt-5 border-2 border-outline-variant bg-dc-mint p-4 text-xs dc-mono">FACULTY ACCESS IS INVITATION-ONLY.</div>
-          </aside>
-
-          <section className="border-2 border-outline-variant bg-surface dc-hard-shadow p-6 sm:p-8 lg:p-10">
-            <div className="flex items-start justify-between gap-5 border-b-2 border-outline-variant pb-6 mb-8"><div><p className={labelClass}>01 / {verificationMode ? 'EMAIL VERIFICATION' : 'STUDENT ACCOUNT'}</p><h2 className="dc-display text-4xl sm:text-5xl">{verificationMode ? 'VERIFY EMAIL.' : 'CREATE ACCOUNT.'}</h2></div>{verificationMode ? <CheckCircle2 className="w-7 h-7 shrink-0" /> : <UserRound className="w-7 h-7 shrink-0" />}</div>
+        <main className="dc-auth-columns">
+          <aside className="dc-auth-intro">
+  <p className="dc-auth-eyebrow">NEW HERE / STUDENT COMMUNITY</p>
+  <h1>Learn. Build.<br/><span>Belong.</span></h1>
+  <p>Create an account with your eligible college email. Meet builders, share projects, and grow your skills.</p>
+  <div className="dc-auth-intro-foot"><CheckCircle2 size={18}/><span>Faculty access remains invitation-only</span></div>
+</aside>
+<section className="dc-auth-panel">
+            <div className="dc-auth-panel-heading"><div><p className="dc-auth-eyebrow">STUDENT ACCOUNT / {verificationMode ? 'VERIFICATION' : 'REGISTRATION'}</p><h2>{verificationMode ? 'Verify your email' : 'Create your account'}</h2><p>{verificationMode ? 'Enter the confirmation code sent to your college email.' : 'Fill in the essentials to get started.'}</p></div>{verificationMode ? <CheckCircle2 size={24}/> : <UserRound size={24}/>}</div>
             {(error || clerkError) && <div className="mb-7 p-4 bg-dc-pink border-2 border-outline-variant flex items-start gap-3 text-[#171717] text-xs dc-mono"><AlertCircle className="w-5 h-5 shrink-0 mt-0.5" /><span>{error || clerkError}</span></div>}
             {success && <div className="mb-7 p-4 bg-dc-mint border-2 border-outline-variant flex items-start gap-3 text-[#171717] text-xs dc-mono"><CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" /><span>{success}</span></div>}
 
@@ -103,8 +98,8 @@ export const RegisterPage: React.FC = () => {
                 <div className="flex justify-between pt-2"><button type="button" onClick={resetRegistration} className="dc-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-variant hover:text-on-surface">Start over</button></div>
               </form>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-9">
-                <div><p className={labelClass}>01 / Identity</p><div className="grid sm:grid-cols-2 gap-5 mt-4">
+              <form onSubmit={handleSubmit} className="dc-auth-register-form space-y-9">
+                <div><p className={labelClass}>Your details</p><div className="dc-auth-register-fields grid sm:grid-cols-2 gap-5 mt-4">
                   <div className="space-y-2"><label className={labelClass}>Full Name</label><div className="relative"><UserRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" /><input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="John Doe" className={inputClass + ' pl-10'} required /></div></div>
                   <div className="space-y-2"><label className={labelClass}>College Email</label><div className="relative"><Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="firstname.surname.cse@ghrietn.raisoni.net" className={inputClass + ' pl-10'} required /></div></div>
                   <div className="space-y-2"><label className={labelClass}>Password</label><div className="relative"><LockKeyhole className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" /><input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className={inputClass + ' pl-10 pr-11'} required /><button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button></div></div>
@@ -122,7 +117,7 @@ export const RegisterPage: React.FC = () => {
             )}
           </section>
         </main>
-        <footer className="border-t-2 border-outline-variant pt-4 flex justify-between dc-mono text-[9px] uppercase tracking-[0.14em] text-on-surface-variant"><span>DEVCOLLECTIVE / REGISTRATION</span><span>LEARN → BUILD → COLLABORATE → SHIP</span></footer>
+        <footer className="dc-auth-page-footer"><span>DEVCOLLECTIVE / REGISTRATION</span><span>LEARN → BUILD → COLLABORATE → SHIP</span></footer>
       </div>
     </div>
   );
