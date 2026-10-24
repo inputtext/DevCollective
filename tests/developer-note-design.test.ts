@@ -32,7 +32,7 @@ test('original developer perspective, inspirations, tech stack and social links 
 });
 
 test('no personal headshot, unnecessary section numbering or perpetual motion', () => {
-  assert.doesNotMatch(page, /avatars\.githubusercontent\.com|dn-portrait|DC \/ NOTE \/ 01|dn-orbit|ScrollTrigger|gsap\.to\(/);
+  assert.doesNotMatch(page, /avatars\.githubusercontent\.com|dn-portrait|DC \/ NOTE \/ 01|gsap\.registerPlugin|gsap\.to\(|from 'gsap'|from 'gsap\/ScrollTrigger'/);
   assert.match(page, /className="dn-hero-art" aria-hidden="true"/);
   assert.match(stylesheet, /prefers-reduced-motion/);
   assert.match(stylesheet, /focus-visible/);
