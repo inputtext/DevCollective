@@ -34,6 +34,13 @@ const socialLinks = [
 ] as const;
 
 export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const jumpToSection = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
@@ -59,7 +66,7 @@ export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) 
                 DevCollective is a place to learn, build, collaborate and ship — but this note is a little more personal.
                 It is a record of the ideas, people and tiny interactions that shape the way I want to build software.
               </p>
-              <a className="dn-read-link" href="#vision">Read the note <ArrowRight size={17} aria-hidden="true" /></a>
+              <button type="button" className="dn-read-link" onClick={() => jumpToSection('vision')}>Read the note <ArrowRight size={17} aria-hidden="true" /></button>
             </div>
             <div className="dn-hero-art" aria-hidden="true">
               <div className="dn-art-orbit dn-art-orbit-outer" />
@@ -155,7 +162,7 @@ export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) 
             <div className="dn-side-sticky">
               <span className="dn-side-heading">In this note</span>
               <nav aria-label="Sections in this note">
-                {sections.map(({ id, label }) => <a href={'#' + id} key={id}>{label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}
+                {sections.map(({ id, label }) => <button type="button" onClick={() => jumpToSection(id)} key={id}>{label}<ArrowUpRight size={13} aria-hidden="true" /></button>)}
               </nav>
               <div className="dn-side-thought">
                 <span className="dn-side-thinking-mark"><Sparkles size={18} aria-hidden="true" /></span>
