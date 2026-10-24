@@ -118,6 +118,8 @@
   padding: 12px 16px;
   min-height: 46px;
   border-radius: 12px;
+  border: 0;
+  cursor: pointer;
   background: #273342;
   color: white;
   font-size: 13px;
@@ -348,7 +350,7 @@
   font-weight: 740;
 }
 .dn-editorial-page .dn-side-sticky nav { border-left: 1px solid var(--dn-border); display: grid; }
-.dn-editorial-page .dn-side-sticky nav a {
+.dn-editorial-page .dn-side-sticky nav button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -359,10 +361,17 @@
   font-weight: 570;
   color: var(--dn-muted);
   border-left: 2px solid transparent;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
   margin-left: -1px;
+  width: calc(100% + 1px);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
 }
-.dn-editorial-page .dn-side-sticky nav a:hover,
-.dn-editorial-page .dn-side-sticky nav a:focus-visible {
+.dn-editorial-page .dn-side-sticky nav button:hover,
+.dn-editorial-page .dn-side-sticky nav button:focus-visible {
   color: var(--dn-ink);
   border-left-color: var(--dn-blue);
 }
