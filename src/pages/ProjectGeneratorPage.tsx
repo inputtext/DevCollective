@@ -77,23 +77,28 @@ const ProjectSession: React.FC = () => {
   const card = 'bg-surface-container border-2 border-outline-variant rounded-2xl';
 
   return (
-    <div className="space-y-8 pb-16">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="dc-saas-page dc-saas-projects space-y-7 pb-16">
+      <div className="dc-saas-page-header flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-tertiary-container border border-outline-variant rounded-full text-xs font-label-mono font-bold mb-3 text-on-tertiary"><Rocket className="w-3.5 h-3.5" /><span>PROJECT GENERATOR AGENT</span></div>
-          <h2 className="font-headline-lg text-3xl sm:text-4xl font-bold text-on-surface mb-2">Build a project like a game</h2>
+          <h1 className="dc-saas-heading font-headline-lg text-3xl sm:text-4xl font-bold text-on-surface mb-2">Project workspace</h1>
           <p className="text-on-surface-variant text-base max-w-2xl">Get project ideas that match what companies hire for today. Finish one small phase at a time, earn XP, and ask the agent to review your work when you are done.</p>
         </div>
-        <div className={`${card} px-5 py-4 min-w-[15rem]`}>
+        <div className={`dc-saas-builder-level ${card} px-5 py-4 min-w-[15rem]`}>
           <div className="flex items-center justify-between text-xs font-label-mono uppercase text-on-surface-variant"><span className="flex items-center gap-1.5"><Trophy className="w-4 h-4" />Builder level {level}</span><span>{progress.xp} XP</span></div>
           <div className="mt-2 h-2.5 rounded-full bg-surface-container-highest border border-outline-variant overflow-hidden"><div className="h-full bg-primary-container transition-all" style={{ width: `${levelPct}%` }} /></div>
           <p className="mt-1.5 text-[10px] text-on-surface-variant">{XP_PER_LEVEL - (progress.xp % XP_PER_LEVEL)} XP to the next level</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+      <section className="dc-saas-metrics" aria-label="Project progress">
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><Layers size={19} /></span><span className="dc-saas-metric-value">{plan ? plan.phases.length : '—'}</span><span className="dc-saas-metric-name">Project phases</span><small>{plan ? 'In your generated plan' : 'Create a plan to begin'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><Check size={19} /></span><span className="dc-saas-metric-value">{progress.completedPhases}</span><span className="dc-saas-metric-name">Completed phases</span><small>{plan ? `${Math.round((progress.completedPhases / Math.max(1, plan.phases.length)) * 100)}% of this project` : 'No completed phases yet'}</small></div>
+        <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><Trophy size={19} /></span><span className="dc-saas-metric-value">{progress.xp}</span><span className="dc-saas-metric-name">Builder XP</span><small>Level {level} · Earned through phases</small></div>
+      </section>
+      <div className="dc-saas-project-grid grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
         {/* Chat */}
-        <div className={`${card} xl:col-span-2 overflow-hidden`}>
+        <div className={`dc-saas-agent-panel ${card} xl:col-span-2 overflow-hidden`}>
           <div className="px-5 py-4 border-b-2 border-outline-variant bg-surface-container-low"><h3 className="font-bold text-on-surface">Talk to the agent</h3><p className="text-xs text-on-surface-variant">Ask for ideas, pick one, and it builds your quest. Photos and voice are supported.</p></div>
           <AiChatPanel
             heightClass="h-[36rem]" storageKey={uid ? `devcollective_projectgen_chat_${uid}` : null}
@@ -104,10 +109,10 @@ const ProjectSession: React.FC = () => {
         </div>
 
         {/* Board / Review */}
-        <div className="xl:col-span-3 space-y-4">
-          <div className="flex gap-2 bg-surface-container border-2 border-outline-variant p-1.5 rounded-2xl w-fit">
+        <div className="dc-saas-project-board xl:col-span-3 space-y-4">
+          <div className="dc-saas-segment flex gap-2 bg-surface-container border-2 border-outline-variant p-1.5 rounded-2xl w-fit" role="group" aria-label="Project workspace view">
             {([['board', 'Project Board', Layers], ['review', 'AI Project Review', ClipboardCheck]] as const).map(([id, label, Icon]) => (
-              <button key={id} onClick={() => setTab(id)} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-label-mono uppercase transition-all ${tab === id ? 'bg-primary-container text-on-primary border border-outline-variant' : 'text-on-surface-variant hover:text-on-surface'}`}><Icon className="w-4 h-4" />{label}</button>
+              <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold font-label-mono uppercase transition-all ${tab === id ? 'bg-primary-container text-on-primary border border-outline-variant' : 'text-on-surface-variant hover:text-on-surface'}`}><Icon className="w-4 h-4" />{label}</button>
             ))}
           </div>
 

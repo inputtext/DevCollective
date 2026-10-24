@@ -1,0 +1,218 @@
+/*
+ * DevCollective SaaS workspace pass: Roadmaps, Project Generator, CRT & Level 0.
+ * Scoped to the authenticated workspace shell. The original AI Studio at
+ * /ai-workspace/* is deliberately excluded and its CSS remains unchanged.
+ */
+.dc-workspace-shell {
+  --saas-card: var(--surface);
+  --saas-card-soft: color-mix(in srgb,var(--surface) 76%,var(--background) 24%);
+  --saas-line: color-mix(in srgb,var(--outline-variant) 23%,transparent);
+  --saas-muted:var(--on-surface-variant);
+  --saas-elev:0 5px 24px rgba(24,25,31,.035);
+}
+.dc-workspace-shell .dc-saas-page { max-width:1400px; margin:0 auto; color:var(--on-surface); min-width:0; }
+.dc-workspace-shell .dc-saas-page-header {
+  display:flex; justify-content:space-between; align-items:center; gap:28px;
+  min-width:0; padding:clamp(22px,2.5vw,34px); margin:0;
+  border:1px solid var(--saas-line); border-radius:24px;
+  background:radial-gradient(circle at 96% 3%,color-mix(in srgb,var(--dc-blue) 21%,transparent),transparent 38%),
+    var(--saas-card-soft); box-shadow:var(--saas-elev);
+}
+.dc-workspace-shell .dc-saas-page-header > div:first-child { min-width:0; flex:1; }
+.dc-workspace-shell .dc-saas-page .dc-saas-heading {
+  font:680 clamp(30px,3.4vw,45px)/1.08 Inter,system-ui,sans-serif;
+  letter-spacing:-.048em; color:var(--on-surface)!important; margin:9px 0 12px;
+}
+.dc-workspace-shell .dc-saas-page .dc-saas-description,
+.dc-workspace-shell .dc-saas-page-header p {
+  font-size:14px; line-height:1.7; color:var(--saas-muted); max-width:660px;
+}
+.dc-workspace-shell .dc-saas-eyebrow { display:flex; align-items:center; gap:8px; font:680 11px Inter,sans-serif;letter-spacing:.025em;color:var(--saas-muted); }
+.dc-workspace-shell .dc-saas-hero-aside { display:flex;gap:12px;align-items:center;border:1px solid var(--saas-line);background:var(--saas-card);border-radius:15px;padding:13px 16px;max-width:300px; }
+.dc-workspace-shell .dc-saas-hero-aside > svg { color:var(--on-surface); flex-shrink:0; }
+.dc-workspace-shell .dc-saas-hero-aside strong,.dc-workspace-shell .dc-saas-hero-aside small { display:block; }
+.dc-workspace-shell .dc-saas-hero-aside strong {font-size:12px;font-weight:650;}
+.dc-workspace-shell .dc-saas-hero-aside small {font-size:11px;margin-top:3px;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-metrics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:18px 25px; }
+.dc-workspace-shell .dc-saas-metric { display:flex;align-items:flex-start;flex-direction:column;min-height:164px;min-width:0;padding:18px 21px;background:var(--saas-card);border:1px solid var(--saas-line);border-radius:20px;box-shadow:var(--saas-elev); }
+.dc-workspace-shell .dc-saas-metric-icon { display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;color:#252a32; }
+.dc-workspace-shell .dc-saas-metric-icon.blue {background:var(--dc-blue);}
+.dc-workspace-shell .dc-saas-metric-icon.mint {background:var(--dc-mint);}
+.dc-workspace-shell .dc-saas-metric-icon.lavender {background:var(--dc-lavender);}
+.dc-workspace-shell .dc-saas-metric-icon.yellow {background:var(--dc-yellow);}
+.dc-workspace-shell .dc-saas-metric-value { font-size:30px;font-weight:700;line-height:1.14;letter-spacing:-.055em;margin-top:10px;overflow-wrap:anywhere;}
+.dc-workspace-shell .dc-saas-metric-denominator {font-size:17px;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-metric-name {font-size:13px;font-weight:650;margin-top:5px;}
+.dc-workspace-shell .dc-saas-metric small {color:var(--saas-muted);font:400 11px/1.55 Inter,sans-serif;margin-top:5px;}
+
+/* View tabs: unified controls, no loud multicolor gradients. */
+.dc-workspace-shell .dc-saas-segment {
+  display:flex; gap:4px;align-items:center;width:max-content;max-width:100%;padding:5px;
+  border:1px solid var(--saas-line);border-radius:14px;background:var(--saas-card);box-shadow:none;
+}
+.dc-workspace-shell .dc-saas-segment button {
+  border:0!important;border-radius:10px!important;box-shadow:none!important;
+  text-transform:none;letter-spacing:0;font:650 12px Inter,sans-serif;
+  min-height:40px;background:transparent;color:var(--saas-muted);
+  padding:9px 13px;white-space:nowrap;
+}
+.dc-workspace-shell .dc-saas-segment button[aria-pressed="true"] {
+  background:var(--surface-container-high)!important;color:var(--on-surface)!important;
+}
+.dc-workspace-shell .dc-saas-segment button svg {color:currentColor!important;}
+.dc-workspace-shell .dc-saas-page :where(button,a,input,textarea,select):focus-visible {outline:2px solid var(--on-surface);outline-offset:2px;}
+.dc-workspace-shell .dc-saas-page :where(input,textarea) {min-width:0;}
+
+/* Roadmap mentor and generated content. */
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel {
+  background:var(--saas-card);border:1px solid var(--saas-line);border-radius:22px;box-shadow:var(--saas-elev);overflow:hidden;
+  padding:clamp(18px,2vw,28px);
+}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel > div[class*="absolute"][class*="blur"] {display:none;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel :where(h3,p,span) {color:inherit;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel h3 {font:700 18px Inter,sans-serif;color:var(--on-surface)!important;}
+.dc-workspace-shell .dc-saas-roadmaps :where(h3.text-white,h2.text-white,span.text-white,p.text-white) {color:var(--on-surface)!important;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel button:not([type="submit"]) {box-shadow:none;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel form button[type="submit"] {
+  background:var(--on-surface)!important;color:var(--background)!important;box-shadow:none!important;
+  border:0!important;border-radius:11px!important;
+}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel form button svg {color:inherit!important;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-overview {border:1px solid var(--saas-line);border-radius:22px;background:var(--saas-card);box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-roadmap-timeline {max-width:none;padding:0;}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-roadmap-timeline > div > div[class*="rounded-2xl"] {border:1px solid var(--saas-line);border-radius:20px;background:var(--saas-card);box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-roadmap-timeline > div > div[class*="rounded-2xl"] > div[class*="absolute"][class*="gradient"] {opacity:.35;}
+.dc-workspace-shell .dc-saas-roadmaps :where(.dc-saas-overview,.dc-saas-roadmap-timeline) .text-white {color:var(--on-surface)!important;}
+.dc-workspace-shell .dc-saas-roadmaps :where(.dc-saas-overview,.dc-saas-roadmap-timeline) .border-2 {border-color:var(--saas-line);}
+.dc-workspace-shell .dc-saas-roadmaps .dc-saas-roadmap-timeline h3 {font-size:20px;letter-spacing:-.025em;}
+
+/* Project workspace: agent/chat + board, consistent quiet panels. */
+.dc-workspace-shell .dc-saas-projects .dc-saas-builder-level {background:var(--saas-card);border:1px solid var(--saas-line);box-shadow:none;border-radius:17px;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-grid {grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-agent-panel {grid-column:auto;min-width:0;border:1px solid var(--saas-line);border-radius:21px;background:var(--saas-card);box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-projects .dc-saas-agent-panel > div:first-child {border-color:var(--saas-line);background:var(--saas-card-soft);padding:19px 21px;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-board {grid-column:auto;min-width:0;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-board > div[class*="rounded-2xl"] {background:var(--saas-card);border:1px solid var(--saas-line);box-shadow:var(--saas-elev);border-radius:20px;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-board button {transition:background .15s ease;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-board .border-2 {border-color:var(--saas-line);}
+.dc-workspace-shell .dc-saas-projects :where(h2,h3,h4) {letter-spacing:-.026em;}
+.dc-workspace-shell .dc-saas-projects .dc-saas-project-board .font-label-mono {letter-spacing:0;}
+
+/* CRT: honest roadmap to recruitment readiness, clear read-only upcoming modules. */
+.dc-workspace-shell .dc-saas-crt {display:flex;flex-direction:column;gap:19px;padding-bottom:60px;}
+.dc-workspace-shell .dc-saas-crt .dc-saas-metrics {margin:0;}
+.dc-workspace-shell .dc-saas-crt-layout {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.75fr);gap:18px;align-items:start;}
+.dc-workspace-shell .dc-saas-crt-main,.dc-workspace-shell .dc-saas-crt-aside {min-width:0;border:1px solid var(--saas-line);border-radius:21px;background:var(--saas-card);padding:22px;box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-section-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:21px;}
+.dc-workspace-shell .dc-saas-section-heading h2,.dc-workspace-shell .dc-saas-crt-aside h2 {font-size:21px;font-weight:720;letter-spacing:-.036em;margin-top:5px;}
+.dc-workspace-shell .dc-saas-section-heading p {font-size:12px;line-height:1.6;color:var(--saas-muted);margin-top:6px;}
+.dc-workspace-shell .dc-saas-section-kicker {font:680 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-soft-tag {display:inline-flex;align-items:center;gap:5px;border:1px solid var(--saas-line);background:var(--surface-container-low);border-radius:99px;padding:6px 10px;font-size:11px;color:var(--saas-muted);white-space:nowrap;}
+.dc-workspace-shell .dc-saas-crt-module-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.dc-workspace-shell .dc-saas-crt-module {display:flex;flex-direction:column;min-width:0;min-height:209px;padding:19px;border-radius:17px;border:1px solid var(--saas-line);background:var(--saas-card-soft);}
+.dc-workspace-shell .dc-saas-crt-module-top {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.dc-workspace-shell .dc-saas-crt-index {font:650 10px Inter,sans-serif;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-crt-module h3 {font-size:15px;font-weight:720;letter-spacing:-.025em;margin-top:18px;}
+.dc-workspace-shell .dc-saas-crt-module p {font-size:12px;color:var(--saas-muted);line-height:1.6;margin-top:8px;}
+.dc-workspace-shell .dc-saas-upcoming {display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:18px;font-size:11px;color:var(--saas-muted);font-weight:600;}
+.dc-workspace-shell .dc-saas-crt-progress {display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.dc-workspace-shell .dc-saas-crt-progress-number {font-size:26px;font-weight:750;letter-spacing:-.045em;}
+.dc-workspace-shell .dc-saas-progress-rail {margin:18px 0 17px;height:8px;border-radius:100px;background:var(--surface-container-high);overflow:hidden;}
+.dc-workspace-shell .dc-saas-progress-rail span {display:block;height:100%;background:var(--dc-mint);border-radius:100px;min-width:0;}
+.dc-workspace-shell .dc-saas-crt-checklist {display:grid;gap:7px;}
+.dc-workspace-shell .dc-saas-crt-check {display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:12px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-crt-check:hover {background:var(--surface-container-low);border-color:var(--saas-line);}
+.dc-workspace-shell .dc-saas-crt-check > span:nth-child(2) {flex:1;min-width:0;}
+.dc-workspace-shell .dc-saas-crt-check strong,.dc-workspace-shell .dc-saas-crt-check small {display:block;}
+.dc-workspace-shell .dc-saas-crt-check strong {font-size:12px;font-weight:650;}
+.dc-workspace-shell .dc-saas-crt-check small {font-size:11px;line-height:1.45;color:var(--saas-muted);margin-top:4px;}
+.dc-workspace-shell .dc-saas-crt-check-symbol {color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-crt-check.is-done .dc-saas-crt-check-symbol {color:#42866c;}
+.dc-workspace-shell .dc-saas-crt-check > svg {width:14px;opacity:.55;flex-shrink:0;}
+.dc-workspace-shell .dc-saas-crt-note {display:flex;gap:10px;margin-top:23px;padding:16px;background:var(--surface-container-low);border-radius:14px;}
+.dc-workspace-shell .dc-saas-crt-note svg {flex:0 0 17px;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-crt-note p {font-size:12px;line-height:1.65;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-crt-note strong {color:var(--on-surface);}
+
+/* Level 0: curriculum index / lesson workspace with retractable, resizable module rail. */
+.dc-workspace-shell .dc-saas-level0 {min-width:0;}
+.dc-workspace-shell .dc-saas-level0 > div:first-child {max-width:1400px;}
+.dc-workspace-shell .dc-saas-level0-hero {
+  border:1px solid var(--saas-line);border-radius:23px;background:var(--saas-card-soft);
+  box-shadow:var(--saas-elev);padding:clamp(20px,2.4vw,32px);gap:22px;
+}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-hero-copy {min-width:0;}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-title {font-size:clamp(27px,3vw,42px);font-weight:690;line-height:1.14;letter-spacing:-.055em;color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-title-accent {color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-subtitle {font-size:14px;line-height:1.65;color:var(--saas-muted);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-progress-card {
+  border:1px solid var(--saas-line);border-radius:17px;box-shadow:none;background:var(--saas-card);min-width:230px;
+}
+.dc-workspace-shell .dc-saas-level0-workspace {
+  display:grid;grid-template-columns:minmax(64px,var(--dc-level0-nav-width,315px)) minmax(0,1fr);gap:16px;align-items:start;min-width:0;
+}
+.dc-workspace-shell .dc-saas-level0-module-rail {position:relative;min-width:0;background:var(--saas-card);border:1px solid var(--saas-line);border-radius:18px;box-shadow:var(--saas-elev);overflow:visible;}
+.dc-workspace-shell .dc-saas-level0-module-rail .dc-level0-module {border-radius:11px;}
+.dc-workspace-shell .dc-saas-level0-module-rail .dc-level0-module.is-active {background:var(--surface-container-low);}
+.dc-workspace-shell .dc-saas-level0-rail-heading {background:transparent;border-color:var(--saas-line);padding:15px;}
+.dc-workspace-shell .dc-saas-level0-collapse {height:33px;width:33px;display:grid;place-items:center;border:1px solid var(--saas-line);border-radius:10px;background:var(--surface);color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-level0-collapse:hover {background:var(--dc-blue);color:#171717;}
+.dc-workspace-shell .dc-saas-level0-module-rail .dc-saas-level0-module-list {max-height:min(72vh,760px);overflow-y:auto;scrollbar-width:thin;}
+.dc-workspace-shell .dc-saas-level0-workspace > main {min-width:0;overflow:hidden;border:1px solid var(--saas-line);border-radius:18px;background:var(--saas-card);box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-module-header {background:var(--saas-card-soft);border-color:var(--saas-line);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-lesson {border-radius:11px;}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-lesson.is-active {background:var(--dc-blue);color:#171717;}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-content-row {border-color:var(--saas-line);}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-module-header h2 {font-size:clamp(19px,2vw,27px);font-weight:700;letter-spacing:-.045em;}
+.dc-workspace-shell .dc-saas-level0-workspace.modules-collapsed .dc-saas-level0-module-rail {min-width:64px;}
+.dc-workspace-shell .dc-saas-level0-workspace.modules-collapsed .dc-saas-level0-rail-heading {padding:15px;justify-content:center;}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-module-resizer {
+  position:absolute;z-index:9;top:0;right:-8px;width:12px;height:100%;cursor:col-resize;
+  touch-action:none;display:grid;place-items:center;border-radius:6px;outline-offset:3px;
+}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-module-resizer > span {display:block;width:3px;height:42px;border-radius:8px;background:var(--outline-variant);opacity:.15;transition:opacity .16s;}
+.dc-workspace-shell .dc-saas-level0 .dc-level0-module-resizer:hover > span,.dc-workspace-shell .dc-saas-level0 .dc-level0-module-resizer:focus-visible > span {opacity:.9;background:var(--on-surface);}
+.dc-workspace-shell .dc-saas-level0-workspace .dc-level0-submodule {font-size:12px;}
+.dc-workspace-shell .dc-saas-level0-workspace .dc-level0-lesson-title {letter-spacing:-.035em;}
+.dc-workspace-shell .dc-saas-level0-workspace.modules-collapsed aside button.dc-saas-level0-collapse {margin:auto;}
+
+/* Global navigation rail: drag handle, with keyboard adjustments and reset. */
+.dc-workspace-shell .dc-modern-sidebar {min-width:80px;max-width:360px;}
+.dc-workspace-shell .dc-modern-sidebar.is-resizing {transition:none!important;user-select:none;}
+.dc-workspace-shell .dc-sidebar-resize-handle {position:absolute;z-index:75;right:0;top:0;width:11px;height:100%;cursor:col-resize;touch-action:none;display:flex;align-items:center;justify-content:center;border-radius:3px;}
+.dc-workspace-shell .dc-sidebar-resize-handle span {display:block;height:60px;width:3px;border-radius:6px;background:var(--sidebar-muted);opacity:.15;transition:opacity .15s;}
+.dc-workspace-shell .dc-sidebar-resize-handle:hover span,.dc-workspace-shell .dc-sidebar-resize-handle:focus-visible span,.dc-workspace-shell .dc-modern-sidebar.is-resizing .dc-sidebar-resize-handle span {opacity:.86;background:var(--dc-blue);}
+.dc-workspace-shell .dc-sidebar-resize-handle:focus-visible {outline:2px solid var(--dc-blue);outline-offset:-2px;}
+
+@media(max-width:1199px) {
+  .dc-workspace-shell .dc-saas-projects .dc-saas-project-grid {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-crt-layout {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-level0-workspace {grid-template-columns:minmax(64px,var(--dc-level0-nav-width,315px)) minmax(0,1fr);}
+}
+@media(max-width:1023px) {
+  .dc-workspace-shell .dc-saas-page-header {align-items:flex-start;flex-direction:column;}
+  .dc-workspace-shell .dc-saas-level0-workspace {grid-template-columns:minmax(0,1fr);}
+  .dc-workspace-shell .dc-saas-level0-workspace > aside {position:relative;}
+  .dc-workspace-shell .dc-saas-level0-workspace.modules-collapsed > aside {min-height:64px;}
+  .dc-workspace-shell .dc-saas-level0 .dc-level0-module-resizer {display:none;}
+}
+@media(max-width:700px) {
+  .dc-workspace-shell .dc-saas-page-header {padding:20px 18px;border-radius:18px;}
+  .dc-workspace-shell .dc-saas-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .dc-workspace-shell .dc-saas-metric {padding:16px;min-height:155px;border-radius:15px;}
+  .dc-workspace-shell .dc-saas-metric:last-child:nth-child(odd) {grid-column:1/-1;}
+  .dc-workspace-shell .dc-saas-metric-value {font-size:27px;}
+  .dc-workspace-shell .dc-saas-roadmaps .dc-saas-page-header .dc-saas-segment {width:100%;overflow-x:auto;}
+  .dc-workspace-shell .dc-saas-roadmaps .dc-saas-feature-panel {padding:15px;}
+  .dc-workspace-shell .dc-saas-crt-main,.dc-workspace-shell .dc-saas-crt-aside {padding:17px;border-radius:18px;}
+  .dc-workspace-shell .dc-saas-crt-module-grid {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-level0 .dc-level0-progress-card {width:100%;}
+}
+@media(max-width:410px) {
+  .dc-workspace-shell .dc-saas-metrics {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-metric:last-child:nth-child(odd) {grid-column:auto;}
+  .dc-workspace-shell .dc-saas-roadmaps .dc-saas-segment button {font-size:11px;padding-inline:9px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .dc-workspace-shell .dc-sidebar-resize-handle span,.dc-workspace-shell .dc-level0-module-resizer span {transition:none;}
+}
