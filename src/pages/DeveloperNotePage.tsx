@@ -37,7 +37,6 @@ export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) 
       const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
       intro.from('.dn-kicker', { y: 18, opacity: 0, duration: 0.6 })
         .from('.dn-title-line', { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.08 }, '-=0.35')
-        .from('.dn-portrait', { clipPath: 'inset(0 0 100% 0)', duration: 1.1 }, '-=0.65')
         .from('.dn-meta', { y: 16, opacity: 0, duration: 0.55 }, '-=0.55');
 
       gsap.utils.toArray<HTMLElement>('.dn-reveal').forEach((el) => {
@@ -63,7 +62,7 @@ export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) 
 
       <main>
         <section className="max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 lg:pt-32 pb-20 sm:pb-28">
-          <div className="grid lg:grid-cols-[1.08fr_0.92fr] gap-12 lg:gap-20 items-end">
+          <div className="grid grid-cols-1 items-end">
             <div>
               <div className="dn-kicker font-mono text-[10px] uppercase tracking-[0.25em] mb-7">A DEVELOPER'S NOTE / 2026</div>
               <div className="overflow-hidden"><h1 className="dn-title-line font-black uppercase tracking-[-0.07em] text-[clamp(4.5rem,12vw,11rem)] leading-[0.78]">BUILD</h1></div>
@@ -72,11 +71,6 @@ export const DeveloperNotePage: React.FC<{ onBack: () => void }> = ({ onBack }) 
               <p className="dn-meta mt-9 max-w-2xl text-base sm:text-lg leading-relaxed opacity-75">DevCollective is a place to learn, build, collaborate and ship — but this note is a little more personal. It is a record of the ideas, people and tiny interactions that shape the way I want to build software.</p>
             </div>
 
-            <div className="dn-portrait relative aspect-[4/5] max-w-[520px] lg:ml-auto overflow-hidden border" style={{ borderColor: INK }}>
-              <img src="https://avatars.githubusercontent.com/u/180741280?v=4" alt="Developer portrait" className="w-full h-full object-cover grayscale" />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: `linear-gradient(135deg, transparent 50%, ${INK}12 50%)` }} />
-              <div className="absolute left-4 bottom-4 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em]" style={{ background: PAPER, border: `1px solid ${INK}` }}>THE BUILDER / DEVELOPER</div>
-            </div>
           </div>
         </section>
 
