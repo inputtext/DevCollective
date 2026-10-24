@@ -42,6 +42,7 @@ import './styles/saas-connect.css';
 import './styles/profile-setup-compact.css';
 import './styles/compact-auth-onboarding.css';
 import './styles/landing-premium.css';
+import './styles/developer-note.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
