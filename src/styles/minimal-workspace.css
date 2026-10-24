@@ -65,7 +65,7 @@ html.dark .dc-workspace-shell .dc-modern-sidebar {
 .dc-modern-sidebar .dc-sidebar-brand { display:flex; align-items:center; gap:7px; padding:5px 3px 20px; flex:0 0 auto; }
 .dc-modern-sidebar .dc-sidebar-brand-link { min-width:0; flex:1; display:flex; gap:10px; align-items:center; text-align:left; border-radius:12px; padding:5px 2px; }
 .dc-modern-sidebar .dc-sidebar-brand-link:hover { background:var(--sidebar-hover); }
-.dc-modern-sidebar .dc-sidebar-brand-mark { flex:0 0 39px; height:39px; width:39px; display:grid; place-items:center; border-radius:13px; background:#252b35; color:#ffffff; }
+.dc-modern-sidebar .dc-sidebar-brand-mark { flex:0 0 39px; height:39px; width:39px; display:grid; place-items:center; border-radius:12px; overflow:hidden; background:#111B2C; }
 .dc-modern-sidebar .dc-sidebar-brand-text { min-width:0; display:flex; flex-direction:column; gap:4px; }
 .dc-modern-sidebar .dc-sidebar-brand-text strong { display:block; font-weight:750; font-size:15px; color:var(--sidebar-text); letter-spacing:-.045em; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .dc-modern-sidebar .dc-sidebar-brand-text small { display:block; color:var(--sidebar-muted); font-size:10.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

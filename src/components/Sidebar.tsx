@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen, BriefcaseBusiness, CalendarDays, ChevronRight, CircleHelp, LayoutDashboard,
   Map, PanelLeftClose, PanelLeftOpen, Plus, Settings2, ShieldCheck, Sparkles,
-  Terminal, Trophy, UserRound, UserRoundCheck, Users, Rocket,
+  Trophy, UserRound, UserRoundCheck, Users, Rocket,
 } from 'lucide-react';
 import { useAuth, type PageTab } from '../context/AuthContext';
+import { BrandMark } from './BrandMark';
 import { useAdminAccess } from '../hooks/useAdminAccess';
 
 type SidebarItem = {
@@ -116,7 +117,7 @@ export const Sidebar: React.FC = () => {
           title="Open DevCollective dashboard"
           aria-label="DevCollective dashboard"
         >
-          <span className="dc-sidebar-brand-mark" aria-hidden="true"><Terminal size={21} strokeWidth={2.2} /></span>
+          <span className="dc-sidebar-brand-mark" aria-hidden="true"><BrandMark size={39} /></span>
           {!sidebarCollapsed && (
             <span className="dc-sidebar-brand-text">
               <strong>DevCollective</strong>

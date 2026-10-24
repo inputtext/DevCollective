@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { WorkspaceSearch } from './WorkspaceSearch';
+import { BrandMark } from './BrandMark';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useSocial } from '../context/SocialContext';
 import { useAdminAccess } from '../hooks/useAdminAccess';
-import { Search, Bell, LogOut, Terminal, Menu, X, Heart, CheckCheck, UserPlus, Users, Check, Loader2, Github, Linkedin, ChevronDown, Command, ArrowUpRight } from 'lucide-react';
+import { Search, Bell, LogOut, Menu, X, Heart, CheckCheck, UserPlus, Users, Check, Loader2, Github, Linkedin, ChevronDown, Command, ArrowUpRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { ReadingModeToggle } from './ReadingModeToggle';
 import { Button } from 'performative-ui';
@@ -37,7 +38,7 @@ export const Navbar: React.FC = () => {
   <div className="dc-minimal-navbar h-[74px] flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
    <div className="flex items-center gap-3 min-w-0 flex-1">
     <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden w-10 h-10 shrink-0 border-2 border-outline-variant bg-surface flex items-center justify-center hover:border-primary transition-colors" aria-label="Toggle menu">{mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button>
-    {isStandalone ? <button onClick={() => go(user ? 'dashboard' : 'landing')} className="flex items-center gap-3 shrink-0"><span className="w-9 h-9 border-2 border-outline-variant bg-primary flex items-center justify-center text-on-primary dc-hard-shadow-sm"><Terminal className="w-5 h-5" /></span><span className="dc-display text-xl sm:text-2xl font-bold tracking-tight hidden sm:block">DevCollective</span></button> : <><div className="hidden xl:flex flex-col min-w-[165px] pr-5 border-r-2 border-outline-variant/60"><span className="dc-display text-sm font-bold uppercase tracking-tight mt-0.5 truncate">{pageLabel}</span></div><WorkspaceSearch /></>}
+    {isStandalone ? <button onClick={() => go(user ? 'dashboard' : 'landing')} className="flex items-center gap-3 shrink-0"><BrandMark size={38} /><span className="dc-display text-xl sm:text-2xl font-bold tracking-tight hidden sm:block">DevCollective</span></button> : <><div className="hidden xl:flex flex-col min-w-[165px] pr-5 border-r-2 border-outline-variant/60"><span className="dc-display text-sm font-bold uppercase tracking-tight mt-0.5 truncate">{pageLabel}</span></div><WorkspaceSearch /></>}
    </div>
    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
     <a href={CFLOW_LANDING_URL} target="_blank" rel="noreferrer" aria-label="Open C·FLOW" className="hidden lg:flex items-center gap-2 border-2 border-outline-variant bg-secondary-container px-3 py-2 dc-mono text-[9px] uppercase tracking-[0.12em] text-on-secondary hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--outline-variant)] transition-all"><span className="w-1.5 h-1.5 rounded-full bg-on-secondary" /> C·FLOW <ArrowUpRight className="w-3 h-3" /></a>
