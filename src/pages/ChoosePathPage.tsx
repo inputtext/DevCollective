@@ -50,18 +50,18 @@ export const ChoosePathPage: React.FC = () => {
   const primaryPath = selectedDomains[0];
 
   return (
-    <div className="dc-choose-path min-h-screen bg-background text-on-background font-body-md pt-20 pb-20 px-4 sm:px-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-10 sm:mb-12 space-y-5">
+    <div className="dc-choose-path dc-compact-choose-path">
+      <div className="dc-path-layout max-w-7xl mx-auto">
+        <header className="dc-path-heading mb-10 sm:mb-12 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <span className="dc-mono text-[10px] uppercase tracking-[0.16em] px-3 py-2 border-2 border-outline-variant bg-surface">STEP 3 / 3</span>
             <div className="cp-progress flex-1 max-w-xl"><span /></div>
             <span className="dc-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">PATH INITIALIZATION</span>
           </div>
-          <div className="grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-end">
+          <div className="dc-path-heading-grid grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-end">
             <div>
               <p className="dc-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant mb-3">[ BUILD YOUR DIRECTION ]</p>
-              <h1 className="dc-display text-[clamp(3rem,6vw,5.8rem)]">CHOOSE.<br /><span className="text-primary">YOUR PATH.</span></h1>
+              <h1 className="dc-path-title">Choose your <span>learning path.</span></h1>
             </div>
             <div className="cp-role-note text-sm sm:text-base leading-relaxed text-on-surface-variant max-w-xl lg:justify-self-end">
               Your selection becomes part of your DevCollective profile. We use it later with your skills, role, projects, and activity to improve learning and connection recommendations.
@@ -69,13 +69,13 @@ export const ChoosePathPage: React.FC = () => {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-          <section className="xl:col-span-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="dc-path-content grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+          <section className="dc-path-domains xl:col-span-8">
+            <div className="dc-path-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
               {domains.map(({ id, icon: Icon, title, pathsCount, desc, tag, tone }) => {
                 const isSelected = selectedDomains.includes(id);
                 return (
-                  <button key={id} type="button" aria-pressed={isSelected} onClick={() => toggleDomain(id)} className={`cp-card text-left p-6 sm:p-7 relative overflow-hidden ${isSelected ? 'is-selected' : ''}`}>
+                  <button key={id} type="button" aria-pressed={isSelected} onClick={() => toggleDomain(id)} className={`cp-card dc-path-domain-card text-left p-6 sm:p-7 relative overflow-hidden ${isSelected ? 'is-selected' : ''}`}>
                     <div className="flex items-start justify-between gap-4">
                       <span className={`cp-icon ${isSelected ? tone : ''}`}><Icon className="w-6 h-6" /></span>
                       <span className="dc-mono text-[9px] uppercase tracking-[0.12em] px-2 py-1 border-2 border-outline-variant bg-surface-container-low text-on-surface-variant">{pathsCount}</span>
@@ -97,8 +97,8 @@ export const ChoosePathPage: React.FC = () => {
             </div>
           </section>
 
-          <aside className="xl:col-span-4 space-y-6 xl:sticky xl:top-24">
-            <div className="cp-summary p-6 sm:p-7">
+          <aside className="dc-path-summary-rail xl:col-span-4 space-y-6 xl:sticky xl:top-24">
+            <div className="cp-summary dc-path-summary p-6 sm:p-7">
               <div className="flex items-start justify-between gap-4 border-b-2 border-outline-variant pb-4 mb-5">
                 <div><p className="dc-mono text-[10px] uppercase tracking-[0.16em] text-primary">PATH PROFILE</p><h3 className="dc-display text-3xl mt-1">INTERESTS</h3></div>
                 <Compass className="w-6 h-6" />
@@ -122,7 +122,7 @@ export const ChoosePathPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="cp-journey p-6 sm:p-7">
+            <div className="cp-journey dc-path-journey p-6 sm:p-7">
               <div className="flex items-center justify-between border-b-2 border-outline-variant pb-4 mb-5"><div><p className="dc-mono text-[10px] uppercase tracking-[0.16em] text-on-surface-variant">ONBOARDING</p><h3 className="dc-display text-2xl mt-1">YOUR JOURNEY</h3></div><span className="dc-mono text-[9px] uppercase tracking-[0.12em] text-primary">3 / 3</span></div>
               <div className="cp-journey-line text-xs">
                 <div className="cp-journey-item is-complete"><span className="cp-journey-dot"><Check className="w-3 h-3" /></span><p className="font-bold">Account Created</p><p className="dc-mono text-[9px] uppercase text-on-surface-variant mt-1">Complete</p></div>
@@ -132,6 +132,12 @@ export const ChoosePathPage: React.FC = () => {
               </div>
             </div>
           </aside>
+        </div>
+        <div className="dc-path-mobile-actions" aria-label="Finish learning path setup">
+          <span>{selectedDomains.length} {selectedDomains.length === 1 ? 'interest' : 'interests'} selected</span>
+          <button type="button" onClick={handleFinish} disabled={!selectedDomains.length || isSaving}>
+            {isSaving ? 'Saving...' : 'Continue'} <ArrowRight size={17}/>
+          </button>
         </div>
       </div>
     </div>

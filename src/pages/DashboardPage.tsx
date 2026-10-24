@@ -76,7 +76,7 @@ export const DashboardPage: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPaletteOpen(true);
       }
@@ -90,10 +90,16 @@ export const DashboardPage: React.FC = () => {
 
   const completedTasksCount = tasks.filter((task) => task.completed).length;
   const taskProgress = tasks.length ? Math.round((completedTasksCount / tasks.length) * 100) : 0;
-  const firstName = user.name.split(' ')[0].toUpperCase();
+  const firstName = user.name.split(' ')[0];
   const selectedPathCount = user.selectedDomains?.length || 0;
   const visibleLeaderboard = leaderboard.slice(0, 5);
   const recentActivity = activity.slice(0, 4);
+  const dailyActions = Array.from({ length: 7 }, (_, day) => {
+    const start = new Date(now); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (6 - day));
+    const end = new Date(start); end.setDate(end.getDate() + 1);
+    const count = activity.filter(item => item.timestamp >= start.getTime() && item.timestamp < end.getTime()).length;
+    return { label: start.toLocaleDateString(undefined, { weekday: 'short' }), count };
+  });
   const streakSlots = Array.from({ length: 7 }, (_, index) => index < Math.min(user.streakDays, 7));
 
   const continueItem = useMemo(() => {
@@ -174,7 +180,7 @@ export const DashboardPage: React.FC = () => {
   const filteredPaletteActions = paletteActions.filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(paletteQuery.toLowerCase().trim()));
 
   return (
-    <div className="space-y-7 pb-16 relative">
+    <div className="dc-minimal-dashboard space-y-7 pb-16 relative">
       {user.hasCompletedOnboarding === false && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
           <div className="bg-surface border-2 border-outline-variant p-8 max-w-lg w-full shadow-[7px_7px_0_#171717] space-y-6">
@@ -218,13 +224,13 @@ export const DashboardPage: React.FC = () => {
 
       <section className="dc-dashboard-hero" data-gsap-reveal>
         <div className="relative z-10">
-          <p className="dc-dashboard-kicker">Workspace / Personal Command Center</p>
-          <h2 className="dc-dashboard-title mt-4">GOOD TO SEE YOU,<br /><span className="accent">{firstName}.</span></h2>
-          <p className="dc-dashboard-copy">A focused snapshot of your learning progress, reputation, and what to do next. Your workspace gets richer as you actually use it.</p>
+          <p className="dc-dashboard-kicker">Your workspace · Personal overview</p>
+          <h1 className="dc-dashboard-title mt-4">Hello, <span className="accent">{firstName}!</span></h1>
+          <p className="dc-dashboard-copy">Here's your learning overview. Pick up where you left off, discover something new, or connect with your community.</p>
           <div className="dc-dashboard-hero-actions">
             <button onClick={() => navigateAndRemember('roadmap')} className="dc-dashboard-action"><Map className="w-4 h-4" /> Explore roadmap <ArrowRight className="w-3.5 h-3.5" /></button>
             <button onClick={() => navigateAndRemember('profile')} className="dc-dashboard-action secondary"><UserRound className="w-4 h-4" /> Edit profile</button>
-            <button onClick={() => setPaletteOpen(true)} className="dc-dashboard-action command-trigger"><Terminal className="w-4 h-4" /> Command <kbd>Ctrl K</kbd></button>
+            <button onClick={() => setPaletteOpen(true)} className="dc-dashboard-action command-trigger"><Terminal className="w-4 h-4" /> Command <kbd>Ctrl Shift K</kbd></button>
           </div>
         </div>
 
@@ -248,6 +254,7 @@ export const DashboardPage: React.FC = () => {
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-gsap-reveal>
         {stats.map((stat) => (
           <div key={stat.label} className={`dc-dashboard-stat ${stat.tone}`}>
+            <span className="dc-dashboard-stat-icon" aria-hidden="true">{stat.label === 'REP' ? <Trophy className="w-5 h-5" /> : stat.label === 'LEVEL' ? <Zap className="w-5 h-5" /> : stat.label === 'STREAK' ? <Flame className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}</span>
             <span className="dc-dashboard-stat-label">{stat.label}</span>
             <span className="dc-dashboard-stat-value">{stat.value}{stat.label === 'STREAK' && <Flame className="w-5 h-5" />}</span>
             <span className="dc-dashboard-stat-note">{stat.note}</span>
@@ -262,6 +269,24 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       <section className="dc-dashboard-intelligence" data-gsap-reveal>
+        <div className="dc-dashboard-weekly">
+          <div className="dc-dashboard-section-heading compact">
+            <div><p className="dc-dashboard-section-label">Progress / Current run</p><h3 className="dc-dashboard-card-title">Activity trends</h3></div>
+            <CalendarDays className="w-4 h-4 text-on-surface-variant" />
+          </div>
+          <div className="dc-dashboard-week-grid">
+            <div><span>TASKS</span><strong>{completedTasksCount}</strong><small>{taskProgress}% complete</small></div>
+            <div><span>REP</span><strong>+{Math.max(0, activity.filter((item) => item.meta.includes('REP EARNED')).reduce((sum, item) => sum + Number(item.meta.match(/\+(\d+)/)?.[1] || 0), 0))}</strong><small>FROM DASHBOARD ACTIVITY</small></div>
+            <div><span>STREAK</span><strong>{user.streakDays}D</strong><small>CURRENT RUN</small></div>
+          </div>
+          <p className="dc-dashboard-trend-label">Recent dashboard actions · Last 7 days</p>
+          <div className="dc-dashboard-trend-chart" role="img" aria-label={`Dashboard activity by day: ${dailyActions.map(item => `${item.label} ${item.count}`).join(", ")}`}>
+            {dailyActions.map((item, index) => <div key={index} className="dc-dashboard-trend-day" title={`${item.label}: ${item.count} action${item.count === 1 ? "" : "s"}`}><span className="dc-dashboard-trend-bar" style={{ height: `${Math.max(12, Math.min(100, 12 + item.count * 25))}%` }} /><small>{item.label}</small></div>)}
+          </div>
+          <div className="dc-dashboard-streak-track" aria-label={`${user.streakDays} day current streak`}>
+            {streakSlots.map((active, index) => <span key={index} className={active ? 'active' : ''}>{index + 1}</span>)}
+          </div>
+        </div>
         <div className={`dc-dashboard-continue ${continueItem.tone}`}>
           <div className="dc-dashboard-continue-icon"><Clock3 className="w-5 h-5" /></div>
           <div className="min-w-0 flex-1">
@@ -272,20 +297,6 @@ export const DashboardPage: React.FC = () => {
           <button onClick={continueItem.onClick} className="dc-dashboard-continue-button">{continueItem.action} <ArrowRight className="w-3.5 h-3.5" /></button>
         </div>
 
-        <div className="dc-dashboard-weekly">
-          <div className="dc-dashboard-section-heading compact">
-            <div><p className="dc-dashboard-section-label">Progress / Current run</p><h3 className="dc-dashboard-card-title">THIS WEEK</h3></div>
-            <CalendarDays className="w-4 h-4 text-on-surface-variant" />
-          </div>
-          <div className="dc-dashboard-week-grid">
-            <div><span>TASKS</span><strong>{completedTasksCount}</strong><small>{taskProgress}% complete</small></div>
-            <div><span>REP</span><strong>+{Math.max(0, activity.filter((item) => item.meta.includes('REP EARNED')).reduce((sum, item) => sum + Number(item.meta.match(/\+(\d+)/)?.[1] || 0), 0))}</strong><small>FROM DASHBOARD ACTIVITY</small></div>
-            <div><span>STREAK</span><strong>{user.streakDays}D</strong><small>CURRENT RUN</small></div>
-          </div>
-          <div className="dc-dashboard-streak-track" aria-label={`${user.streakDays} day current streak`}>
-            {streakSlots.map((active, index) => <span key={index} className={active ? 'active' : ''}>{index + 1}</span>)}
-          </div>
-        </div>
       </section>
 
       <section className="grid grid-cols-1 xl:grid-cols-[1.2fr_.8fr] gap-6" data-gsap-reveal>

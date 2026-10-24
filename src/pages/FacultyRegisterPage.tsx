@@ -150,7 +150,7 @@ export const FacultyRegisterPage: React.FC = () => {
             <aside className="lg:sticky lg:top-10 lg:self-start">
               <p className="dc-mono text-[10px] uppercase tracking-[0.22em] mb-6">[ INVITED FACULTY ]</p>
               <h1 className="dc-display text-[clamp(4rem,8vw,7.5rem)]">JOIN.<br /><span className="text-primary">GUIDE.</span><br />BUILD.</h1>
-              <p className="mt-8 max-w-md text-base sm:text-lg leading-relaxed text-on-surface-variant">Your faculty account is created only from an administrator-issued invitation. Verify the invited email, complete your professional profile, then wait for administrator approval.</p>
+              <p className="mt-8 max-w-md text-base sm:text-lg leading-relaxed text-on-surface-variant">To accept this administrator-issued invitation, complete your professional profile and verify the invited email. An administrator will then review your registration before access is activated.</p>
               <div className="mt-10 border-2 border-outline-variant bg-surface dc-hard-shadow-sm">
                 <div className="border-b-2 border-outline-variant px-4 py-3 dc-mono text-[9px] uppercase tracking-[0.16em]">INVITATION / STATUS</div>
                 <div className="p-5 space-y-4 dc-mono text-[10px] uppercase">
@@ -164,7 +164,7 @@ export const FacultyRegisterPage: React.FC = () => {
 
             <section className="border-2 border-outline-variant bg-surface dc-hard-shadow p-6 sm:p-8 lg:p-10">
               <div className="flex items-start justify-between gap-5 border-b-2 border-outline-variant pb-6 mb-8">
-                <div><p className={labelClass}>01 / {verificationMode ? 'VERIFY' : 'PROFILE'}</p><h2 className="dc-display text-4xl sm:text-5xl">{verificationMode ? 'VERIFY EMAIL.' : 'FACULTY ACCESS.'}</h2></div>
+                <div><p className={labelClass}>01 / {verificationMode ? 'VERIFY' : 'PROFILE'}</p><h2 className="dc-display text-4xl sm:text-5xl">{verificationMode ? 'ACCEPT INVITATION.' : 'FACULTY INVITATION.'}</h2></div>
                 <Building2 className="w-7 h-7 shrink-0" />
               </div>
               {(error || clerkError) && <div className="mb-7 p-4 bg-dc-pink border-2 border-outline-variant flex items-start gap-3 text-[#171717] text-xs dc-mono"><AlertCircle className="w-5 h-5 shrink-0" /><span>{error || clerkError}</span></div>}
@@ -172,9 +172,9 @@ export const FacultyRegisterPage: React.FC = () => {
 
               {verificationMode ? (
                 <form onSubmit={handleVerify} className="space-y-7">
-                  <p className="text-sm leading-relaxed text-on-surface-variant">Enter the verification code sent to <strong className="text-on-surface">{email}</strong>.</p>
+                  <p className="text-sm leading-relaxed text-on-surface-variant">Enter the verification code sent to <strong className="text-on-surface">{email}</strong>. Submitting your verified faculty profile accepts the invitation and sends it to the admin for approval.</p>
                   <input value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" className={inputClass + ' h-16 text-2xl tracking-[0.35em]'} required />
-                  <button type="submit" disabled={busy} className="w-full dc-hard-shadow-sm inline-flex items-center justify-center gap-3 bg-primary text-on-primary border-2 border-outline-variant px-6 py-4 font-bold uppercase disabled:opacity-50">{busy ? 'VERIFYING...' : 'VERIFY & SUBMIT PROFILE'}<ArrowRight className="w-5 h-5" /></button>
+                  <button type="submit" disabled={busy} className="w-full dc-hard-shadow-sm inline-flex items-center justify-center gap-3 bg-primary text-on-primary border-2 border-outline-variant px-6 py-4 font-bold uppercase disabled:opacity-50">{busy ? 'VERIFYING...' : 'ACCEPT INVITATION & SUBMIT PROFILE'}<ArrowRight className="w-5 h-5" /></button>
                 </form>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-8">

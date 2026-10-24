@@ -7,7 +7,7 @@ import { DcBadge } from '../components/ui/DcBadge';
 import { DcButton } from '../components/ui/DcButton';
 import { DcCard } from '../components/ui/DcCard';
 import { DcEmptyState } from '../components/ui/DcEmptyState';
-import { Flame, Github, Linkedin, Pencil, Compass, ArrowRight, Code2, Link2, Activity, X, Loader2, Save, ShieldCheck } from 'lucide-react';
+import { Flame, Github, Linkedin, Pencil, Compass, ArrowRight, Code2, Link2, Activity, X, Loader2, Save, ShieldCheck, Trophy, UserRound, Sparkles } from 'lucide-react';
 
 export const StudentProfilePage: React.FC = () => {
   const { user, setActiveTab, updateProfile } = useAuth();
@@ -73,17 +73,17 @@ export const StudentProfilePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-8 pb-16">
-      <DcCard shadow="lg" className="relative overflow-hidden">
-        <div className="h-40 md:h-52 bg-[linear-gradient(135deg,var(--dc-blue),var(--dc-lavender),var(--dc-mint))] border-b-2 border-outline-variant" />
-        <div className="p-6 md:p-8 -mt-14 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="dc-saas-page dc-saas-profile space-y-5 pb-16">
+      <DcCard shadow="none" className="dc-saas-profile-hero relative overflow-hidden">
+        <div className="dc-saas-profile-banner h-40 md:h-52 bg-[linear-gradient(135deg,var(--dc-blue),var(--dc-lavender),var(--dc-mint))] border-b-2 border-outline-variant" />
+        <div className="dc-saas-profile-hero-body p-6 md:p-8 -mt-14 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
-            <div className="w-28 h-28 sm:w-32 sm:h-32 border-2 border-outline-variant bg-surface-container flex items-center justify-center overflow-hidden dc-shadow-sm">
+            <div className="dc-saas-profile-avatar w-28 h-28 sm:w-32 sm:h-32 border-2 border-outline-variant bg-surface-container flex items-center justify-center overflow-hidden dc-shadow-sm">
               {user.avatar ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" /> : <span className="font-label-mono text-3xl font-bold">{user.name.slice(0, 1).toUpperCase()}</span>}
             </div>
             <div className="space-y-2">
-              <p className="font-label-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">PROFILE / {user.role.toUpperCase()}</p>
-              <h2 className="dc-display text-4xl sm:text-5xl">{display(user.name)}</h2>
+              <p className="dc-saas-eyebrow"><UserRound size={14} /> Your identity / {user.role}</p>
+              <h1 className="dc-saas-profile-name">{display(user.name)}</h1>
               {user.role === 'mentor' && (
                 <DcBadge tone="mint" className="text-[#171717]">
                   <ShieldCheck className="w-4 h-4" /> Verified Mentor
@@ -93,7 +93,7 @@ export const StudentProfilePage: React.FC = () => {
               <p className="text-sm text-on-surface-variant max-w-2xl leading-relaxed">{display(user.bio, 'Your bio will appear here once you add it.')}</p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="dc-saas-profile-actions flex flex-wrap items-center justify-center gap-2">
             <DcButton type="button" variant="pastel" onClick={openIdentityEditor}>
               <Pencil className="w-4 h-4" /> Edit name & college
             </DcButton>
@@ -115,14 +115,14 @@ export const StudentProfilePage: React.FC = () => {
       </DcCard>
 
       {user.role === 'student' && (
-        <DcCard shadow="md" className="relative overflow-hidden p-6 md:p-8">
+        <DcCard shadow="none" className="dc-saas-profile-mentor-callout relative overflow-hidden p-6 md:p-8">
           <div className="absolute inset-x-0 top-0 h-2 bg-dc-yellow" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
               <div className="w-11 h-11 border-2 border-outline-variant bg-dc-yellow flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></div>
               <div>
                 <p className="font-label-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">MENTOR PATH / VERIFIED ACCESS</p>
-                <h3 className="dc-display text-3xl mt-1">WANT TO HELP OTHERS BUILD?</h3>
+                <h2 className="dc-saas-profile-section-title mt-1">Share your experience as a mentor</h2>
                 <p className="text-sm text-on-surface-variant mt-2 max-w-2xl leading-relaxed">Apply for verified mentor access. Your application and resume are reviewed by the DevCollective developer/admin team before your role is upgraded.</p>
               </div>
             </div>
@@ -133,22 +133,22 @@ export const StudentProfilePage: React.FC = () => {
         </DcCard>
       )}
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="dc-saas-profile-stats grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Your profile statistics">
         {statCards.map(({ label, value, tone }) => (
-          <DcCard key={label} interactive shadow="sm" className="relative overflow-hidden p-5">
+          <DcCard key={label} shadow="none" className="dc-saas-profile-stat relative overflow-hidden p-5">
             <div className={`absolute inset-x-0 top-0 h-2 ${tone}`} />
-            <span className="font-label-mono text-[10px] uppercase text-on-surface-variant block mt-1">{label}</span>
-            <span className="dc-display text-3xl mt-2 block">{value}{label === 'STREAK' && <Flame className="inline w-5 h-5 ml-1" />}</span>
+            <span className="dc-saas-profile-stat-icon" aria-hidden="true">{label === 'LEVEL' ? <Sparkles size={17}/> : label === 'REP' ? <Trophy size={17}/> : label === 'STREAK' ? <Flame size={17}/> : <ShieldCheck size={17}/>}</span><span className="dc-saas-profile-stat-label">{label}</span>
+            <span className="dc-saas-profile-stat-value">{value}</span>
           </DcCard>
         ))}
       </section>
 
-      <DcCard shadow="md" className="relative overflow-hidden p-6 md:p-8">
+      <DcCard shadow="none" className="dc-saas-profile-panel dc-saas-profile-interests relative overflow-hidden p-6 md:p-8">
         <div className="absolute inset-y-0 left-0 w-2 bg-dc-lavender" />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-outline-variant pb-4 mb-6 pl-2">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 border-2 border-outline-variant bg-dc-lavender flex items-center justify-center"><Compass className="w-5 h-5" /></div>
-            <div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DISCOVERY / PATH SIGNAL</p><h3 className="dc-display text-3xl mt-1">INTERESTED IN</h3></div>
+            <div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DISCOVERY / PATH SIGNAL</p><h2 className="dc-saas-profile-section-title mt-1">Learning interests</h2></div>
           </div>
           <DcButton type="button" variant="ghost" onClick={() => setActiveTab('choose-path')} className="px-2 py-2 border-0 shadow-none">
             Edit paths <ArrowRight className="w-3.5 h-3.5" />
@@ -177,11 +177,11 @@ export const StudentProfilePage: React.FC = () => {
         )}
       </DcCard>
 
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DcCard shadow="md" className="relative overflow-hidden p-6 md:p-8">
+      <section className="dc-saas-profile-detail-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <DcCard shadow="none" className="dc-saas-profile-panel dc-saas-profile-skills relative overflow-hidden p-6 md:p-8">
           <div className="absolute inset-x-0 top-0 h-2 bg-dc-blue" />
           <div className="flex items-end justify-between border-b-2 border-outline-variant pb-4 mb-5 pt-1">
-            <div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-blue flex items-center justify-center"><Code2 className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DATA / SKILLS</p><h3 className="dc-display text-3xl mt-1">TECH STACK</h3></div></div>
+            <div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-blue flex items-center justify-center"><Code2 className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DATA / SKILLS</p><h2 className="dc-saas-profile-section-title mt-1">Skills & technologies</h2></div></div>
             <span className="font-label-mono text-[10px]">{user.skills.length} ITEMS</span>
           </div>
           {user.skills.length ? (
@@ -193,9 +193,9 @@ export const StudentProfilePage: React.FC = () => {
           )}
         </DcCard>
 
-        <DcCard shadow="md" className="relative overflow-hidden p-6 md:p-8">
+        <DcCard shadow="none" className="dc-saas-profile-panel dc-saas-profile-links relative overflow-hidden p-6 md:p-8">
           <div className="absolute inset-x-0 top-0 h-2 bg-dc-mint" />
-          <div className="border-b-2 border-outline-variant pb-4 mb-5 pt-1"><div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-mint flex items-center justify-center"><Link2 className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DATA / LINKS</p><h3 className="dc-display text-3xl mt-1">IDENTITY</h3></div></div></div>
+          <div className="border-b-2 border-outline-variant pb-4 mb-5 pt-1"><div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-mint flex items-center justify-center"><Link2 className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">DATA / LINKS</p><h2 className="dc-saas-profile-section-title mt-1">Personal links</h2></div></div></div>
           <div className="space-y-4 font-label-mono text-xs">
             <div className="flex justify-between gap-4 border-b border-outline-variant/40 pb-3"><span className="text-on-surface-variant">EMAIL</span><span className="text-right break-all">{user.email}</span></div>
             <div className="flex justify-between gap-4 border-b border-outline-variant/40 pb-3"><span className="text-on-surface-variant">GITHUB</span><span className="text-right break-all">{display(user.githubUrl)}</span></div>
@@ -204,11 +204,11 @@ export const StudentProfilePage: React.FC = () => {
         </DcCard>
       </section>
 
-      <DcCard shadow="md" className="relative overflow-hidden p-6 md:p-8">
+      <DcCard shadow="none" className="dc-saas-profile-panel dc-saas-profile-activity relative overflow-hidden p-6 md:p-8">
         <div className="absolute inset-x-0 top-0 h-2 bg-dc-yellow" />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-outline-variant pb-4 mb-6 pt-1">
-          <div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-yellow flex items-center justify-center"><Activity className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">ACTIVITY / LIVE DATA</p><h3 className="dc-display text-3xl">STARTING POINT</h3></div></div>
-          <DcBadge tone="mint">0 contributions</DcBadge>
+          <div className="flex items-end gap-3"><div className="w-9 h-9 border-2 border-outline-variant bg-dc-yellow flex items-center justify-center"><Activity className="w-4 h-4" /></div><div><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">ACTIVITY / LIVE DATA</p><h2 className="dc-saas-profile-section-title">Your activity</h2></div></div>
+          <DcBadge tone="mint">Activity appears as you contribute</DcBadge>
         </div>
         <p className="text-sm text-on-surface-variant">Your activity, achievements, projects, and learning history will appear here as you use DevCollective. Nothing is pre-populated.</p>
       </DcCard>
@@ -218,12 +218,12 @@ export const StudentProfilePage: React.FC = () => {
 
       {showIdentityEditor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
-          <DcCard shadow="lg" className="relative max-w-lg w-full p-6 sm:p-7">
+          <DcCard shadow="none" className="dc-saas-profile-editor relative max-w-lg w-full p-6 sm:p-7">
             <button type="button" onClick={closeIdentityEditor} disabled={identitySaving} className="absolute top-3 right-3 inline-flex items-center justify-center rounded-[var(--dc-radius-control)] p-2 disabled:opacity-40" aria-label="Close editor">
               <X className="w-5 h-5" />
             </button>
             <p className="font-label-mono text-[10px] uppercase text-on-surface-variant">PROFILE / IDENTITY</p>
-            <h3 className="dc-display text-4xl mt-2">UPDATE SIGNAL.</h3>
+            <h2 className="dc-saas-profile-section-title mt-2">Edit your identity</h2>
             <p className="text-sm text-on-surface-variant mt-2 mb-6">Keep the public identity on your DevCollective profile current.</p>
             <form onSubmit={saveIdentity} className="space-y-4">
               <label className="block">
