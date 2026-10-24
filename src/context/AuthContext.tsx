@@ -2,16 +2,14 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useAuth as useClerkAuth, useClerk, useUser, useSignIn } from '@clerk/react';
 import { UserProfile, TaskItem, CommunityPost, CommunityComment, LeaderboardEntry, Mentor } from '../types';
 import { getPlatformEmailError, isAllowedPlatformEmail } from '../lib/accessControl';
+import { bootstrapWorkspaceHistory, restoredWorkspaceRoute, routeFromHash, workspaceHash } from '../lib/workspaceHistory';
 
 export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt';
 // Hash routing is isolated to authenticated workspace pages so existing Clerk/faculty
 // query parameters and the public landing page continue to work unchanged.
 const shareablePages = new Set<PageTab>(['dashboard','community','roadmap','leaderboard','mentors','faculty-profile','profile','admin','level-0','events','project-generator','crt','profile-setup','choose-path']);
-const readWorkspaceHash = (): PageTab | null => {
-  if (typeof window === 'undefined' || !window.location.hash.startsWith('#/workspace/')) return null;
-  const value = decodeURIComponent(window.location.hash.slice('#/workspace/'.length));
-  return shareablePages.has(value as PageTab) ? value as PageTab : null;
-};
+const readWorkspaceHash = (): PageTab | null =>
+  typeof window !== 'undefined' ? routeFromHash(window.location.hash, shareablePages) : null;
 interface AuthContextType {
   user: UserProfile | null; loadingAuth: boolean; sidebarCollapsed: boolean; toggleSidebar: () => void; activeTab: PageTab; setActiveTab: (tab: PageTab) => void;
   tasks: TaskItem[]; posts: CommunityPost[]; commentsByPost: Record<string, CommunityComment[]>; leaderboard: LeaderboardEntry[]; mentors: Mentor[];
@@ -39,24 +37,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { isLoaded: clerkLoaded, isSignedIn, getToken } = useClerkAuth(); const { user: clerkUser } = useUser(); const { signIn } = useSignIn(); const clerk = useClerk();
   const [user, setUser] = useState<UserProfile | null>(null); const [loadingAuth, setLoadingAuth] = useState(true); const [repAnimation, setRepAnimation] = useState<{ amount: number; id: number } | null>(null); const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('devcollective_sidebar_collapsed') === 'true'); const [activeTab, setActiveTab] = useState<PageTab>(() => readWorkspaceHash() || 'landing'); const [tasks, setTasks] = useState<TaskItem[]>([]); const [posts, setPosts] = useState<CommunityPost[]>([]); const [commentsByPost, setCommentsByPost] = useState<Record<string, CommunityComment[]>>({}); const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]); const [mentors, setMentors] = useState<Mentor[]>([]); const [showOAuthModal, setShowOAuthModal] = useState(false); const [oauthProviderToSimulate, setOauthProviderToSimulate] = useState<'google' | 'github' | null>(null); const [showResumePrompt, setShowResumePrompt] = useState(false); const [authRedirectError, setAuthRedirectError] = useState<string | null>(null); const [oauthInfo] = useState({ googleConfigured: true, githubConfigured: true, appUrl: window.location.origin, googleCallbackUrl: '', githubCallbackUrl: '' });
   const restoringHistory = useRef(false);
+  const historyBootstrapped = useRef(false);
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  // A browser Back/Forward click updates React state without creating another
+  // history entry. Both same-origin page navigation and hash navigation work.
   useEffect(() => {
     const restore = () => {
+      const restored = restoredWorkspaceRoute(window.location.hash, shareablePages, Boolean(user));
+      if (restored === activeTabRef.current) {
+        restoringHistory.current = false;
+        return;
+      }
       restoringHistory.current = true;
-      setActiveTab(readWorkspaceHash() || 'landing');
+      setActiveTab(restored);
     };
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
-  }, []);
+    window.addEventListener('hashchange', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('hashchange', restore);
+    };
+  }, [Boolean(user)]);
+
   useEffect(() => {
-    if (restoringHistory.current) { restoringHistory.current = false; return; }
-    const url = window.location.pathname + window.location.search;
-    if (shareablePages.has(activeTab)) {
-      const hash = '#/workspace/' + activeTab;
-      if (window.location.hash !== hash) window.history.pushState({ dcWorkspaceTab: activeTab }, '', url + hash);
-    } else if (window.location.hash.startsWith('#/workspace/')) {
-      window.history.replaceState({}, '', url);
+    if (restoringHistory.current) {
+      restoringHistory.current = false;
+      return;
     }
-  }, [activeTab]);
+    // Clerk hydration may set the active tab before the user record is loaded.
+    // Do not rewrite history or create protected routes for signed-out visitors.
+    if (!user) return;
+    const base = window.location.pathname + window.location.search;
+    const isWorkspaceTab = shareablePages.has(activeTab);
+    if (!historyBootstrapped.current) {
+      if (!isWorkspaceTab) return;
+      historyBootstrapped.current = true;
+
+      // This is the first authenticated route of this document. Preserve a
+      // Dashboard entry within DevCollective even when sign-in redirects to
+      // / or the user reloads a deep link. Back from their first screen will
+      // go to Dashboard instead of jumping directly to the previous website.
+      const seed = bootstrapWorkspaceHistory(activeTab);
+      window.history.replaceState({ dcWorkspaceTab: 'dashboard' }, '', base + seed.initial);
+      if (seed.needsDestinationEntry) {
+        window.history.pushState({ dcWorkspaceTab: activeTab }, '', base + seed.destination);
+      }
+      return;
+    }
+
+    if (isWorkspaceTab) {
+      const hash = workspaceHash(activeTab);
+      if (window.location.hash !== hash) {
+        window.history.pushState({ dcWorkspaceTab: activeTab }, '', base + hash);
+      }
+    } else if (window.location.hash.startsWith('#/workspace/')) {
+      // Navigating to a public screen is still a navigation, not a rewrite
+      // of the previous workspace entry. Back restores the prior section.
+      window.history.pushState({ dcWorkspaceTab: activeTab }, '', base);
+    }
+  }, [activeTab, user]);
   const toggleSidebar = () => setSidebarCollapsed((prev) => { const next = !prev; localStorage.setItem('devcollective_sidebar_collapsed', String(next)); return next; });
   const apiFetch = useCallback(async (url: string, init: RequestInit = {}) => { const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); const res = await fetch(url, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Request failed.'); return data; }, [getToken]);
   const commentServiceFetch = useCallback(async (path: string, init: RequestInit = {}) => { const baseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, ''); if (!baseUrl) throw new Error('Supabase URL is not configured.'); const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); headers.set('Content-Type', 'application/json'); const res = await fetch(`${baseUrl}/functions/v1/community-comments${path}`, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Community comment request failed.'); return data; }, [getToken]);
