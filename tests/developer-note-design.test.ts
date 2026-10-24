@@ -36,4 +36,6 @@ test('no personal headshot, unnecessary section numbering or perpetual motion', 
   assert.match(page, /className="dn-hero-art" aria-hidden="true"/);
   assert.match(stylesheet, /prefers-reduced-motion/);
   assert.match(stylesheet, /focus-visible/);
+  assert.match(page, /target\.scrollIntoView\(/);
+  assert.doesNotMatch(page, /href="#vision"|href=\{'#' \+ id\}/);
 });
