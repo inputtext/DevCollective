@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, Clock, ExternalLink, FileCode2, GitPullRequest, GraduationCap, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useAuth as useClerkAuth } from '@clerk/react';
 import { BrandMark } from '../components/BrandMark';
 import '../styles/learning-tracks.css';
 
@@ -18,8 +19,10 @@ const levelNames = [
   'Node.js & Express APIs','Data models & authentication','Full-stack integration',
   'Testing & deployment','Capstone & career readiness',
 ];
-const api = async <T,>(path:string,options?:RequestInit):Promise<T> => {
-  const response = await fetch(path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...options?.headers}});
+const api = async <T,>(path:string,getToken:()=>Promise<string|null>,options?:RequestInit):Promise<T> => {
+  const token=await getToken();
+  if(!token)throw new Error('Please sign in again to continue.');
+  const response = await fetch(path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...options?.headers}});
   const payload = await response.json().catch(() => ({}));
   if(!response.ok) throw new Error(typeof payload.error === 'string' ? payload.error : 'Request failed. Try again.');
   return payload as T;
@@ -27,6 +30,7 @@ const api = async <T,>(path:string,options?:RequestInit):Promise<T> => {
 
 export const LearningTracksPage:React.FC = () => {
   const {user,loadingAuth} = useAuth();
+  const {getToken}=useClerkAuth();
   const [catalog,setCatalog] = useState<Data>({tracks:[],lessons:[]});
   const [progress,setProgress] = useState<Progress | null>(null);
   const [selected,setSelected] = useState(1);
@@ -46,15 +50,15 @@ export const LearningTracksPage:React.FC = () => {
     if(!user)return;
     try{
       const [all, mine] = await Promise.all([
-        api<Data>('/api/vnext/catalog'),api<Progress>('/api/vnext/me'),
+        api<Data>('/api/vnext/catalog',getToken),api<Progress>('/api/vnext/me',getToken),
       ]);
       setCatalog(all);setProgress(mine);setError('');
       try {
-        const reviews=await api<{submissions:Review[]}>('/api/vnext/reviews');
+        const reviews=await api<{submissions:Review[]}>('/api/vnext/reviews',getToken);
         setReviewItems(reviews.submissions);setCanReview(true);
       } catch {setReviewItems([]);setCanReview(false);}
     }catch(err){setError(err instanceof Error?err.message:'Could not load Learning Tracks.');}
-  },[user?.id]);
+  },[user?.id,getToken]);
   useEffect(()=>{void refresh();},[refresh]);
   const submissions = useMemo(()=>new Map((progress?.submissions || []).map(s=>[s.lesson_id,s])),[progress]);
   const activeTrack = catalog.tracks.find(t=>t.id===progress?.enrollment?.track_id) || null;
@@ -68,7 +72,7 @@ export const LearningTracksPage:React.FC = () => {
     if(busy)return;
     setBusy(true);setError('');setNotice('');
     try{
-      const result=await api<T>(path,{method,body:JSON.stringify(body)});
+      const result=await api<T>(path,getToken,{method,body:JSON.stringify(body)});
       after(result); await refresh();
     }catch(err){setError(err instanceof Error?err.message:'Action failed.');}
     finally{setBusy(false);}
