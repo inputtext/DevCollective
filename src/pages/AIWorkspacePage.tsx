@@ -345,7 +345,7 @@ export const AIWorkspacePage: React.FC = () => {
     }
   };
 
-  const requestStudyBuddy = async (message: string, history: Message[], agentId: WorkspaceId = workspaceId as WorkspaceId) => {
+  const requestStudyBuddy = async (message: string, history: Message[], agentId: WorkspaceId = workspaceId as WorkspaceId, saveGeneratedNote = false) => {
     setIsSending(true);
     setRequestError('');
     try {
@@ -355,12 +355,13 @@ export const AIWorkspacePage: React.FC = () => {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message, history: history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
+        body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, studyNotebook.pinnedContext).slice(0, 3000) : message, history: history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The AI workspace request failed. Please try again.');
       if (typeof data.message !== 'string' || !data.message.trim()) throw new Error('The AI workspace returned an invalid response. Please retry.');
       setMessages((current) => [...current, { role: 'model', text: data.message.trim() }]);
+      if (saveGeneratedNote && agentId === 'study-buddy') saveStudyItem('note', data.message.trim());
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
     } finally {
@@ -389,6 +390,29 @@ export const AIWorkspacePage: React.FC = () => {
     void requestStudyBuddy(messages[lastUserIndex].text, messages.slice(0, lastUserIndex).slice(-16), workspaceId as WorkspaceId);
   };
 
+
+  const runStudyAction = (action: StudyAction, content: string) => {
+    if (isSending) return;
+    const prompt = makeStudyActionPrompt(action, content);
+    const labels: Record<StudyAction, string> = {
+      simplify: 'Explain that more simply', summarize: 'Summarize the key points',
+      quiz: 'Quiz me on this', notes: 'Turn this into study notes',
+      practice: 'Give me practice questions', followup: 'Go deeper into this topic',
+    };
+    setMessages(current => [...current, { role: 'user', text: labels[action] }]);
+    void requestStudyBuddy(prompt, messages.slice(-14), 'study-buddy', action === 'notes');
+  };
+  const regenerateStudyAnswer = (index: number) => {
+    if (isSending) return;
+    const preceding = [...messages.slice(0, index)].reverse().find(item => item.role === 'user');
+    if (!preceding) return;
+    setMessages(current => [...current, { role: 'user', text: 'Regenerate the answer more clearly' }]);
+    void requestStudyBuddy('Provide a fresh, accurate answer to: ' + preceding.text.slice(0, 2000), messages.slice(0, index).slice(-14), 'study-buddy');
+  };
+  const searchedMessages = messages.map((message, index) => ({ message, index }))
+    .filter(({ message }) => workspaceId !== 'study-buddy' || !searchQuery.trim() ||
+      message.text.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+
   if (loadingAuth) return <div className="dc-ai-loading"><span className="dc-ai-loader" /><p>Opening your private workspace…</p></div>;
 
   if (!user) return (
@@ -400,9 +424,9 @@ export const AIWorkspacePage: React.FC = () => {
   if (!valid) return <div className="dc-ai-auth-wall"><div className="dc-ai-auth-card"><CircleHelp size={28} /><h1>Workspace not found.</h1><p>This AI workspace link is not recognized.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective</button></div></div>;
 
   return (
-    <div className={`dc-ai-app dc-ai-theme-${config.accent} dc-ai-wallpaper-${wallpaper}${wallpaperBlur ? " dc-ai-wallpaper-blur" : ""}${opaquePanels ? " dc-ai-opaque-panels" : " dc-ai-glass-panels"}${minimalUI ? " dc-ai-minimal" : ""}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}`}>
+    <div className={`dc-ai-app dc-ai-theme-${config.accent} dc-ai-wallpaper-${wallpaper}${wallpaperBlur ? " dc-ai-wallpaper-blur" : ""}${opaquePanels ? " dc-ai-opaque-panels" : " dc-ai-glass-panels"}${minimalUI ? " dc-ai-minimal" : ""}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}${workspaceId === "study-buddy" ? " dc-ai-study-refined" : ""}`}>
       <aside className="dc-ai-sidebar">
-        <div className="dc-ai-brand-row"><a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark">D<span>.</span></span><span className="dc-ai-brand-copy">DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a><button className="dc-ai-collapse-button dc-ai-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand left sidebar" : "Collapse left sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
+        <div className="dc-ai-brand-row"><a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark"><BrandMark size={32}/></span><span className="dc-ai-brand-copy">DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a><button className="dc-ai-collapse-button dc-ai-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand left sidebar" : "Collapse left sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
         
         {Object.entries(workspaceConfig).map(([id, item]) => {
           const ItemIcon = item.icon;
@@ -414,13 +438,15 @@ export const AIWorkspacePage: React.FC = () => {
       </aside>
 
       <main className="dc-ai-main">
-        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span></div><label className="dc-ai-search"><Search size={16} /><input aria-label="Search this workspace" placeholder="Search this workspace" onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.value = ''; }} /><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-mode-toggle" type="button" onClick={() => setMinimalUI((value) => !value)} aria-label={minimalUI ? 'Switch to classic workspace design' : 'Switch to minimalist workspace design'} title={minimalUI ? 'Switch to classic design' : 'Switch to minimalist design'}>{minimalUI ? 'Classic UI' : 'Minimal UI'}</button><div className="dc-ai-appearance-wrap"><button className="dc-ai-mode-toggle" type="button" onClick={() => setShowAppearance((value) => !value)} aria-expanded={showAppearance} aria-label="Customize wallpaper and background">Appearance</button>{showAppearance && <div className="dc-ai-appearance-popover"><strong>Workspace appearance</strong><label>Wallpaper<select value={wallpaper} onChange={(event) => setWallpaper(event.target.value)}><option value="aurora">Aurora</option><option value="ocean">Ocean</option><option value="dusk">Dusk</option><option value="mesh">Soft mesh</option><option value="none">No wallpaper</option></select></label><div className="dc-ai-appearance-options"><button type="button" className={wallpaperBlur ? 'is-selected' : ''} onClick={() => setWallpaperBlur(true)}>Blur wallpaper</button><button type="button" className={!wallpaperBlur ? 'is-selected' : ''} onClick={() => setWallpaperBlur(false)}>Clear wallpaper</button></div><div className="dc-ai-appearance-options"><button type="button" className={opaquePanels ? 'is-selected' : ''} onClick={() => setOpaquePanels(true)}>Opaque panels</button><button type="button" className={!opaquePanels ? 'is-selected' : ''} onClick={() => setOpaquePanels(false)}>Glass panels</button></div></div>}</div><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
+        <header className="dc-ai-topbar"><div className="dc-ai-breadcrumb"><span>{config.title}</span></div><label className="dc-ai-search"><Search size={16}/><input ref={searchInputRef} aria-label="Search workspace messages" placeholder={workspaceId === 'study-buddy' ? 'Search conversation' : 'Search this workspace'} value={workspaceId === 'study-buddy' ? searchQuery : undefined} onChange={workspaceId === 'study-buddy' ? e => setSearchQuery(e.target.value) : undefined} onKeyDown={event => { if (event.key === 'Escape') { if (workspaceId === 'study-buddy') setSearchQuery(''); else event.currentTarget.value = ''; } }}/><kbd>⌘ K</kbd></label><div className="dc-ai-topbar-right"><button className="dc-ai-mode-toggle" type="button" onClick={() => setMinimalUI((value) => !value)} aria-label={minimalUI ? 'Switch to classic workspace design' : 'Switch to minimalist workspace design'} title={minimalUI ? 'Switch to classic design' : 'Switch to minimalist design'}>{minimalUI ? 'Classic UI' : 'Minimal UI'}</button><div className="dc-ai-appearance-wrap"><button className="dc-ai-mode-toggle" type="button" onClick={() => setShowAppearance((value) => !value)} aria-expanded={showAppearance} aria-label="Customize wallpaper and background">Appearance</button>{showAppearance && <div className="dc-ai-appearance-popover"><strong>Workspace appearance</strong><label>Wallpaper<select value={wallpaper} onChange={(event) => setWallpaper(event.target.value)}><option value="aurora">Aurora</option><option value="ocean">Ocean</option><option value="dusk">Dusk</option><option value="mesh">Soft mesh</option><option value="none">No wallpaper</option></select></label><div className="dc-ai-appearance-options"><button type="button" className={wallpaperBlur ? 'is-selected' : ''} onClick={() => setWallpaperBlur(true)}>Blur wallpaper</button><button type="button" className={!wallpaperBlur ? 'is-selected' : ''} onClick={() => setWallpaperBlur(false)}>Clear wallpaper</button></div><div className="dc-ai-appearance-options"><button type="button" className={opaquePanels ? 'is-selected' : ''} onClick={() => setOpaquePanels(true)}>Opaque panels</button><button type="button" className={!opaquePanels ? 'is-selected' : ''} onClick={() => setOpaquePanels(false)}>Glass panels</button></div></div>}</div><button className="dc-ai-icon-button" type="button" aria-label="Workspace notifications"><History size={16} /></button><div className="dc-ai-avatar" title={user.name || 'Developer'}>{initials}</div></div></header>
         <div className="dc-ai-content">
           <div className="dc-ai-hero">
-            <div className="dc-ai-hero-copy"><h1>{config.title}<span>.</span></h1></div>
+            <div className="dc-ai-hero-copy"><h1>{config.title}<span>.</span></h1>{workspaceId === 'study-buddy' && <p>Learn deeply, explore ideas and turn answers into understanding.</p>}</div>
             <div className="dc-ai-hero-art" aria-hidden="true"><div className="dc-ai-art-orbit dc-ai-art-orbit-one" /><div className="dc-ai-art-orbit dc-ai-art-orbit-two" /><div className="dc-ai-art-core"><Icon size={30} /></div><span className="dc-ai-art-spark dc-ai-art-spark-one">✳</span><span className="dc-ai-art-spark dc-ai-art-spark-two">✦</span></div>
           </div>
 
+          {workspaceId === 'study-buddy' && <div className="dc-study-toolbar" aria-label="Study shortcuts"><div className="dc-study-toolbar-prompts">{STUDY_QUICK_PROMPTS.map(({label,prompt,icon:QuickIcon}) => <button type="button" key={label} onClick={() => prepareStudyPrompt(prompt)}><QuickIcon size={15}/>{label}</button>)}</div><button type="button" className="dc-study-panel-toggle" aria-expanded={!historyCollapsed} onClick={() => setHistoryCollapsed(v => !v)}>{historyCollapsed ? <PanelRightOpen size={17}/> : <PanelRightClose size={17}/>} {historyCollapsed ? 'Study tools' : 'Hide tools'}</button></div>}
+          {workspaceId === 'study-buddy' && studyNotice && <p className="dc-study-global-status" role="status">{studyNotice}<button type="button" aria-label="Dismiss notice" onClick={() => setStudyNotice('')}><X size={13}/></button></p>}
           <div className="dc-ai-workspace-grid">
             {workspaceId === 'debugging-practice' ? <DebuggingLab /> : <section className="dc-ai-chat-panel">
               <div className="dc-ai-panel-heading"><div className="dc-ai-agent-avatar"><Bot size={18} /></div><div className="dc-ai-assistant-title"><strong>{workspaceId === "study-buddy" ? "Study Buddy" : config.title}</strong>{workspaceId === "community-guide" && <small>PREVIEW</small>}{isSending && <span className="dc-ai-thinking-label">Thinking…</span>}</div>{workspaceId === 'project-mentor' && <button type="button" className="dc-ai-save-conversation-button" onClick={() => void saveConversation()} disabled={messages.length === 0 || isSending || savingConversation} title={messages.length === 0 ? 'Start a conversation before saving' : activeConversationId ? 'Save changes to this conversation' : 'Save this conversation'}>{savingConversation ? 'Saving…' : activeConversationId ? 'Save changes' : 'Save conversation'}</button>}<button type="button" aria-label="Start a new conversation" onClick={() => { setMessages([]); setDraft(''); setShowInfo(false); setRequestError(''); setActiveConversationId(null); setShowSavedConversations(false); setShowSavedPlans(false); }} disabled={isSending}><Plus size={17} /></button></div>
