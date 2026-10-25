@@ -1,0 +1,431 @@
+/*
+ * DevCollective Intelligence Studio: Project Mentor, Debugging Lab,
+ * Personalized Community Guide.
+ * Built on the shared Soft Neo-Brutalist palette from ai-study-refined.css.
+ * All overrides require .dc-ai-collective-refined; Study Buddy is untouched.
+ */
+.dc-ai-app.dc-ai-collective-refined {
+  --collective-accent:var(--study-blue);
+  --collective-tint:var(--study-lavender);
+}
+.dc-ai-app.dc-ai-collective-refined.dc-ai-experience-project-mentor{
+  --collective-accent:var(--study-lavender);
+  --collective-tint:var(--study-blue);
+}
+.dc-ai-app.dc-ai-collective-refined.dc-ai-experience-debugging-practice{
+  --collective-accent:#FFE3A3;
+  --collective-tint:var(--study-mint);
+}
+.dc-ai-app.dc-ai-collective-refined.dc-ai-experience-community-guide{
+  --collective-accent:var(--study-blue);
+  --collective-tint:var(--study-mint);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-hero{
+  position:relative;min-height:74px!important;
+  padding:12px 20px!important;
+  background:var(--study-card)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-hero:before{
+  content:"";position:absolute;top:12px;bottom:12px;left:0;
+  width:4px;border-radius:0 6px 6px 0;background:var(--collective-accent);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-hero h1{
+  font-size:clamp(24px,2.65vw,35px)!important;
+  letter-spacing:-.05em!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-hero-copy > p{
+  color:var(--study-secondary)!important;
+  font-size:12px!important;line-height:1.5!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar {
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  gap:10px;min-height:37px;padding:0 2px;margin:8px 0;
+  flex:0 0 auto;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-workspace-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:690;color:var(--study-secondary);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-workspace-label svg{
+  color:var(--study-focus);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar button,
+.dc-ai-app.dc-ai-collective-refined .dc-collective-composer-top button{
+  min-height:34px;display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;padding:7px 11px;border:1px solid var(--study-soft-line);
+  border-radius:10px;background:var(--study-card);color:var(--study-ink);
+  font:650 12px/1.35 Inter,system-ui,sans-serif;cursor:pointer;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar button:hover,
+.dc-ai-app.dc-ai-collective-refined .dc-collective-composer-top button:hover{
+  background:var(--collective-tint);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-workspace-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 290px!important;
+  min-height:0!important;height:0!important;overflow:hidden!important;
+}
+.dc-ai-app.dc-ai-collective-refined.dc-ai-history-collapsed .dc-ai-workspace-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-chat-panel{
+  min-height:0!important;height:100%!important;
+  display:flex!important;flex-direction:column!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-conversation{
+  flex:1 1 0%!important;height:0!important;min-height:0!important;
+  overflow-y:auto!important;padding:25px clamp(17px,3vw,34px)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-message-list {
+  max-width:900px!important;margin-inline:auto!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-markdown{
+  font-size:16px!important;line-height:1.77!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-save-plan-button,
+.dc-ai-app.dc-ai-collective-refined .dc-ai-save-conversation-button{
+  background:var(--collective-accent)!important;
+  color:var(--study-ink)!important;
+  border:1px solid var(--study-line)!important;border-radius:9px!important;
+  padding:8px 11px!important;font-size:11px!important;font-weight:700!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-save-plan-button:hover,
+.dc-ai-app.dc-ai-collective-refined .dc-ai-save-conversation-button:hover{
+  filter:brightness(.96);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-composer {
+  padding:13px 15px!important;
+  margin:5px clamp(10px,2vw,20px) 13px!important;
+  background:var(--study-card)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-composer-top {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin:0 0 10px;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-composer-top strong{
+  font-size:13px;font-weight:735;color:var(--study-ink);
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-composer textarea{
+  display:block;min-height:90px!important;height:96px!important;
+  max-height:260px!important;resize:vertical!important;
+  padding:12px 7px!important;line-height:1.7!important;
+  color:var(--study-ink)!important;background:transparent!important;
+}
+.dc-ai-app.dc-ai-collective-refined.dc-study-composer-expanded .dc-ai-composer textarea{
+  height:225px!important;min-height:225px!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-collective-composer-hint{
+  color:var(--study-secondary);font-size:10.5px;
+  margin:9px 0 0;line-height:1.5;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-context-panel.dc-ai-history-panel{
+  background:var(--study-card)!important;color:var(--study-ink)!important;
+  border:1px solid var(--study-line)!important;min-height:0!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-heading{
+  flex-wrap:wrap;gap:7px!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-actions{
+  flex-wrap:wrap;min-width:0;gap:4px!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-saved-plans-toggle{
+  background:var(--collective-tint)!important;
+  border:1px solid var(--study-soft-line)!important;
+  border-radius:8px!important;color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-list{
+  min-height:0!important;overflow-y:auto!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-item,
+.dc-ai-app.dc-ai-collective-refined .dc-ai-saved-plan-list{
+  border-color:var(--study-soft-line)!important;
+  background:var(--study-card)!important;color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-item strong,
+.dc-ai-app.dc-ai-collective-refined .dc-ai-saved-plan-list strong{
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-item small,
+.dc-ai-app.dc-ai-collective-refined .dc-ai-history-empty p{
+  color:var(--study-secondary)!important;
+}
+/* Project mentor keeps its full context, saved plan and progression workflow. */
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context {
+  background:var(--study-card)!important;
+  border-bottom:1px solid var(--study-soft-line)!important;
+  padding-inline:13px;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle{
+  color:var(--study-ink)!important;background:var(--study-card)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle :is(strong,small){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle small {
+  color:var(--study-secondary)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-fields {
+  background:var(--study-chat)!important;
+  color:var(--study-ink)!important;
+  border:1px solid var(--study-soft-line);
+  border-radius:12px!important;
+  padding:15px!important;margin-bottom:12px;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-fields label{
+  min-width:0;color:var(--study-ink)!important;
+  font-size:12px!important;line-height:1.5;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-fields :is(input,textarea,select) {
+  display:block;width:100%;min-width:0;min-height:42px;
+  padding:9px 11px!important;
+  border:1px solid var(--study-line)!important;border-radius:9px!important;
+  background:var(--study-card)!important;color:var(--study-ink)!important;
+  color-scheme:inherit;font-size:13px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-footer{
+  grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  color:var(--study-secondary)!important;font-size:11px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-footer button{
+  border:1px solid var(--study-line);border-radius:8px;
+  padding:7px 10px;background:var(--study-card);color:var(--study-ink);
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-progress-editor{
+  background:var(--study-chat)!important;
+  color:var(--study-ink)!important;border-color:var(--study-soft-line)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-progress-editor :is(strong,span,p,label){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-progress-track{
+  background:var(--study-rail)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-progress-track > span,
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-progress-save{
+  background:var(--study-mint)!important;
+  color:var(--study-ink)!important;border-radius:9px;
+}
+/* Community Guide is explicitly a preview: no simulated persisted AI content. */
+.dc-ai-app.dc-ai-experience-community-guide .dc-ai-assistant-title small{
+  padding:4px 8px!important;border-radius:7px!important;
+  background:var(--study-lavender)!important;color:var(--study-ink)!important;
+  font-weight:750!important;
+}
+.dc-ai-app.dc-ai-experience-community-guide .dc-ai-integration-note {
+  color:var(--study-ink)!important;background:var(--study-blue)!important;
+  border:1px solid var(--study-line)!important;
+  border-radius:13px!important;padding:20px!important;
+}
+.dc-ai-app.dc-ai-experience-community-guide .dc-ai-integration-note :is(p,strong,button){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-community-guide .dc-ai-integration-note button{
+  background:var(--study-card)!important;border:1px solid var(--study-line)!important;
+  border-radius:9px!important;padding:8px 12px!important;
+}
+/* Debugging Practice retains a full-width code workbench, not a fake chat. */
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-ai-workspace-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  flex:1 1 0%!important;height:0!important;
+  min-height:0!important;overflow:hidden!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-ai-context-panel {
+  display:none!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-lab{
+  height:100%!important;min-height:0!important;max-height:none!important;
+  min-width:0!important;display:flex!important;flex-direction:column!important;
+  padding:15px clamp(15px,2.4vw,28px)!important;
+  background:var(--study-chat)!important;
+  border:1px solid var(--study-line)!important;border-radius:15px!important;
+  color:var(--study-ink)!important;
+  box-shadow:var(--study-shadow)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-header{
+  flex:0 0 auto;gap:20px;margin-bottom:13px!important;
+  border-bottom:1px solid var(--study-soft-line);padding-bottom:14px;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-header h2{
+  color:var(--study-ink)!important;margin:4px 0!important;
+  font-size:clamp(21px,2.25vw,29px)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-eyebrow{
+  color:var(--study-secondary)!important;letter-spacing:.035em!important;
+  font-size:11px!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-header h2 span{
+  color:#A484C2!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-header p{
+  font-size:12.5px!important;max-width:74ch!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-scroll-area{
+  flex:1 1 0%!important;height:0!important;min-height:0!important;
+  overflow-y:auto!important;padding:0 3px 12px 0!important;
+  overscroll-behavior:contain;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-safe{
+  background:var(--study-mint)!important;color:var(--study-ink)!important;
+  border:1px solid var(--study-line)!important;border-radius:11px!important;
+  font-size:11px!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-safe :is(span,strong){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice :is(.dc-debug-challenge-summary,.dc-debug-expectation,.dc-debug-verification,.dc-debug-feedback,.dc-debug-runtime-results){
+  background:var(--study-card)!important;
+  color:var(--study-ink)!important;
+  border:1px solid var(--study-soft-line)!important;
+  border-radius:12px!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-expectation {
+  background:var(--study-lavender)!important;border-left:3px solid #9887C5!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-challenge-summary h3{
+  font-size:19px!important;color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice :is(.dc-debug-header,.dc-debug-challenge-summary,.dc-debug-expectation,.dc-debug-feedback,.dc-debug-verification,.dc-debug-runtime-results) p {
+  color:var(--study-secondary)!important;line-height:1.7!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-topic,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-difficulty {
+  background:var(--study-blue)!important;color:var(--study-ink)!important;
+  border:1px solid var(--study-soft-line)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-difficulty.intermediate {
+  background:#FFE3A3!important;color:#312914!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-attempts :is(strong,span){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-challenge-select label,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-editor-heading > div,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-editor-heading strong{
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-challenge-select select{
+  background:var(--study-card)!important;color:var(--study-ink)!important;
+  border:1px solid var(--study-line)!important;border-radius:10px!important;
+  color-scheme:inherit;min-height:43px;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-code-editor{
+  min-height:260px!important;font-size:14px!important;line-height:1.75!important;
+  background:#1D2434!important;color:#E4F0FF!important;
+  border:1px solid #505E77!important;border-radius:12px!important;
+  padding:18px!important;resize:vertical;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-editor-heading > div span{
+  background:var(--study-rail)!important;color:var(--study-secondary)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-editor-heading button,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-actions button{
+  background:var(--study-card)!important;color:var(--study-ink)!important;
+  border:1px solid var(--study-line)!important;border-radius:9px!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-actions .dc-debug-primary{
+  background:#C9F4DF!important;color:#203A2E!important;
+  border-color:#8FC7AF!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-verification-title,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-verification :is(li,strong,span){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice :is(.dc-debug-feedback,.dc-debug-verification,.dc-debug-runtime-results) ul{
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-runtime-results li :is(strong,small,span){
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-verification.is-passed,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-runtime-results.is-passed{
+  border-color:#8FC7AF!important;background:var(--study-mint)!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-verification.is-failed,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-runtime-results.is-failed {
+  background:#FFF0E7!important;border-color:#DDB69C!important;color:#37261D!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice.dc-study-theme-midnight .dc-debug-verification.is-failed,
+.dc-ai-app.dc-ai-experience-debugging-practice.dc-study-theme-midnight .dc-debug-runtime-results.is-failed{
+  background:#47382F!important;color:#FFF2E8!important;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-solution pre{
+  color:#DCE9FF!important;background:#20273A!important;border-radius:10px;
+}
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-loading,
+.dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-empty {
+  color:var(--study-secondary)!important;
+}
+@media(max-width:980px){
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-workspace-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-context-panel.dc-ai-history-panel{
+    position:fixed!important;right:12px!important;top:65px!important;
+    bottom:12px!important;height:auto!important;
+    width:min(330px,calc(100vw - 24px))!important;z-index:90!important;
+    box-shadow:0 20px 55px rgba(20,29,45,.25)!important;
+  }
+}
+@media(max-width:760px){
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-main > .dc-ai-content{
+    height:0!important;min-height:0!important;overflow-y:auto!important;
+    padding:10px!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-hero {padding:11px 13px!important;}
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-hero h1{
+    font-size:clamp(22px,5.5vw,30px)!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar {
+    margin:7px 0!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-chat-panel{
+    height:auto!important;min-height:65dvh!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-conversation{
+    padding:16px 12px!important;min-height:290px!important;height:auto!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-composer {
+    margin:6px 9px 10px!important;padding:12px!important;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-composer-footer{
+    flex-direction:row!important;align-items:center!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-fields{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .dc-ai-app.dc-ai-experience-debugging-practice .dc-ai-workspace-grid{
+    flex:1 0 auto!important;height:auto!important;overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-lab{
+    height:auto!important;min-height:70dvh!important;overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-scroll-area{
+    height:auto!important;max-height:none!important;overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-debugging-practice .dc-debug-code-editor{
+    min-height:225px!important;
+  }
+}
+@media(max-width:450px){
+  .dc-ai-app.dc-ai-collective-refined .dc-collective-workspace-label{
+    display:none;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-collective-toolbar-actions{
+    flex:1;justify-content:space-between;
+  }
+  .dc-ai-app.dc-ai-collective-refined .dc-ai-composer-footer > span{
+    font-size:10px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .dc-ai-app.dc-ai-collective-refined *{
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
