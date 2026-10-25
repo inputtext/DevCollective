@@ -10,7 +10,7 @@ import { DcEmptyState } from '../components/ui/DcEmptyState';
 import {
   Search, Plus, Heart, MessageSquare, Send, X, Users, GitBranch,
   Rocket, HelpCircle, Sparkles, Trophy, UserPlus, UserCheck,
-  ArrowUpRight, ChevronRight, Loader2, Reply
+  ArrowUpRight, ChevronRight, Loader2, Reply, Flag
 } from 'lucide-react';
 
 type View = 'all' | 'discussions' | 'projects' | 'questions' | 'showcase' | 'building';
@@ -41,6 +41,30 @@ export const CommunityRefinedPage: React.FC = () => {
     return () => window.removeEventListener('dc:community-search', onSearch);
   }, []);
   const [showCreate, setShowCreate] = useState(false);
+  const [reportPost,setReportPost]=useState<CommunityPost | null>(null);
+  const [reportReason,setReportReason]=useState('spam');
+  const [reportDetails,setReportDetails]=useState('');
+  const [reportBusy,setReportBusy]=useState(false);
+  const [reportNotice,setReportNotice]=useState('');
+
+  const submitPublicReport = async(event:React.FormEvent) => {
+    event.preventDefault();
+    if(!reportPost || reportBusy)return;
+    setReportBusy(true);setReportNotice('');
+    try{
+      const token=await getToken();
+      if(!token)throw new Error('Sign in to report content.');
+      const response=await fetch('/api/vnext/reports',{
+        method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({targetType:'post',targetId:reportPost.id,reason:reportReason,details:reportDetails})
+      });
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error || 'Could not submit your report.');
+      setReportPost(null);setReportDetails('');setReportNotice('Report received for administrator review.');
+    }catch(e){setReportNotice(e instanceof Error?e.message:'Could not send report.');}
+    finally{setReportBusy(false);}
+  };
+
   const [postCategory, setPostCategory] = useState<CommunityPost['category']>('Build in Public');
   const [postTitle, setPostTitle] = useState('');
   const [postContent, setPostContent] = useState('');
@@ -267,7 +291,7 @@ export const CommunityRefinedPage: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-outline-variant/50">
                     <div className="flex items-center gap-1">
                       <button onClick={() => void toggleLikePost(post.id)} aria-label={`Like post, ${post.likes} likes`} aria-pressed={Boolean(post.likedByMe)} className={`dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant ${post.likedByMe ? 'is-liked' : ''}`}><Heart className="w-3.5 h-3.5" /> {post.likes}</button>
-                      <button onClick={() => setCommentPost(post)} className="dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant"><MessageSquare className="w-3.5 h-3.5" /> {post.commentsCount}</button>
+                      <button onClick={() => setCommentPost(post)} className="dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant"><MessageSquare className="w-3.5 h-3.5" /> {post.commentsCount}</button><button type="button" onClick={() => {setReportPost(post);setReportReason('spam');setReportDetails('');setReportNotice('');}} aria-label="Report post" className="dc-saas-post-action inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-outline-variant"><Flag className="w-3.5 h-3.5"/> Report</button>
                     </div>
                     {post.category === 'Projects' && <span className="font-label-mono text-[8px] uppercase text-on-surface-variant">Open to collaborators</span>}
                   </div>
@@ -309,6 +333,8 @@ export const CommunityRefinedPage: React.FC = () => {
         </aside>
       </div>
 
+      {reportNotice && !reportPost && <p role="status" className="border border-outline-variant bg-dc-mint p-3 text-xs">{reportNotice}</p>}
+      {reportPost && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/65 p-3"><form onSubmit={event=>void submitPublicReport(event)} className="w-full max-w-md space-y-4 border-2 border-outline-variant rounded-xl bg-background p-6 shadow-[6px_6px_0_#171717]"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Report public post</h2><button type="button" onClick={()=>setReportPost(null)} aria-label="Close report"><X size={18}/></button></div><p className="text-sm text-on-surface-variant">Reports go to verified administrators. Private messages are not included.</p><label className="block text-xs font-bold">Reason<select className="mt-2 w-full border border-outline-variant bg-surface p-3" value={reportReason} onChange={e=>setReportReason(e.target.value)}>{['spam','harassment','unsafe','misinformation','other'].map(reason=><option value={reason} key={reason}>{reason}</option>)}</select></label><label className="block text-xs font-bold">Details (optional)<textarea className="mt-2 w-full border border-outline-variant bg-surface p-3" rows={3} maxLength={1000} value={reportDetails} onChange={e=>setReportDetails(e.target.value)} placeholder="Explain what needs review."/></label>{reportNotice && <p role="alert" className="text-xs text-primary">{reportNotice}</p>}<button type="submit" disabled={reportBusy} className="w-full border-2 border-outline-variant rounded-lg bg-dc-blue p-3 text-xs font-bold">{reportBusy?'Submitting…':'Submit report'}</button></form></div>}
       {showCreate && <div className="dc-saas-community-modal fixed inset-0 z-[110] bg-black/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center"><form onSubmit={publish} className="w-full max-w-2xl bg-background border-2 border-outline-variant dc-shadow-lg rounded-[var(--dc-radius-card)]">
         <header className="flex items-center justify-between p-4 border-b-2 border-outline-variant"><div><p className="font-label-mono text-[8px] uppercase text-primary">COMMUNITY / CREATE</p><h2 className="dc-saas-modal-title">Create a post</h2></div><button type="button" onClick={() => setShowCreate(false)} className="p-2 border border-outline-variant"><X className="w-4 h-4" /></button></header>
         <div className="p-4 space-y-3"><div className="flex flex-wrap gap-1">{categories.map((category) => <button type="button" key={category} onClick={() => category !== 'All' && setPostCategory(category as CommunityPost['category'])} className={`px-2.5 py-1.5 border border-outline-variant font-label-mono text-[8px] uppercase ${postCategory === category ? 'bg-dc-yellow font-bold' : 'hover:bg-dc-blue'}`}>{category}</button>)}</div><input value={postTitle} onChange={(e) => setPostTitle(e.target.value.slice(0, 140))} placeholder="Title (optional)" className="w-full h-10 px-3 border-2 border-outline-variant bg-surface text-sm outline-none" /><textarea value={postContent} onChange={(e) => setPostContent(e.target.value.slice(0, 4000))} placeholder="What are you building, learning, asking or shipping?" rows={7} className="w-full p-3 border-2 border-outline-variant bg-surface text-sm outline-none resize-y" />{publishError && <p className="text-xs text-primary">{publishError}</p>}<div className="flex justify-end"><button disabled={!postContent.trim() || publishing} className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-on-primary border-2 border-outline-variant dc-hard-shadow-sm font-label-mono text-[9px] uppercase font-bold">{publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Publish</button></div></div>
