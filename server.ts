@@ -14,7 +14,7 @@ import { clerkClient, clerkMiddleware, getAuth } from '@clerk/express';
 import { supabaseAdmin } from './server/supabase';
 import { registerLearningProgressRoutes } from './server/learningProgress';
 import { registerVNextLearningRoutes } from './server/vnextLearningRoutes';
-import { getPlatformIdentity, registerAdminRoutes } from './server/adminRoutes';
+import { getPlatformIdentity, registerAdminRoutes, requirePlatformAuth } from './server/adminRoutes';
 import { registerFacultyRoutes } from './server/facultyRoutes';
 import { synchronizedAdminRole } from './server/adminRole';
 import { registerAiRoutes } from './server/aiRoutes';
@@ -35,7 +35,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 *
 function getAppBaseUrl(req: express.Request): string { return process.env.APP_URL || `http://${req.headers.host || 'localhost:3000'}`; }
 function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction) { const { isAuthenticated, userId } = getAuth(req); if (!isAuthenticated || !userId) return res.status(401).json({ error: 'Not authenticated.' }); (req as any).authUserId = userId; next(); }
 registerLearningProgressRoutes(app, requireAuth);
-registerVNextLearningRoutes(app, requireAuth);
+registerVNextLearningRoutes(app, requireAuth, requirePlatformAuth);
 registerAdminRoutes(app, requireAuth);
 registerFacultyRoutes(app, requireAuth);
 function friendlyAiError(err: any): string { const rawMessage: string = err?.message || ''; const causeCode = String(err?.cause?.code || ''); if (/fetch failed|ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|UND_ERR/i.test(rawMessage + ' ' + causeCode)) return 'The server could not connect to Google AI. Check your internet, turn off any VPN or proxy, and try again. (Network error' + (causeCode ? ': ' + causeCode : '') + ')'; if (rawMessage.includes('API key not valid') || rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('403')) return 'The AI service is not configured correctly on this server (invalid API key). Please let the site admin know.'; if (rawMessage.includes('429') || rawMessage.toLowerCase().includes('quota') || rawMessage.toLowerCase().includes('rate limit')) return 'The AI service is getting a lot of requests right now (or the account is out of quota). Please try again shortly.'; if (rawMessage.includes('503') || rawMessage.toLowerCase().includes('unavailable') || rawMessage.toLowerCase().includes('overloaded') || rawMessage.toLowerCase().includes('high demand')) return "Google's AI model is temporarily overloaded from high demand right now. This usually clears up within a minute or two, please try again shortly."; if (rawMessage.includes('500') || rawMessage.toLowerCase().includes('internal error')) return 'The AI service hit an internal error on its end. Please try again in a moment.'; const looksLikeRawJson = rawMessage.trim().startsWith('{') || rawMessage.trim().startsWith('['); return 'Something went wrong reaching the AI service. Please try again in a moment.'; }
