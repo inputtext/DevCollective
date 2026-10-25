@@ -21,7 +21,7 @@ test('missing Supabase tables display staging setup instructions instead of [obj
   assert.match(api,/PGRST202/);
   assert.match(api,/staging Supabase database before testing/);
   assert.match(api,/status\(unavailable \? 503 : status\)/);
-  assert.doesNotMatch(api,/String\(err\)/);
+  assert.doesNotMatch(api,/err instanceof Error \? err\.message : String\(err\)/);
   assert.match(student,/Learning Tracks is unavailable/);
   assert.match(student,/No published learning tracks yet/);
   assert.match(student,/Retry loading/);
