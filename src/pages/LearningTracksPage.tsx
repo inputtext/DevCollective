@@ -64,11 +64,11 @@ export const LearningTracksPage:React.FC = () => {
   const chosenLessons = trackLessons.filter(l=>l.level_number===selected);
   const remainingSwitches = 2-(progress?.enrollment?.switches_used || 0);
   const openBack = () => { if(window.opener && !window.opener.closed) {window.close();return;}window.location.href='/#/workspace/dashboard'; };
-  const action = async<T,>(path:string,body:unknown,after:(result:T)=>void) => {
+  const action = async<T,>(path:string,body:unknown,after:(result:T)=>void,method:'POST'|'PATCH'='POST') => {
     if(busy)return;
     setBusy(true);setError('');setNotice('');
     try{
-      const result=await api<T>(path,{method:'POST',body:JSON.stringify(body)});
+      const result=await api<T>(path,{method,body:JSON.stringify(body)});
       after(result); await refresh();
     }catch(err){setError(err instanceof Error?err.message:'Action failed.');}
     finally{setBusy(false);}
@@ -91,7 +91,7 @@ export const LearningTracksPage:React.FC = () => {
   };
   const saveCurriculum=(lesson:Lesson)=>{
     void action<{lesson:Lesson}>('/api/vnext/lessons/'+encodeURIComponent(lesson.id),
-      curriculumDraft,()=>{setEditingLesson(null);setNotice('Curriculum updated and audit revision saved.');});
+      curriculumDraft,()=>{setEditingLesson(null);setNotice('Curriculum updated and audit revision saved.');},'PATCH');
   };
   const eligible = (lesson:Lesson) => {
     if(lesson.level_number===0)return true;
