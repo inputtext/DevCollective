@@ -1,0 +1,365 @@
+/*
+ * DevCollective Intelligence / Study Buddy focus workspace.
+ * Overrides only the original study-buddy agent, never Project Mentor,
+ * Debugging Lab, Community Guide, or the public workspace.
+ */
+.dc-ai-app.dc-ai-study-refined {
+  --study-line: rgba(208,212,224,.12);
+  --study-surface: #22242b;
+  --study-raised: #292c36;
+  --study-muted: #aeb4c3;
+  --study-ink: #f3f4f8;
+  --study-accent: #9ed7fa;
+  background: #141820;
+  color: var(--study-ink);
+}
+.dc-ai-study-refined .dc-ai-brand-mark {
+  overflow: hidden; border: none; background: transparent;
+  width: 36px; height: 36px;
+}
+.dc-ai-study-refined .dc-ai-content,
+.dc-ai-study-refined .dc-ai-workspace-grid,
+.dc-ai-study-refined .dc-ai-chat-panel { min-width: 0 !important; }
+.dc-ai-app.dc-ai-study-refined .dc-ai-main > .dc-ai-content {
+  box-sizing: border-box; width: min(100%,1440px); max-width:1440px;
+  height: calc(100dvh - 74px) !important; min-height:0 !important;
+  margin-inline:auto;padding:20px clamp(15px,2.2vw,32px) 17px !important;
+  display:flex !important; flex-direction:column !important;gap:0;
+  overflow:hidden !important;
+}
+.dc-ai-study-refined .dc-ai-hero {
+  flex:0 0 auto; min-height:102px !important;
+  padding:15px 26px !important;border-radius:16px !important;
+  border:1px solid var(--study-line) !important;
+  background:linear-gradient(110deg,#283a40,#232631 78%) !important;
+  margin:0 !important;
+}
+.dc-ai-study-refined .dc-ai-hero h1 {
+  font-size:clamp(34px,3.7vw,52px) !important;letter-spacing:-.06em;
+  font-weight:740;line-height:1.12;margin:0 0 5px!important;
+}
+.dc-ai-study-refined .dc-ai-hero-copy > p {
+  font-size:13px!important;line-height:1.5;color:#b9c5c8;margin:0;
+}
+.dc-ai-study-refined .dc-ai-hero-art {
+  flex:0 0 auto;width:85px!important;height:70px!important;
+  margin:0!important;transform:scale(.69)!important;
+}
+.dc-ai-study-refined .dc-ai-topbar {
+  background:#1c2028; border-bottom-color:var(--study-line);
+}
+.dc-ai-study-refined .dc-ai-sidebar {
+  background:#191c24!important;border-right-color:var(--study-line)!important;
+}
+.dc-ai-study-refined .dc-ai-tool-link.is-active {
+  background:rgba(158,215,250,.10);box-shadow:inset 2px 0 var(--study-accent)!important;
+}
+.dc-ai-study-refined .dc-ai-breadcrumb strong {color:var(--study-ink);}
+.dc-ai-study-refined .dc-study-toolbar {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;flex:0 0 auto;
+  margin-top:19px;margin-bottom:17px;
+}
+.dc-ai-study-refined .dc-study-toolbar-prompts {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.dc-ai-study-refined .dc-study-toolbar button,
+.dc-ai-study-refined .dc-study-prompt-chips button,
+.dc-ai-study-refined .dc-study-composer-top button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:8px 12px;border-radius:10px;
+  border:1px solid var(--study-line);background:#252933;
+  color:#e4e7ef;font:580 12px/1.35 Inter,system-ui,sans-serif;
+  cursor:pointer;transition:background .18s,border-color .18s;
+}
+.dc-ai-study-refined :where(.dc-study-toolbar,.dc-study-prompt-chips) button:hover {
+  background:#313746;border-color:#516174;
+}
+.dc-ai-study-refined .dc-study-panel-toggle {background:#2d3c48!important;white-space:nowrap;}
+.dc-ai-study-refined .dc-study-global-status {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;margin:0 0 10px;border-radius:9px;
+  border:1px solid rgba(158,215,250,.25);background:#24323b;
+  color:#cde8fb;font-size:12px;line-height:1.4;
+}
+.dc-ai-study-refined .dc-study-global-status button {
+  background:transparent;border:0;color:inherit;cursor:pointer;
+  display:grid;place-items:center;flex:0 0 26px;height:26px;
+}
+.dc-ai-app.dc-ai-study-refined .dc-ai-workspace-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 290px!important;
+  column-gap:18px!important;align-items:stretch!important;
+  flex:1 1 0%!important;min-height:0!important;max-height:none!important;
+  height:0!important;margin:0!important;overflow:hidden!important;
+  transition:grid-template-columns .22s ease!important;
+}
+.dc-ai-app.dc-ai-study-refined.dc-ai-history-collapsed .dc-ai-workspace-grid {
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.dc-ai-app.dc-ai-study-refined.dc-ai-history-collapsed .dc-ai-history-panel {
+  display:none!important;width:0!important;min-width:0!important;max-width:0!important;
+}
+.dc-ai-app.dc-ai-study-refined .dc-ai-chat-panel {
+  display:flex!important;flex-direction:column!important;
+  height:100%!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;
+  border:1px solid var(--study-line)!important;border-radius:16px!important;
+  background:var(--study-surface)!important;
+}
+.dc-ai-study-refined .dc-ai-panel-heading {
+  flex:0 0 auto;min-height:62px;padding:12px 23px!important;
+  background:#252830;border-bottom:1px solid var(--study-line)!important;
+}
+.dc-ai-study-refined .dc-ai-panel-heading strong {font-size:14px!important;}
+.dc-ai-study-refined .dc-ai-panel-heading .dc-ai-assistant-title {min-width:0;}
+.dc-ai-app.dc-ai-study-refined .dc-ai-conversation {
+  display:flex!important;flex:1 1 0%!important;
+  height:0!important;min-height:150px!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  padding:24px clamp(16px,3vw,28px)!important;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+.dc-ai-study-refined .dc-ai-message-list {
+  width:100%;max-width:980px;margin-inline:auto;
+  display:flex;flex-direction:column;gap:22px!important;
+}
+.dc-ai-study-refined .dc-ai-user-message {
+  width:100%;max-width:100%!important;
+  display:flex;align-items:flex-start;gap:13px!important;
+}
+.dc-ai-study-refined .dc-ai-user-message > span {
+  flex:0 0 31px!important;width:31px!important;height:31px!important;
+  display:grid;place-items:center;
+  border-radius:9px;background:#333844;color:#d5dbe7;
+  font-size:11px;font-weight:710;
+}
+.dc-ai-study-refined .dc-ai-assistant-message > span {background:#2b4249!important;color:#ade4fa!important;}
+.dc-ai-study-refined .dc-ai-message-body {
+  flex:1 1 auto;min-width:0!important;
+  max-width:none!important;width:auto!important;
+  border-radius:13px;overflow:visible;
+}
+.dc-ai-study-refined .dc-ai-user-message .dc-ai-message-body {
+  padding:14px 18px!important;border:1px solid var(--study-line);
+  background:#292c36!important;
+}
+.dc-ai-study-refined .dc-ai-user-message .dc-ai-user-text {
+  padding:0!important;margin:0!important;
+  border:0!important;background:transparent!important;
+  font-size:14px!important;line-height:1.7!important;
+  color:#e8ebf2!important;white-space:pre-wrap;max-width:100%;
+}
+.dc-ai-study-refined .dc-ai-assistant-message .dc-ai-message-body {
+  padding:20px 22px!important;
+  border:1px solid var(--study-line);border-left:2px solid #8dc2db;
+  background:#262a34!important;
+}
+.dc-ai-study-refined .dc-ai-assistant-message p {background:transparent!important;border:0!important;}
+.dc-ai-study-refined .dc-ai-markdown {
+  max-width:100%;font-size:16px!important;line-height:1.78!important;
+  font-weight:440;color:#e7ebf2;letter-spacing:0;
+}
+.dc-ai-study-refined .dc-ai-markdown :where(p,ul,ol,blockquote) {max-width:75ch;}
+.dc-ai-study-refined .dc-ai-markdown p {margin:0 0 15px!important;line-height:1.78!important;font-size:16px!important;}
+.dc-ai-study-refined .dc-ai-markdown :is(h2,h3,h4) {
+  color:#f8f9fc;margin:25px 0 10px!important;
+  line-height:1.3;font-weight:730;letter-spacing:-.028em;
+}
+.dc-ai-study-refined .dc-ai-markdown h2 {font-size:25px!important;}
+.dc-ai-study-refined .dc-ai-markdown h3 {font-size:21px!important;}
+.dc-ai-study-refined .dc-ai-markdown h4 {font-size:18px!important;}
+.dc-ai-study-refined .dc-ai-markdown ul,
+.dc-ai-study-refined .dc-ai-markdown ol {padding-left:1.6rem;margin:12px 0 18px!important;}
+.dc-ai-study-refined .dc-ai-markdown li {padding-left:5px;margin:7px 0!important;line-height:1.7;}
+.dc-ai-study-refined .dc-ai-markdown strong {font-weight:740;color:#f8f9fe;}
+.dc-ai-study-refined .dc-ai-markdown a {color:#addcff;}
+.dc-ai-study-refined .dc-ai-markdown-code {
+  border:1px solid #414956!important;border-radius:12px!important;
+  padding:16px 18px!important;margin:14px 0 20px!important;
+  background:#181c26!important;font-size:13px!important;
+  line-height:1.68!important;word-break:normal!important;overflow-x:auto!important;
+}
+.dc-ai-study-refined .dc-ai-markdown table {font-size:13px!important;}
+.dc-ai-study-refined .dc-ai-markdown th,.dc-ai-study-refined .dc-ai-markdown td {padding:10px 13px;}
+.dc-ai-study-refined .dc-ai-markdown blockquote {
+  background:#303340!important;border-left:3px solid #9ed7fa!important;padding:12px 16px!important;
+}
+.dc-ai-study-refined .dc-study-response-content.is-collapsed {
+  max-height:166px;overflow:hidden;position:relative;
+}
+.dc-ai-study-refined .dc-study-response-content.is-collapsed::after {
+  content:"";position:absolute;inset:auto 0 0;height:65px;
+  background:linear-gradient(transparent,#262a34);
+  pointer-events:none;
+}
+.dc-ai-study-refined .dc-study-response-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  padding-top:16px;margin-top:18px;border-top:1px solid var(--study-line);
+}
+.dc-ai-study-refined .dc-study-response-actions button {
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;min-height:33px;padding:6px 9px;border-radius:8px;
+  border:1px solid transparent;background:#303541;color:#c7d0df;
+  font:580 11.5px/1.35 Inter,system-ui,sans-serif;cursor:pointer;
+}
+.dc-ai-study-refined .dc-study-response-actions button:hover {
+  border-color:#5b6e80;background:#374453;color:#fff;
+}
+.dc-ai-study-refined .dc-study-response-actions button:disabled {opacity:.45;cursor:not-allowed;}
+.dc-ai-study-refined .dc-ai-thinking {font-size:13px;margin:4px 12px;}
+.dc-ai-study-refined .dc-ai-empty-state {max-width:670px!important;padding:18px;}
+.dc-ai-study-refined .dc-ai-empty-state h2 {font-size:28px!important;}
+.dc-ai-study-refined .dc-ai-empty-state > p {font-size:14px!important;}
+.dc-ai-study-refined .dc-ai-suggestions {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;}
+.dc-ai-study-refined .dc-ai-suggestions button {padding:13px 15px!important;font-size:12px!important;line-height:1.5;}
+.dc-ai-app.dc-ai-study-refined .dc-ai-composer {
+  flex:0 0 auto!important;position:relative!important;
+  margin:0 clamp(13px,2.4vw,24px) clamp(13px,2vw,20px)!important;
+  padding:15px 16px!important;
+  border:1px solid #485568!important;border-radius:15px!important;
+  background:#1c212b!important;
+  box-shadow:0 12px 24px rgba(0,0,0,.12);
+}
+.dc-ai-study-refined .dc-study-composer-top {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:11px;
+}
+.dc-ai-study-refined .dc-study-composer-top strong {font-size:13px;font-weight:700;color:#e5eaf0;}
+.dc-ai-study-refined .dc-study-composer-top button {min-height:32px;padding:6px 9px;font-size:11px;}
+.dc-ai-study-refined .dc-study-prompt-chips {display:none;flex-wrap:wrap;gap:6px;margin-bottom:11px;}
+.dc-ai-app.dc-ai-study-refined .dc-ai-composer textarea {
+  padding:10px 5px!important;min-height:91px!important;
+  max-height:190px!important;resize:vertical!important;
+  font-size:15px!important;line-height:1.65!important;
+}
+.dc-ai-study-refined .dc-ai-composer-footer {
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:space-between!important;
+  border-color:var(--study-line)!important;gap:14px;
+}
+.dc-ai-study-refined .dc-ai-composer-footer > span {font-size:11px!important;letter-spacing:0;}
+.dc-ai-study-refined .dc-ai-composer-footer > button {
+  min-height:41px!important;padding:10px 16px!important;
+  border-radius:10px!important;background:#A7D7F0!important;
+  color:#142738!important;font-size:12px!important;font-weight:730!important;
+}
+.dc-ai-study-refined .dc-study-composer-hint {
+  margin:10px 0 0;color:#929dab;font-size:10.5px;line-height:1.5;
+}
+.dc-ai-app.dc-ai-study-refined .dc-ai-context-panel.dc-ai-history-panel {
+  min-width:0!important;width:100%!important;max-width:none!important;
+  height:100%!important;min-height:0!important;
+  background:#222630!important;border-radius:16px!important;
+  border:1px solid var(--study-line)!important;
+  overflow:hidden!important;
+}
+.dc-ai-study-refined .dc-ai-history-heading {min-height:55px;border-color:var(--study-line)!important;}
+.dc-ai-study-refined .dc-ai-history-heading h2 {font-size:14px!important;}
+.dc-ai-study-refined .dc-study-panel-tabs {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+  padding:11px 10px 4px;
+}
+.dc-ai-study-refined .dc-study-panel-tabs button {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
+  min-width:0;min-height:50px;padding:7px 2px;
+  border-radius:9px;border:1px solid transparent;
+  background:#2c303a;color:#b5bdca;font:590 10.5px Inter,sans-serif;cursor:pointer;
+}
+.dc-ai-study-refined .dc-study-panel-tabs button[aria-pressed="true"] {
+  color:#d0eeff;background:#304457;border-color:#50718d;
+}
+.dc-ai-study-refined .dc-study-panel-tabs button:hover {background:#353e4d;}
+.dc-ai-study-refined .dc-ai-history-list {padding:12px!important;overflow-y:auto!important;}
+.dc-ai-study-refined .dc-study-artifacts > p,.dc-ai-study-refined .dc-study-context > p {
+  margin:0 0 14px;font-size:12px;line-height:1.65;color:var(--study-muted);
+}
+.dc-ai-study-refined .dc-study-artifact {
+  display:flex;flex-direction:column;gap:7px;padding:12px;
+  margin-bottom:10px;border:1px solid var(--study-line);
+  border-radius:11px;background:#292f39;
+}
+.dc-ai-study-refined .dc-study-artifact-kind {
+  color:#a7d7f0;font-size:10px;font-weight:730;
+}
+.dc-ai-study-refined .dc-study-artifact-open {
+  display:flex;flex-direction:column;gap:7px;background:transparent;
+  border:0;padding:0;text-align:left;color:#e8edf4;cursor:pointer;
+}
+.dc-ai-study-refined .dc-study-artifact-open strong {
+  line-height:1.4;font-size:12px;font-weight:650;overflow-wrap:anywhere;
+}
+.dc-ai-study-refined .dc-study-artifact-open small {font-size:10px;color:#aeb4c3;}
+.dc-ai-study-refined .dc-study-artifact-delete {
+  border:0;background:transparent;text-align:left;padding:3px 0;
+  width:max-content;font-size:10.5px;color:#e3a9b0;cursor:pointer;
+}
+.dc-ai-study-refined .dc-study-context h3 {font-size:15px;font-weight:740;margin:0 0 10px;}
+.dc-ai-study-refined .dc-study-context label {display:block;font-size:12px;margin-bottom:8px;}
+.dc-ai-study-refined .dc-study-context textarea {
+  width:100%;max-height:290px;resize:vertical;min-height:130px;
+  padding:11px;border:1px solid #46566c;border-radius:10px;
+  background:#191f28;color:#eef3fc;font:450 13px/1.6 Inter,sans-serif;
+}
+.dc-ai-study-refined .dc-study-context small {display:block;color:#aeb4c3;margin-top:8px;font-size:11px;}
+.dc-ai-study-refined .dc-study-artifacts-empty,.dc-ai-study-refined .dc-study-search-empty {
+  padding:18px;border:1px dashed #4a5260;border-radius:11px;
+  color:#b9c3d0;font-size:13px;line-height:1.65;
+}
+.dc-ai-study-refined .dc-study-search-empty button {background:none;border:0;color:#a9d9ff;text-decoration:underline;cursor:pointer;}
+.dc-ai-study-refined :where(button,textarea,input):focus-visible {outline:2px solid #9ed7fa!important;outline-offset:3px;}
+@media(max-width:1150px){
+  .dc-ai-app.dc-ai-study-refined .dc-ai-workspace-grid {grid-template-columns:minmax(0,1fr) 265px!important;}
+}
+@media(max-width:980px) {
+  .dc-ai-app.dc-ai-study-refined .dc-ai-workspace-grid {grid-template-columns:minmax(0,1fr)!important;}
+  .dc-ai-app.dc-ai-study-refined .dc-ai-history-panel {
+    position:fixed!important;z-index:80!important;
+    top:85px;right:12px;bottom:12px;
+    height:auto!important;width:min(340px,calc(100vw - 24px))!important;
+    max-width:none!important;min-height:0!important;
+    box-shadow:0 20px 70px rgba(0,0,0,.52);
+  }
+}
+@media(max-width:760px) {
+  .dc-ai-app.dc-ai-study-refined .dc-ai-main > .dc-ai-content {
+    height:0!important;min-height:0!important;overflow-y:auto!important;
+    padding:13px!important;
+  }
+  .dc-ai-study-refined .dc-ai-hero {min-height:0!important;padding:17px!important;}
+  .dc-ai-study-refined .dc-ai-hero h1 {font-size:clamp(29px,6vw,40px)!important;}
+  .dc-ai-study-refined .dc-ai-hero-art {display:none;}
+  .dc-ai-study-refined .dc-study-toolbar {margin-top:12px;margin-bottom:12px;}
+  .dc-ai-study-refined .dc-study-toolbar-prompts {display:none;}
+  .dc-ai-study-refined .dc-study-panel-toggle {width:100%;justify-content:center;}
+  .dc-ai-app.dc-ai-study-refined .dc-ai-workspace-grid {
+    display:flex!important;flex:1 0 auto!important;height:auto!important;
+    min-height:0!important;overflow:visible!important;gap:0;
+  }
+  .dc-ai-app.dc-ai-study-refined .dc-ai-chat-panel {height:auto!important;min-height:65dvh!important;}
+  .dc-ai-app.dc-ai-study-refined .dc-ai-conversation {
+    flex:1 1 auto!important;height:auto!important;min-height:280px!important;
+    max-height:none!important;padding:15px 12px!important;overflow:visible!important;
+  }
+  .dc-ai-study-refined .dc-ai-message-list {gap:14px!important;}
+  .dc-ai-study-refined .dc-ai-assistant-message .dc-ai-message-body {padding:15px!important;}
+  .dc-ai-study-refined .dc-ai-user-message .dc-ai-message-body {padding:12px!important;}
+  .dc-ai-study-refined .dc-ai-markdown,.dc-ai-study-refined .dc-ai-markdown p {
+    font-size:15px!important;line-height:1.72!important;
+  }
+  .dc-ai-study-refined .dc-study-prompt-chips {display:flex;}
+  .dc-ai-app.dc-ai-study-refined .dc-ai-composer {margin:4px 10px 11px!important;padding:12px!important;}
+  .dc-ai-study-refined .dc-ai-composer-footer {flex-direction:column!important;align-items:stretch!important;}
+  .dc-ai-study-refined .dc-ai-composer-footer > button {width:100%!important;}
+  .dc-ai-study-refined .dc-ai-history-panel {top:16px!important;}
+  .dc-ai-study-refined .dc-ai-hero-copy > p {font-size:12px!important;}
+}
+@media(max-width:420px) {
+  .dc-ai-study-refined .dc-ai-user-message > span {display:none!important;}
+  .dc-ai-study-refined .dc-ai-message-body {width:100%;}
+  .dc-ai-study-refined .dc-ai-markdown,.dc-ai-study-refined .dc-ai-markdown p {font-size:15px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  .dc-ai-app.dc-ai-study-refined .dc-ai-workspace-grid {transition:none!important;}
+  .dc-ai-study-refined :where(button,input,textarea) {transition:none!important;}
+}
