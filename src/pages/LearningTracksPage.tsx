@@ -23,8 +23,18 @@ const api = async <T,>(path:string,getToken:()=>Promise<string|null>,options?:Re
   const token=await getToken();
   if(!token)throw new Error('Please sign in again to continue.');
   const response = await fetch(path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...options?.headers}});
-  const payload = await response.json().catch(() => ({}));
-  if(!response.ok) throw new Error(typeof payload.error === 'string' ? payload.error : 'Request failed. Try again.');
+  const payload:unknown = await response.json().catch(() => ({}));
+  if(!response.ok) {
+    const data = payload && typeof payload === 'object' ? payload as Record<string,unknown> : {};
+    const detail = typeof data.error === 'string' ? data.error :
+      data.error && typeof data.error === 'object' && typeof (data.error as Record<string,unknown>).message === 'string'
+        ? (data.error as {message:string}).message :
+      typeof data.message === 'string' ? data.message : '';
+    const errorText = detail && detail !== '[object Object]' ? detail : '';
+    throw new Error(errorText || (response.status===503
+      ? 'Learning Tracks is unavailable. Check the staging database configuration and migrations.'
+      : `Learning Tracks request failed (HTTP ${response.status}).`));
+  }
   return payload as T;
 };
 
