@@ -49,7 +49,7 @@ test('Community Guide stays explicitly in preview mode without phantom AI respon
 });
 
 test('Study Buddy page controls remain specific to study-buddy and the new theme stays scoped', () => {
-  assert.match(studio, /workspaceId === 'study-buddy' && <StudyResponseActions/);
+  assert.match(studio, /workspaceId === 'study-buddy' && message\.role === 'model' && <StudyResponseActions/);
   assert.match(studio, /workspaceId === 'study-buddy' && <div className="dc-study-toolbar"/);
   assert.match(studio, /dc-ai-collective-refined/);
   assert.match(collective, /@media\(max-width:760px\)/);
