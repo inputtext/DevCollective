@@ -9,7 +9,7 @@ import { BrandMark } from './BrandMark';
 import { useAdminAccess } from '../hooks/useAdminAccess';
 
 type SidebarItem = {
-  id: PageTab | 'study-buddy';
+  id: PageTab | 'study-buddy' | 'learning-tracks';
   label: string;
   icon: React.ReactNode;
 };
@@ -80,6 +80,7 @@ export const Sidebar: React.FC = () => {
       heading: 'Learn & build',
       items: [
         { id: 'level-0', label: 'Level 0', icon: <BookOpen /> },
+        { id: 'learning-tracks', label: 'Learning Tracks', icon: <BookOpen /> },
         { id: 'roadmap', label: 'Roadmaps', icon: <Map /> },
         { id: 'project-generator', label: 'Project Generator', icon: <Rocket /> },
         { id: 'crt', label: 'CRT', icon: <BriefcaseBusiness /> },
@@ -149,7 +150,7 @@ export const Sidebar: React.FC = () => {
                     type="button"
                     key={item.id}
                     className={'dc-modern-nav-item' + (active ? ' is-active' : '')}
-                    onClick={() => { if (item.id === 'study-buddy') { const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes'); if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy'; } else navigate(item.id); }}
+                    onClick={() => { if (item.id === 'study-buddy') { const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes'); if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy'; } else if (item.id === 'learning-tracks') { window.open('/learning/tracks', '_blank', 'noopener,noreferrer'); } else navigate(item.id); }}
                     aria-current={active ? 'page' : undefined}
                     aria-label={item.label}
                     title={sidebarCollapsed ? item.label : undefined}
