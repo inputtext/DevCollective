@@ -61,3 +61,8 @@ export const makeStudyActionPrompt = (action: 'simplify' | 'summarize' | 'quiz' 
   };
   return instructions[action] + '\n\n' + text.trim().slice(0, 2100);
 };
+
+/** Keep study conversations under server history limits (3k/message, 16k total). */
+export const compactStudyHistory = <T extends { role: 'user' | 'model'; text: string }>(messages: T[]) =>
+  messages.slice(-8).map(item => ({ role: item.role, text: item.text.trim().slice(0, 1800).trim() }))
+    .filter(item => item.text.length > 0);
