@@ -541,14 +541,14 @@ export const RoadmapPage: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-2">
                   <h3 className="font-headline-md text-3xl font-bold text-primary">
-                    {user ? user.rep.toLocaleString() : '2,450'} REP
+                    {user ? user.rep.toLocaleString() : '0'} REP
                   </h3>
                   <Zap className="w-5 h-5 text-primary animate-pulse" />
                 </div>
               </div>
               <div className="mt-4 pt-4 border-t border-outline-variant/30">
                 <p className="text-xs text-on-surface-variant font-label-mono">
-                  +50 REP earned today
+                  REP increases only after server verification
                 </p>
               </div>
             </div>
@@ -560,7 +560,7 @@ export const RoadmapPage: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-3">
                   <h3 className="font-headline-md text-3xl font-bold text-white">
-                    Level {user?.level || 18}
+                    Level {user?.level ?? 1}
                   </h3>
                   <span className="bg-tertiary/10 text-tertiary text-[10px] px-2.5 py-1 rounded-full font-bold uppercase border border-tertiary/30">
                     Verified
@@ -569,7 +569,7 @@ export const RoadmapPage: React.FC = () => {
               </div>
               <div className="mt-4 pt-4 border-t border-outline-variant/30">
                 <p className="text-xs text-on-surface-variant font-label-mono">
-                  Junior Architect Track
+                  Your current REP tier
                 </p>
               </div>
             </div>
@@ -577,14 +577,14 @@ export const RoadmapPage: React.FC = () => {
             <div className="bg-surface-container border-2 border-outline-variant p-6 rounded-2xl flex flex-col justify-between">
               <div>
                 <span className="font-label-mono text-xs uppercase text-outline block mb-1">
-                  Overall Progress
+                  Verified track progress
                 </span>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-headline-md text-3xl font-bold text-secondary">72%</h3>
-                  <span className="font-label-mono text-xs text-outline">Target: Level 19</span>
+                  <h3 className="font-headline-md text-3xl font-bold text-secondary">—</h3>
+                  <span className="font-label-mono text-xs text-outline">Enroll in Learning Tracks to see progress</span>
                 </div>
                 <div className="w-full bg-surface-container-lowest h-3 rounded-full overflow-hidden border border-outline-variant">
-                  <div className="bg-secondary h-full rounded-full w-[72%]" />
+                  <div className="bg-secondary h-full rounded-full w-0" />
                 </div>
               </div>
             </div>
