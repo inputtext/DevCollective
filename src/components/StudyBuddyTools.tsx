@@ -1,0 +1,52 @@
+import React from 'react';
+import { BookmarkPlus, BookOpen, Check, ChevronDown, ChevronUp, Clipboard, FileText, GraduationCap, ListChecks, MessageCircleQuestion, RefreshCcw, Sparkles, WandSparkles } from 'lucide-react';
+import type { StudyArtifact } from '../lib/studyBuddyNotebook';
+
+export type StudyAction = 'simplify' | 'summarize' | 'quiz' | 'notes' | 'practice' | 'followup';
+
+export const STUDY_QUICK_PROMPTS = [
+  { label: 'Explain simply', prompt: 'Explain this topic step by step with a real-world example: ', icon: Sparkles },
+  { label: 'Quiz me', prompt: 'Quiz me on this topic. Ask questions, then show answers with explanations: ', icon: ListChecks },
+  { label: 'Make notes', prompt: 'Create concise study notes with headings and bullet points for: ', icon: FileText },
+  { label: 'Practice viva', prompt: 'Help me practise viva questions for: ', icon: GraduationCap },
+] as const;
+
+type StudyResponseActionsProps = {
+  content: string;
+  longResponse: boolean;
+  collapsed: boolean;
+  busy: boolean;
+  copied: boolean;
+  onCopy: () => void;
+  onSave: () => void;
+  onAction: (action: StudyAction) => void;
+  onToggleCollapsed: () => void;
+  onRegenerate: () => void;
+};
+export const StudyResponseActions: React.FC<StudyResponseActionsProps> = ({
+  longResponse, collapsed, busy, copied, onCopy, onSave, onAction, onToggleCollapsed, onRegenerate,
+}) => <div className="dc-study-response-actions" aria-label="Study response actions">
+  <button type="button" onClick={onCopy} aria-label="Copy AI response">{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? 'Copied' : 'Copy'}</button>
+  <button type="button" onClick={onSave}><BookmarkPlus size={14}/> Save answer</button>
+  <button type="button" disabled={busy} onClick={() => onAction('notes')}><BookOpen size={14}/> Make notes</button>
+  <button type="button" disabled={busy} onClick={() => onAction('simplify')}><WandSparkles size={14}/> Simplify</button>
+  <button type="button" disabled={busy} onClick={() => onAction('summarize')}><FileText size={14}/> Summarize</button>
+  <button type="button" disabled={busy} onClick={() => onAction('quiz')}><ListChecks size={14}/> Quiz me</button>
+  <button type="button" disabled={busy} onClick={() => onAction('practice')}><GraduationCap size={14}/> Practice</button>
+  <button type="button" disabled={busy} onClick={() => onAction('followup')}><MessageCircleQuestion size={14}/> Go deeper</button>
+  <button type="button" disabled={busy} onClick={onRegenerate}><RefreshCcw size={14}/> Regenerate</button>
+  {longResponse && <button type="button" aria-expanded={!collapsed} onClick={onToggleCollapsed}>
+    {collapsed ? <ChevronDown size={14}/> : <ChevronUp size={14}/>} {collapsed ? 'Expand' : 'Collapse'}
+  </button>}
+</div>;
+
+export const StudyArtifactCard: React.FC<{
+  item: StudyArtifact; onOpen: () => void; onDelete: () => void;
+}> = ({ item, onOpen, onDelete }) => <article className="dc-study-artifact">
+  <span className="dc-study-artifact-kind">{item.kind === 'note' ? 'Study note' : 'Saved answer'}</span>
+  <button type="button" className="dc-study-artifact-open" onClick={onOpen}>
+    <strong>{item.title}</strong>
+    <small>{new Date(item.createdAt).toLocaleDateString()} · Open in chat</small>
+  </button>
+  <button type="button" className="dc-study-artifact-delete" onClick={onDelete} aria-label={'Delete ' + item.title}>Remove</button>
+</article>;
