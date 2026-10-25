@@ -219,6 +219,11 @@
 .dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-composer-top{
   margin-bottom:1px!important;
 }
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading.dc-study-composer-expanded .dc-ai-composer textarea {
+  min-height:180px!important;
+  height:210px!important;
+}
+
 .dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-toolbar-actions {
   margin-left:auto;
 }
