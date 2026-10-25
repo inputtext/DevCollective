@@ -9,9 +9,9 @@
 | Phase | Implemented in this branch | Still required before calling phase complete |
 |---|---|---|
 | 0 — Product cleanup | Remove misleading local REP-earned claims on Dashboard and fixed fake Roadmap stats; replace obsolete README | Full content inventory, cross-page copy QA and existing-client data migration |
-| 1 — Learning engine | Dedicated new-tab Learning Tracks, a seeded MERN 0–7 curriculum, official resources, server-enforced one-active-track and two-switch limit, ordered lessons | More vetted resources, mentor curriculum editor, richer lessons/assessments, second domain pilot |
+| 1 — Learning engine | Dedicated new-tab Learning Tracks, a seeded MERN 0–7 curriculum, official resources, server-enforced one-active-track and two-switch limit, ordered lessons | More vetted resources, richer interactive lessons/assessments, second domain pilot |
 | 2 — Verified progress & REP | GitHub evidence submissions, authorized reviewer queue, server-atomic and idempotent REP award, sequential level unlocks | E2E tests on staging Postgres, actual code evaluation/quizzes, dispute resolution and ledger reconciliation |
-| 3 — Collaboration | GitHub evidence links, mentor review, private Developer Transcript | Team formation, Kanban boards, GitHub webhook verification, mentors assigned to project teams, public transcript with consent |
+| 3 — Collaboration | GitHub evidence links, mentor review, audited mentor resource editing, private Developer Transcript | Team formation, Kanban boards, GitHub webhook verification, mentors assigned to project teams, public transcript with consent |
 | 4 — Trust & operations | Public post report button, protected admin triage queue, auditable dismiss/escalate decisions | Reversible hide/restore, timed user restrictions, appeals, content retention policy, notifications, cohort analytics |
 
 This is a **large foundational implementation**, not a claim that all five phases are production-complete.
@@ -55,7 +55,8 @@ flowchart TD
 ## Staged migrations (do NOT automatically run on production)
 
 1. `supabase/migrations/20261025190000_add_vnext_learning_tracks.sql`
-2. `supabase/migrations/20261025193000_add_content_report_triage.sql`
+2. `supabase/migrations/20261025191000_add_vnext_curriculum_audits.sql`
+3. `supabase/migrations/20261025193000_add_content_report_triage.sql`
 
 Before using these migrations on real data:
 1. Back up the database and review the SQL carefully with a database administrator.
@@ -67,7 +68,8 @@ Before using these migrations on real data:
 7. Have a mentor try approving their own evidence; it must fail.
 8. Verify a report can be filed once per reporter/target/reason; only an administrator can triage and the audit event is appended.
 9. Run UI and Playwright manual checks at 375/768/1440 widths. Confirm no overflow and keyboard access.
-10. Run `npm run lint`, the repo's security regression suite, and `npm run build` before considering a production merge.
+10. Have a verified mentor update a lesson; verify its audit revision and confirm the resource editor cannot change REP or level order.
+11. Run `npm run lint`, the repo's security regression suite, and `npm run build` before considering a production merge.
 
 **Rollback:** Prefer feature-flagging or reverting the application changes; dropping tables destroys user evidence and audit records. Schema rollback requires a written data retention and backup plan.
 
@@ -82,6 +84,8 @@ Before using these migrations on real data:
 
 - Roadmap Mentor generated plans are still independent of the authoritative new Learning Tracks curriculum.
 - Existing Level 0 server progression and REP remain separate; eventual consolidation needs careful historical ledger reconciliation.
+- Curriculum editors can update lesson links, descriptions and assignments, but cannot alter REP, order, or verification gates. Every edit is audited.
+- Study Buddy integration is optional and only includes current track context when the student explicitly checks the composer toggle.
 - Reviewer evidence is manual; merely linking a GitHub repo does not prove task completion until a human reviewer approves it.
 - Domain courses beyond MERN and mentor-curated YouTube playlists have not been seeded yet.
 - No public shareable transcript, automatic GitHub webhook verifier or secure code-execution sandbox was added in this pass.
