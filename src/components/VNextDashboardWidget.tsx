@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, CheckCircle2, Clock3, GitPullRequest, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useAuth as useClerkAuth } from '@clerk/react';
 
 type Lesson = {id:string;track_id:string;level_number:number;position:number;title:string};
 type Enroll = {track_id:string}|null;
@@ -8,6 +9,7 @@ type Item = {lesson_id:string;status:'pending'|'approved'|'rejected'};
 const openTracks = () => window.open('/learning/tracks','_blank','noopener,noreferrer');
 export const VNextDashboardWidget:React.FC=()=>{
   const { user }=useAuth();
+  const {getToken}=useClerkAuth();
   const [lessons,setLessons]=useState<Lesson[]>([]);
   const [enrollment,setEnrollment]=useState<Enroll>(null);
   const [submissions,setSubmissions]=useState<Item[]>([]);
@@ -15,10 +17,14 @@ export const VNextDashboardWidget:React.FC=()=>{
   useEffect(()=>{
     if(!user) return;
     let cancelled=false;
-    Promise.all([
-      fetch('/api/vnext/catalog',{credentials:'same-origin'}),
-      fetch('/api/vnext/me',{credentials:'same-origin'}),
-    ]).then(async([a,b])=>{
+    getToken().then(token=>{
+      if(!token)throw new Error('Sign in required.');
+      const requestInit:RequestInit={credentials:'same-origin',headers:{Authorization:'Bearer '+token}};
+      return Promise.all([
+        fetch('/api/vnext/catalog',requestInit),
+        fetch('/api/vnext/me',requestInit),
+      ]);
+    }).then(async([a,b])=>{
       if(!a.ok||!b.ok)throw new Error('Learning Tracks pilot is not configured.');
       const catalog=await a.json(),progress=await b.json();
       if(cancelled)return;
@@ -28,7 +34,7 @@ export const VNextDashboardWidget:React.FC=()=>{
       setAvailable(true);
     }).catch(()=>{if(!cancelled)setAvailable(false);});
     return ()=>{cancelled=true;};
-  },[user?.id]);
+  },[user?.id,getToken]);
   const relevant=useMemo(()=>lessons.filter(x=>x.track_id===enrollment?.track_id&&x.level_number>0),[lessons,enrollment]);
   const status=new Map(submissions.map(s=>[s.lesson_id,s.status]));
   const next=relevant.find(lesson=>status.get(lesson.id)!=='approved');
