@@ -104,6 +104,9 @@ export const AIWorkspacePage: React.FC = () => {
   const promptInputRef = useRef<HTMLTextAreaElement>(null);
   const noteUploadRef = useRef<HTMLInputElement>(null);
   const endOfConversationRef = useRef<HTMLDivElement>(null);
+  // In-flight responses must never cross Clerk account boundaries.
+  const activeClerkUserIdRef = useRef(userId);
+  activeClerkUserIdRef.current = userId;
   const [minimalUI, setMinimalUI] = useState(() => window.localStorage.getItem('dc-ai-ui-mode') !== 'classic');
   const [wallpaper, setWallpaper] = useState(() => window.localStorage.getItem('dc-ai-wallpaper') || 'aurora');
   const [wallpaperBlur, setWallpaperBlur] = useState(() => window.localStorage.getItem('dc-ai-wallpaper-blur') !== 'false');
@@ -124,6 +127,7 @@ export const AIWorkspacePage: React.FC = () => {
     setStudyNotebookOwner(userId || null);
     setStudyNotice('');
     setMessages([]); setDraft(''); setSearchQuery(''); setCollapsedAnswers([]);
+    setIsSending(false); setRequestError('');
   }, [userId]);
   useEffect(() => {
     if (!userId || studyNotebookOwner !== userId) return;
@@ -353,11 +357,13 @@ export const AIWorkspacePage: React.FC = () => {
   };
 
   const requestStudyBuddy = async (message: string, history: Message[], agentId: WorkspaceId = workspaceId as WorkspaceId, saveGeneratedNote = false) => {
+    const requestingClerkUserId = userId;
     setIsSending(true);
     setRequestError('');
     try {
       const token = await getToken();
       if (!token) throw new Error('Your session has expired. Please sign in again and retry.');
+      if (requestingClerkUserId !== activeClerkUserIdRef.current) return;
       const endpoint = agentId === 'project-mentor' ? '/api/ai/project-mentor' : '/api/ai/study-buddy';
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -365,14 +371,17 @@ export const AIWorkspacePage: React.FC = () => {
         body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, studyNotebook.pinnedContext).slice(0, 3000) : message, history: history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
+      if (requestingClerkUserId !== activeClerkUserIdRef.current) return;
       if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'The AI workspace request failed. Please try again.');
       if (typeof data.message !== 'string' || !data.message.trim()) throw new Error('The AI workspace returned an invalid response. Please retry.');
       setMessages((current) => [...current, { role: 'model', text: data.message.trim() }]);
       if (saveGeneratedNote && agentId === 'study-buddy') saveStudyItem('note', data.message.trim());
     } catch (error) {
-      setRequestError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+      if (requestingClerkUserId === activeClerkUserIdRef.current) {
+        setRequestError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+      }
     } finally {
-      setIsSending(false);
+      if (requestingClerkUserId === activeClerkUserIdRef.current) setIsSending(false);
     }
   };
 
