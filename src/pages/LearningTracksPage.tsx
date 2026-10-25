@@ -35,6 +35,7 @@ export const LearningTracksPage:React.FC = () => {
   const [progress,setProgress] = useState<Progress | null>(null);
   const [selected,setSelected] = useState(1);
   const [error,setError] = useState('');
+  const [loading,setLoading] = useState(true);
   const [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false);
   const [evidence,setEvidence] = useState<Record<string,string>>({});
@@ -47,7 +48,8 @@ export const LearningTracksPage:React.FC = () => {
   const [tab,setTab] = useState<'learn'|'transcript'|'review'>('learn');
 
   const refresh = useCallback(async()=>{
-    if(!user)return;
+    if(!user){setLoading(false);return;}
+    setLoading(true);
     try{
       const [all, mine] = await Promise.all([
         api<Data>('/api/vnext/catalog',getToken),api<Progress>('/api/vnext/me',getToken),
@@ -57,7 +59,10 @@ export const LearningTracksPage:React.FC = () => {
         const reviews=await api<{submissions:Review[]}>('/api/vnext/reviews',getToken);
         setReviewItems(reviews.submissions);setCanReview(true);
       } catch {setReviewItems([]);setCanReview(false);}
-    }catch(err){setError(err instanceof Error?err.message:'Could not load Learning Tracks.');}
+    }catch(err){
+      setError(err instanceof Error?err.message:'Could not load Learning Tracks.');
+      setCanReview(false);
+    }finally{setLoading(false);}
   },[user?.id,getToken]);
   useEffect(()=>{void refresh();},[refresh]);
   const submissions = useMemo(()=>new Map((progress?.submissions || []).map(s=>[s.lesson_id,s])),[progress]);
@@ -108,16 +113,23 @@ export const LearningTracksPage:React.FC = () => {
   if(loadingAuth) return <main className="dc-tracks-standalone" aria-live="polite"><p>Checking your session…</p></main>;
   if(!user) return <main className="dc-tracks-standalone"><h1>Sign in to access Learning Tracks</h1><p>Your lessons and submissions are private to your account.</p><a href="/">Return to DevCollective</a></main>;
   return <div className="dc-tracks-standalone">
-    <header className="dc-tracks-topbar"><div className="dc-tracks-brand"><BrandMark size={36}/><span><strong>DevCollective</strong><small>Learning Tracks · Beta</small></span></div><div className="dc-tracks-top-actions"><button type="button" onClick={openBack}><ArrowLeft size={16}/> Back to workspace</button><button type="button" onClick={()=>void refresh()}><RefreshCw size={16}/> Refresh</button></div></header>
+    <header className="dc-tracks-topbar"><div className="dc-tracks-brand"><BrandMark size={36}/><span><strong>DevCollective</strong><small>Learning Tracks · Beta</small></span></div><div className="dc-tracks-top-actions"><button type="button" onClick={openBack}><ArrowLeft size={16}/> Back to workspace</button><button type="button" disabled={loading} onClick={()=>void refresh()}><RefreshCw size={16}/> {loading?'Loading…':'Refresh'}</button></div></header>
     <main className="dc-tracks-body">
-      <section className="dc-tracks-hero"><div><span className="dc-tracks-kicker"><GraduationCap size={15}/> LEARNING OS / PILOT</span><h1>Build skills. Prove what you know.</h1><p>Follow a reviewed path, submit actual work, and progress only when your skills are verified.</p></div><div className="dc-tracks-metrics"><strong>{verified}/{requiredLessons.length || '—'}</strong><span>required lessons verified</span><small>{progress?.rep ?? user.rep} total REP · {remainingSwitches} domain switches left</small></div></section>
+      <section className="dc-tracks-hero"><div><span className="dc-tracks-kicker"><GraduationCap size={15}/> LEARNING OS / PILOT</span><h1>Build skills. Prove what you know.</h1><p>Follow a reviewed path, submit actual work, and progress only when your skills are verified.</p></div><div className="dc-tracks-metrics"><strong>{progress ? `${verified}/${requiredLessons.length || '—'}` : '—/—'}</strong><span>required lessons verified</span><small>{progress ? `${progress.rep} total REP · ${remainingSwitches} domain switches left` : loading ? 'Loading verified progress…' : 'Progress unavailable'}</small></div></section>
       {error && <div className="dc-tracks-alert" role="alert">{error}</div>}
       {notice && <div className="dc-tracks-success" role="status">{notice}</div>}
       <div className="dc-tracks-tabs" role="group" aria-label="Learning workspace views"><button type="button" aria-pressed={tab==='learn'} onClick={()=>setTab('learn')}><BookOpen size={16}/> Learn</button><button type="button" aria-pressed={tab==='transcript'} onClick={()=>setTab('transcript')}><Award size={16}/> Developer Transcript</button>{canReview && <button type="button" aria-pressed={tab==='review'} onClick={()=>setTab('review')}><ShieldCheck size={16}/> Review queue ({reviewItems.length})</button>}</div>
       {tab==='learn' && <>
         <section className="dc-tracks-section"><div className="dc-tracks-heading"><div><h2>Choose your developer track</h2><p>One active domain at a time. Switching is limited to twice by the server.</p></div></div>
           <div className="dc-track-options">{catalog.tracks.map(track=><article className="dc-track-option" key={track.id}><div className="dc-track-option-icon"><FileCode2 size={21}/></div><div><h3>{track.title}</h3><p>{track.description}</p><small>Curriculum v{track.version} · 8 levels</small></div><button type="button" disabled={busy || (Boolean(progress?.enrollment) && remainingSwitches===0 && progress?.enrollment?.track_id!==track.id)} aria-pressed={activeTrack?.id===track.id} onClick={()=>void action<{enrollment:Enrollment}>('/api/vnext/enroll',{trackId:track.id},()=>setNotice('Track enrollment saved.'))}>{activeTrack?.id===track.id?<><Check size={16}/> Enrolled</>:progress?.enrollment?'Switch track':'Start track'}<ArrowRight size={15}/></button></article>)}
-          {!catalog.tracks.length && !error && <p>Loading available tracks…</p>}</div>
+          {!catalog.tracks.length && <div className="dc-track-empty" role="status">
+            <BookOpen size={23}/>
+            <strong>{loading ? 'Loading available tracks…' : error ? 'Learning Tracks is unavailable' : 'No published learning tracks yet'}</strong>
+            <p>{loading ? 'Checking the learning catalog and your account.' :
+              error ? 'Check the message above. If the database migrations are missing, set up the pilot in staging before testing.' :
+              'The administrator has not published any developer tracks yet.'}</p>
+            {!loading && <button type="button" onClick={()=>void refresh()}><RefreshCw size={15}/> Retry loading</button>}
+          </div>}</div>
         </section>
         {activeTrack && <div className="dc-tracks-layout">
           <aside className="dc-tracks-level-nav"><h2>Learning roadmap</h2><p>Level 0 is optional. Levels 1–7 unlock in order.</p>{levelNames.map((title,index)=>{
