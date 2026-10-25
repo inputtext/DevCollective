@@ -9,7 +9,9 @@ import { supabaseAdmin } from './supabase';
 export function registerVNextLearningRoutes(
   app: Express,
   requireAuth: (req: Request, res: Response, next: NextFunction) => void,
+  requirePlatformAuth: (req: Request, res: Response, next: NextFunction) => void,
 ) {
+  const guards = [requireAuth, requirePlatformAuth];
   const uid = (req: Request) => String((req as Request & { authUserId?: string }).authUserId || '');
   const missing = (res: Response) => res.status(503).json({ error: 'Learning Tracks has not been configured yet.' });
   const message = (err: unknown) => {
@@ -28,7 +30,7 @@ export function registerVNextLearningRoutes(
     return supabaseAdmin;
   };
 
-  app.get('/api/vnext/catalog', requireAuth, async (_req, res) => {
+  app.get('/api/vnext/catalog', guards, async (_req, res) => {
     try {
       const client = db();
       const [tracks, lessons] = await Promise.all([
@@ -42,7 +44,7 @@ export function registerVNextLearningRoutes(
     } catch (e) { return failed(res, e); }
   });
 
-  app.get('/api/vnext/me', requireAuth, async (req, res) => {
+  app.get('/api/vnext/me', guards, async (req, res) => {
     try {
       const client = db();
       const userId = uid(req);
@@ -60,7 +62,7 @@ export function registerVNextLearningRoutes(
     } catch (e) { return failed(res, e); }
   });
 
-  app.post('/api/vnext/enroll', requireAuth, async (req, res) => {
+  app.post('/api/vnext/enroll', guards, async (req, res) => {
     const trackId = typeof req.body?.trackId === 'string' ? req.body.trackId : '';
     if (!/^[a-z0-9-]{2,50}$/.test(trackId)) return res.status(400).json({ error: 'Choose a valid track.' });
     try {
@@ -73,7 +75,7 @@ export function registerVNextLearningRoutes(
     }
   });
 
-  app.post('/api/vnext/evidence', requireAuth, async (req, res) => {
+  app.post('/api/vnext/evidence', guards, async (req, res) => {
     const lessonId = typeof req.body?.lessonId === 'string' ? req.body.lessonId : '';
     const url = typeof req.body?.evidenceUrl === 'string' ? req.body.evidenceUrl.trim() : '';
     const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
@@ -102,7 +104,7 @@ export function registerVNextLearningRoutes(
       (data?.role === 'mentor' && Boolean(data.mentor_verified_at));
   };
 
-  app.get('/api/vnext/reviews',requireAuth,async(req,res) => {
+  app.get('/api/vnext/reviews',guards,async(req,res) => {
     try {
       if (!await checkReviewer(uid(req))) return res.status(403).json({ error:'Reviewer access required.' });
       const { data,error } = await db().from('dc_evidence_submissions')
@@ -113,7 +115,7 @@ export function registerVNextLearningRoutes(
     } catch(e) { return failed(res,e); }
   });
 
-  app.post('/api/vnext/reviews/:id',requireAuth,async(req,res) => {
+  app.post('/api/vnext/reviews/:id',guards,async(req,res) => {
     const submissionId = String(req.params.id || '');
     const decision = req.body?.decision;
     const feedback = typeof req.body?.feedback === 'string' ? req.body.feedback.trim() : '';
@@ -131,7 +133,7 @@ export function registerVNextLearningRoutes(
     } catch(e) { return failed(res,e,/already reviewed/i.test(message(e)) ? 409 : 500); }
   });
 
-  app.get('/api/vnext/transcript',requireAuth,async(req,res) => {
+  app.get('/api/vnext/transcript',guards,async(req,res) => {
     try {
       const userId = uid(req), client = db();
       const [submissions,profile,ledger] = await Promise.all([
