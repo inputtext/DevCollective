@@ -168,10 +168,14 @@ export const AIWorkspacePage: React.FC = () => {
   useEffect(() => {
     if(workspaceId!=='study-buddy' || !userId)return;
     let cancelled=false;
-    Promise.all([
-      fetch('/api/vnext/catalog',{credentials:'same-origin'}),
-      fetch('/api/vnext/me',{credentials:'same-origin'})
-    ]).then(async([catalogResponse,meResponse])=>{
+    getToken().then(token=>{
+      if(!token)throw new Error('Not authenticated.');
+      const authenticated:RequestInit={credentials:'same-origin',headers:{Authorization:'Bearer '+token}};
+      return Promise.all([
+        fetch('/api/vnext/catalog',authenticated),
+        fetch('/api/vnext/me',authenticated)
+      ]);
+    }).then(async([catalogResponse,meResponse])=>{
       if(!catalogResponse.ok || !meResponse.ok)return;
       const catalog=await catalogResponse.json(),mine=await meResponse.json();
       const enrolled=mine?.enrollment?.track_id;
@@ -187,7 +191,7 @@ export const AIWorkspacePage: React.FC = () => {
         (lesson?' | Next verified lesson: '+String(lesson.title)+' | Goal: '+String(lesson.summary):' | Required lessons completed'));
     }).catch(()=>{if(!cancelled)setLearningTrackContext('');});
     return ()=>{cancelled=true;};
-  },[workspaceId,userId]);
+  },[workspaceId,userId,getToken]);
 
   const saveStudyItem = (kind: 'answer' | 'note', content: string) => {
     if (!userId || studyNotebookOwner !== userId) { setStudyNotice('Sign in to save materials.'); return; }
