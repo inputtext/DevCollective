@@ -6,7 +6,7 @@ import { MarkdownMessage } from '../components/MarkdownMessage';
 import { DebuggingLab } from '../components/DebuggingLab';
 import { BrandMark } from '../components/BrandMark';
 import { StudyResponseActions, StudyArtifactCard, STUDY_QUICK_PROMPTS, type StudyAction } from '../components/StudyBuddyTools';
-import { addStudyArtifact, emptyStudyNotebook, makeStudyActionPrompt, readStudyNotebook, STUDY_CONTEXT_LIMIT, studyPromptWithContext, writeStudyNotebook, type StudyArtifact, type StudyNotebook } from '../lib/studyBuddyNotebook';
+import { addStudyArtifact, compactStudyHistory, emptyStudyNotebook, makeStudyActionPrompt, readStudyNotebook, STUDY_CONTEXT_LIMIT, studyPromptWithContext, writeStudyNotebook, type StudyArtifact, type StudyNotebook } from '../lib/studyBuddyNotebook';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
 type Message = { role: 'user' | 'model'; text: string };
@@ -368,7 +368,7 @@ export const AIWorkspacePage: React.FC = () => {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, studyNotebook.pinnedContext).slice(0, 3000) : message, history: history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
+        body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, studyNotebook.pinnedContext).slice(0, 3000) : message, history: agentId === 'study-buddy' ? compactStudyHistory(history) : history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (requestingClerkUserId !== activeClerkUserIdRef.current) return;
