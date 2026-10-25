@@ -1,0 +1,279 @@
+/*
+ * Project Mentor — compact, reading-first layout.
+ * Exclusively scoped to Project Mentor. Leaves Study Buddy, Debugging
+ * Practice and Community Guide visuals/behaviors unchanged.
+ */
+.dc-ai-app.dc-ai-experience-project-mentor {
+  --mentor-compact-gap: 7px;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-main > .dc-ai-content {
+  padding-block: 8px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-hero {
+  min-height: 57px!important;
+  height:auto!important;
+  padding: 8px 16px!important;
+  border-radius: 12px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-hero:before {
+  top: 9px;bottom:9px;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-hero h1 {
+  font-size: clamp(22px, 2.1vw, 30px)!important;
+  line-height:1.08!important;
+  margin-bottom: 1px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-hero-copy > p {
+  font-size: 11.5px!important;
+  line-height:1.35!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-toolbar {
+  min-height:32px!important;
+  margin:var(--mentor-compact-gap) 0!important;
+  gap:7px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-toolbar button {
+  min-height:31px!important;
+  padding:6px 10px!important;
+  font-size:11.5px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-mentor-focus-button[aria-pressed="true"] {
+  background:var(--study-mint)!important;
+  border-color:var(--study-line)!important;
+  color:var(--study-ink)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-workspace-grid{
+  flex:1 1 0%!important;
+  min-height:0!important;height:0!important;
+  overflow:hidden!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-chat-panel{
+  flex:1 1 0%!important;
+  min-height:0!important;height:100%!important;
+  overflow:hidden!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-panel-heading {
+  min-height:41px!important;
+  padding:6px 13px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-panel-heading .dc-ai-agent-avatar{
+  height:28px!important;width:28px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-panel-heading strong {
+  font-size:12.5px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-save-conversation-button{
+  min-height:30px!important;
+  padding:5px 9px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context{
+  flex:0 0 auto!important;
+  padding:0 12px!important;
+  background:var(--study-card)!important;
+  border-bottom:1px solid var(--study-soft-line)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle {
+  width:100%;min-height:36px!important;
+  padding:5px 9px!important;
+  font-size:12px!important;
+  border:0!important;
+  background:var(--study-card)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle span{
+  gap:8px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-toggle small {
+  font-size:10.5px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-project-context-fields {
+  max-height:min(38dvh,275px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:12px!important;
+  gap:9px!important;
+  margin-bottom:9px!important;
+}
+/* Response reading viewport owns the available space. */
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-conversation{
+  flex:1 1 0%!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:16px clamp(12px,2.2vw,26px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-message-list {
+  width:100%!important;
+  max-width:940px!important;
+  gap:16px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-user-message{
+  gap:9px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-user-message > span {
+  width:27px!important;height:27px!important;
+  flex:0 0 27px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-user-message .dc-ai-message-body {
+  padding:12px 15px!important;
+  border-radius:11px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-assistant-message .dc-ai-message-body{
+  padding:16px 18px!important;
+  border-radius:12px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown,
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown p {
+  font-size:15px!important;
+  line-height:1.66!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown :is(p,ol,ul,blockquote) {
+  max-width:76ch!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown p {
+  margin-bottom:10px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown :is(h2,h3,h4){
+  margin:16px 0 7px!important;
+  line-height:1.27!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown li{
+  margin:5px 0!important;
+  line-height:1.65!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-save-plan-button {
+  margin-top:9px!important;
+}
+/* Composer takes only as much room as necessary in the default view. */
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer {
+  flex:0 0 auto!important;
+  padding:9px 12px!important;
+  margin:4px clamp(8px,1.4vw,15px) 9px!important;
+  border-radius:12px!important;
+  box-shadow:1px 2px 0 rgba(40,48,64,.06)!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-composer-top{
+  margin-bottom:2px!important;
+  min-height:24px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-composer-top strong{
+  font-size:12px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-composer-top button{
+  min-height:27px!important;
+  padding:4px 8px!important;
+  font-size:11px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer textarea {
+  display:block!important;
+  min-height:54px!important;
+  height:60px!important;
+  max-height:230px!important;
+  padding:8px 5px!important;
+  font-size:14px!important;
+  line-height:1.55!important;
+  resize:vertical!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer-footer{
+  padding-top:5px!important;
+  gap:8px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer-footer > span{
+  font-size:10.5px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer-footer > button {
+  min-height:33px!important;
+  font-size:11px!important;
+  padding:6px 10px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor .dc-collective-composer-hint{
+  display:none!important;
+}
+/* Expanding a prompt is an explicit, temporary authoring choice. */
+.dc-ai-app.dc-ai-experience-project-mentor.dc-study-composer-expanded .dc-ai-composer{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-study-composer-expanded .dc-ai-composer textarea{
+  min-height:180px!important;
+  height:210px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-ai-hero{
+  display:none!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-toolbar {
+  margin-top:0!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-workspace-label,
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-ai-project-context {
+  display:none!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-ai-composer {
+  padding-block:7px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-ai-composer textarea {
+  height:48px!important;
+  min-height:48px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-composer-top{
+  margin-bottom:1px!important;
+}
+.dc-ai-app.dc-ai-experience-project-mentor.dc-mentor-focus-reading .dc-collective-toolbar-actions {
+  margin-left:auto;
+}
+@media(max-width:760px) {
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-main > .dc-ai-content {
+    padding:9px!important;
+    height:0!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-workspace-grid{
+    flex:1 0 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-chat-panel{
+    flex:none!important;
+    height:auto!important;
+    min-height:65dvh!important;
+    overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-conversation{
+    flex:none!important;
+    height:auto!important;
+    min-height:32dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-collective-toolbar{
+    align-items:flex-start!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-collective-toolbar-actions{
+    width:100%!important;
+    flex-wrap:wrap;
+    justify-content:flex-start!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-composer{
+    position:sticky!important;
+    bottom:6px!important;
+    z-index:8;
+    margin:8px!important;
+    background:var(--study-card)!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor.dc-study-composer-expanded .dc-ai-composer{
+    position:sticky!important;
+  }
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown,
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-markdown p {
+    font-size:14.5px!important;
+    line-height:1.69!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .dc-ai-app.dc-ai-experience-project-mentor .dc-ai-workspace-grid{
+    transition:none!important;
+  }
+}
