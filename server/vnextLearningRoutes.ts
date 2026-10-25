@@ -13,20 +13,40 @@ export function registerVNextLearningRoutes(
 ) {
   const guards = [requireAuth, requirePlatformAuth];
   const uid = (req: Request) => String((req as Request & { authUserId?: string }).authUserId || '');
-  const missing = (res: Response) => res.status(503).json({ error: 'Learning Tracks has not been configured yet.' });
   const message = (err: unknown) => {
-    const text = err instanceof Error ? err.message : String(err);
-    // Never include PostgREST query strings or server credentials in API errors.
-    if (/does not exist|schema cache|relation|function public.dc_/i.test(text))
-      return 'Learning Tracks database migration is not yet installed.';
-    return text.slice(0, 240);
+    // Supabase/PostgREST errors are plain objects, not Error instances.
+    // String(err) would produce "[object Object]" and conceal the real failure.
+    const fields = err && typeof err === 'object' ? err as { code?: unknown; message?: unknown } : {};
+    const text = err instanceof Error ? err.message :
+      typeof fields.message === 'string' ? fields.message : typeof err === 'string' ? err : '';
+    const code = typeof fields.code === 'string' ? fields.code : '';
+    // Do not expose raw PostgREST errors, SQL details or credentials to a browser.
+    if (['42P01', '42883', 'PGRST205', 'PGRST202'].includes(code) ||
+      /does not exist|schema cache|could not find the (table|function)/i.test(text))
+      return 'Learning Tracks is not ready: the vNext database migrations are missing. Apply them to a staging Supabase database before testing.';
+    if (/^Learning Tracks database connection is not configured\./.test(text))
+      return text;
+    if (code === '42501' || /permission denied|insufficient privilege/i.test(text))
+      return 'Learning Tracks database permissions are not configured correctly.';
+    // Only expected user-facing business rules may be returned as-is.
+    if (/^(Domain switch limit reached|Unknown or unpublished track|Complete previous verified lessons first|Submission already pending or approved|Enroll in a track first|Lesson unavailable for active track|Submission already reviewed|Reviewing your own submission is not allowed|Reviewer permission denied|Invalid decision|Submission not found|Notes too long|A GitHub repository or pull-request HTTPS link is required)([.!]|$)/i.test(text))
+      return text.slice(0, 240);
+    return 'Learning Tracks request failed. Please try again or check the server logs.';
   };
   const failed = (res: Response, error: unknown, status = 500) => {
     const problem = message(error);
-    return res.status(problem.includes('migration is not yet') ? 503 : status).json({ error: problem });
+    const unavailable = /^Learning Tracks (is not ready|database connection|database permissions)/.test(problem);
+    if (status >= 500) {
+      const fields = error && typeof error === 'object' ? error as { code?: unknown; message?: unknown } : {};
+      console.error('[vnext-learning] Request failed', {
+        code: typeof fields.code === 'string' ? fields.code : 'unknown',
+        message: typeof fields.message === 'string' ? fields.message.slice(0, 350) : problem,
+      });
+    }
+    return res.status(unavailable ? 503 : status).json({ error: problem });
   };
   const db = () => {
-    if (!supabaseAdmin) throw new Error('Learning Tracks database migration is not yet installed.');
+    if (!supabaseAdmin) throw new Error('Learning Tracks database connection is not configured. Check the server Supabase environment settings.');
     return supabaseAdmin;
   };
 
