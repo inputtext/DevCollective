@@ -946,3 +946,14 @@
 body:has(.dc-ai-study-refined) button.fixed.bottom-5.right-5.z-\[60\]{
   display:none!important;
 }
+
+/* Learning Tracks integration is opt-in; Study Buddy stays usable without vNext. */
+.dc-ai-app.dc-ai-study-refined .dc-study-context-opt-in{
+  display:flex;align-items:center;gap:8px;margin:8px 0 2px;
+  font-size:11px;line-height:1.4;color:var(--study-secondary);
+  cursor:pointer;
+}
+.dc-ai-app.dc-ai-study-refined .dc-study-context-opt-in input{
+  appearance:auto;accent-color:var(--study-focus);width:14px;height:14px;
+  flex:0 0 14px;
+}
