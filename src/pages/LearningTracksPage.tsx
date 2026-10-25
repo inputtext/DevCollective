@@ -37,6 +37,8 @@ export const LearningTracksPage:React.FC = () => {
   const [notes,setNotes] = useState<Record<string,string>>({});
   const [reviewItems,setReviewItems] = useState<Review[]>([]);
   const [canReview,setCanReview] = useState(false);
+  const [editingLesson,setEditingLesson]=useState<string|null>(null);
+  const [curriculumDraft,setCurriculumDraft]=useState({resourceUrl:'',summary:'',assignmentPrompt:''});
   const [reviewNotes,setReviewNotes] = useState<Record<string,string>>({});
   const [tab,setTab] = useState<'learn'|'transcript'|'review'>('learn');
 
@@ -82,6 +84,15 @@ export const LearningTracksPage:React.FC = () => {
       {decision,feedback:reviewNotes[item.id] || ''},
       result=>setNotice('Review saved. REP awarded: '+result.review.repAwarded+'.'));
   };
+  const editCurriculum=(lesson:Lesson)=>{
+    if(editingLesson===lesson.id){setEditingLesson(null);return;}
+    setEditingLesson(lesson.id);
+    setCurriculumDraft({resourceUrl:lesson.resource_url,summary:lesson.summary,assignmentPrompt:lesson.assignment_prompt});
+  };
+  const saveCurriculum=(lesson:Lesson)=>{
+    void action<{lesson:Lesson}>('/api/vnext/lessons/'+encodeURIComponent(lesson.id),
+      curriculumDraft,()=>{setEditingLesson(null);setNotice('Curriculum updated and audit revision saved.');});
+  };
   const eligible = (lesson:Lesson) => {
     if(lesson.level_number===0)return true;
     return !requiredLessons.some(other=>
@@ -115,6 +126,15 @@ export const LearningTracksPage:React.FC = () => {
           {chosenLessons.map((lesson)=>{const status=submissions.get(lesson.id);const unlocked=eligible(lesson);
             return <article className="dc-tracks-lesson" key={lesson.id}><div className="dc-tracks-lesson-top"><div><span className="dc-tracks-kicker">LESSON {lesson.position} · {lesson.rep_reward} VERIFIED REP</span><h3>{lesson.title}</h3><p>{lesson.summary}</p></div><span className={'dc-tracks-status '+(status?.status|| (unlocked?'ready':'locked'))}>{status?.status || (unlocked?'Ready':'Locked')}</span></div>
               <a className="dc-tracks-resource" href={lesson.resource_url} target="_blank" rel="noopener noreferrer"><BookOpen size={16}/> Read official learning resource <ExternalLink size={14}/></a>
+              {canReview && <div className="dc-tracks-curator"><button type="button" className="dc-tracks-curator-toggle" aria-expanded={editingLesson===lesson.id} onClick={()=>editCurriculum(lesson)}>{editingLesson===lesson.id?'Close curriculum editor':'Edit resource & assignment (mentor)'}</button>
+                {editingLesson===lesson.id && <form className="dc-tracks-form" onSubmit={event=>{event.preventDefault();saveCurriculum(lesson);}}>
+                  <label>Resource HTTPS URL<input required type="url" value={curriculumDraft.resourceUrl} onChange={event=>setCurriculumDraft(current=>({...current,resourceUrl:event.target.value}))}/></label>
+                  <label>Lesson summary<textarea required minLength={10} maxLength={500} rows={2} value={curriculumDraft.summary} onChange={event=>setCurriculumDraft(current=>({...current,summary:event.target.value}))}/></label>
+                  <label>Practical assignment<textarea required minLength={20} maxLength={1200} rows={3} value={curriculumDraft.assignmentPrompt} onChange={event=>setCurriculumDraft(current=>({...current,assignmentPrompt:event.target.value}))}/></label>
+                  <button type="submit" disabled={busy}>Save audited revision</button>
+                  <small>Curriculum editing cannot change REP amounts, level order or student progress.</small>
+                </form>}
+              </div>}
               <div className="dc-tracks-assignment"><strong><GitPullRequest size={16}/> Practical evidence</strong><p>{lesson.assignment_prompt}</p></div>
               {status?.feedback && <p className="dc-tracks-feedback"><strong>Reviewer feedback:</strong> {status.feedback}</p>}
               {status?.status==='approved' ? <p className="dc-tracks-approved"><CheckCircle2 size={17}/> Verified and awarded by the server</p>:
