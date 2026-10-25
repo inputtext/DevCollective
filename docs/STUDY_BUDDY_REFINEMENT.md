@@ -46,3 +46,25 @@ No new backend tables or Supabase migrations were created. All real AI generatio
 8. Regression: Project Mentor saved plans/conversations, other AI modes and original app navigation.
 9. CI: TypeScript, existing API regression tests, notebook unit tests, production build and Windows compatibility.
 10. Manual authenticated browser walkthrough still required; CI alone cannot prove interaction and visual quality.
+
+## Intelligence Studio: remaining three workspaces (same branch)
+
+The Soft Neo-Brutalist visual system now extends to every standalone route:
+
+| Workspace | Design | Existing behavior deliberately retained |
+|---|---|---|
+| `/ai-workspace/project-mentor` | Pastel project mentoring desk, wider AI answers, compact header, collapsible saved-plan rail and expandable prompt | Existing authenticated mentoring calls, project-context fields, plan saving, chat saving and progress persistence |
+| `/ai-workspace/debugging-practice` | Full-width pastel coding workbench with larger editor, readable instructions, differentiated run/test/hint/diagnose actions | Existing challenge loading, isolated runtime runner, server-backed verification/hints and diagnosis |
+| `/ai-workspace/community-guide` | Gentle discovery workspace, compact prompt, optional history panel and honest preview badges | Currently a **UI preview** only; no fictitious AI community recommendations or invented persistence |
+
+The same Pastel / Midnight toggle is available on all four Intelligence pages via `dc-study-theme`, defaulting to pastel unless the user selects Midnight. The Project Mentor and Community Guide right panels are closed initially and can be reopened through their visible toolbar buttons. Debugging Practice does not render a chat composer: the dedicated debugging editor is the primary input.
+
+**Scope guarantees:** UI files and CSS only. No changes to `server/aiRoutes.ts`, `server/debuggingRoutes.ts`, the database schema, access control, or the authenticated platform outside Intelligence Studio. Style changes are scoped to `.dc-ai-collective-refined` and per-agent classes, with responsive adaptations; Study Buddy's approved interactions remain unchanged.
+
+### Manual validation of the three new designs
+
+1. Project Mentor: create a plan, save the plan, reopen it, edit progress, save conversation, and revisit the saved-chat panel.
+2. Debugging: select all existing challenges; run tests, request hints and diagnoses, inspect verification results and reset the code editor.
+3. Community Guide: verify preview wording, prompt capture (no server request), and the history toggle.
+4. All three: Pastel/Midnight theme toggle, laptop/mobile overflow, keyboard focus, narrow-width panel behavior, and access isolation.
+5. Confirm Study Buddy still has its familiar interface, notes, quiz, clipboard and saved-context functions.
