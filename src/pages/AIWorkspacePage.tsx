@@ -1,9 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles, Bookmark, FileText, Pin, Upload, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { MarkdownMessage } from '../components/MarkdownMessage';
 import { DebuggingLab } from '../components/DebuggingLab';
+import { BrandMark } from '../components/BrandMark';
+import { StudyResponseActions, StudyArtifactCard, STUDY_QUICK_PROMPTS, type StudyAction } from '../components/StudyBuddyTools';
+import { addStudyArtifact, emptyStudyNotebook, makeStudyActionPrompt, readStudyNotebook, STUDY_CONTEXT_LIMIT, studyPromptWithContext, writeStudyNotebook, type StudyArtifact, type StudyNotebook } from '../lib/studyBuddyNotebook';
 
 type WorkspaceId = 'study-buddy' | 'project-mentor' | 'debugging-practice' | 'community-guide';
 type Message = { role: 'user' | 'model'; text: string };
@@ -66,7 +69,7 @@ const isWorkspaceId = (value: string): value is WorkspaceId => value in workspac
 
 export const AIWorkspacePage: React.FC = () => {
   const { user, loadingAuth } = useAuth();
-  const { getToken } = useClerkAuth();
+  const { getToken, userId } = useClerkAuth();
   const workspaceId = window.location.pathname.split('/').filter(Boolean).at(-1) || '';
   const valid = isWorkspaceId(workspaceId);
   const config = valid ? workspaceConfig[workspaceId] : workspaceConfig['study-buddy'];
@@ -89,7 +92,17 @@ export const AIWorkspacePage: React.FC = () => {
   const [planProgress, setPlanProgress] = useState<PlanProgress>({ milestones: [] });
   const [progressSaving, setProgressSaving] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [historyCollapsed, setHistoryCollapsed] = useState(false);
+  const [historyCollapsed, setHistoryCollapsed] = useState(() => window.location.pathname.endsWith('/study-buddy'));
+  const [studyTab, setStudyTab] = useState<'history' | 'saved' | 'notes' | 'context'>('history');
+  const [studyNotebook, setStudyNotebook] = useState<StudyNotebook>(emptyStudyNotebook);
+  const [studyNotebookOwner, setStudyNotebookOwner] = useState<string | null>(null);
+  const [studyNotice, setStudyNotice] = useState('');
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [collapsedAnswers, setCollapsedAnswers] = useState<number[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const promptInputRef = useRef<HTMLTextAreaElement>(null);
+  const noteUploadRef = useRef<HTMLInputElement>(null);
   const [minimalUI, setMinimalUI] = useState(() => window.localStorage.getItem('dc-ai-ui-mode') !== 'classic');
   const [wallpaper, setWallpaper] = useState(() => window.localStorage.getItem('dc-ai-wallpaper') || 'aurora');
   const [wallpaperBlur, setWallpaperBlur] = useState(() => window.localStorage.getItem('dc-ai-wallpaper-blur') !== 'false');
@@ -103,6 +116,60 @@ export const AIWorkspacePage: React.FC = () => {
   useEffect(() => { window.localStorage.setItem('dc-ai-wallpaper', wallpaper); }, [wallpaper]);
   useEffect(() => { window.localStorage.setItem('dc-ai-wallpaper-blur', String(wallpaperBlur)); }, [wallpaperBlur]);
   useEffect(() => { window.localStorage.setItem('dc-ai-opaque-panels', String(opaquePanels)); }, [opaquePanels]);
+
+  useEffect(() => {
+    setStudyNotebookOwner(null);
+    setStudyNotebook(userId ? readStudyNotebook(window.localStorage, userId) : emptyStudyNotebook());
+    setStudyNotebookOwner(userId || null);
+    setStudyNotice('');
+  }, [userId]);
+  useEffect(() => {
+    if (!userId || studyNotebookOwner !== userId) return;
+    if (!writeStudyNotebook(window.localStorage, userId, studyNotebook)) setStudyNotice('Browser storage is unavailable or full. Material was not saved.');
+  }, [userId, studyNotebookOwner, studyNotebook]);
+  useEffect(() => {
+    if (workspaceId !== 'study-buddy') return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault(); searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [workspaceId]);
+
+  const saveStudyItem = (kind: 'answer' | 'note', content: string) => {
+    if (!userId || studyNotebookOwner !== userId) { setStudyNotice('Sign in to save materials.'); return; }
+    const item: StudyArtifact = { id: Date.now() + '-' + Math.random().toString(36).slice(2),
+      kind, title: content.replace(/[#*_~\n]+/g, ' ').trim().slice(0, 78) || 'Study material',
+      content, createdAt: Date.now() };
+    setStudyNotebook(current => addStudyArtifact(current, item));
+    setStudyNotice(kind === 'note' ? 'Study notes saved in this browser.' : 'Answer saved in this browser.');
+  };
+  const copyStudyAnswer = async (content: string, index: number) => {
+    try { await navigator.clipboard.writeText(content); setCopiedIndex(index); setStudyNotice('Answer copied.'); }
+    catch { setStudyNotice('Could not access clipboard. Select text to copy manually.'); }
+  };
+  const openStudyArtifact = (item: StudyArtifact) => {
+    setMessages(current => [...current,
+      { role: 'user', text: 'Opened ' + (item.kind === 'note' ? 'notes' : 'saved answer') + ': ' + item.title },
+      { role: 'model', text: item.content }]);
+    setHistoryCollapsed(true); setSearchQuery(''); setStudyNotice('Opened saved material in your chat.');
+  };
+  const prepareStudyPrompt = (prompt: string) => { setDraft(prompt); promptInputRef.current?.focus(); };
+  const readStudyTextNote = async (file?: File) => {
+    if (!file) return;
+    if (!/\.(txt|md|markdown)$/i.test(file.name) || file.size > 100_000) {
+      setStudyNotice('Choose a .txt or .md note under 100 KB. PDF import is not supported here.'); return;
+    }
+    try {
+      const content = await file.text();
+      prepareStudyPrompt('Help me study these notes:\n\n' + content.slice(0, 2200));
+      setStudyNotice('Note added to composer. Review it before sending.');
+    } catch { setStudyNotice('Could not read this note.'); }
+    finally { if (noteUploadRef.current) noteUploadRef.current.value = ''; }
+  };
+
   const initials = useMemo(() => (user?.name || 'Developer').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(), [user?.name]);
 
   useEffect(() => {
