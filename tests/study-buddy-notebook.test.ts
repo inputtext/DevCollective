@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addStudyArtifact, emptyStudyNotebook, makeStudyActionPrompt,
+  addStudyArtifact, compactStudyHistory, emptyStudyNotebook, makeStudyActionPrompt,
   readStudyNotebook, studyPromptWithContext, studyStorageKey,
   validateStudyNotebook, writeStudyNotebook,
 } from '../src/lib/studyBuddyNotebook';
@@ -53,4 +53,15 @@ test('storage permission errors fail visibly instead of claiming persistence', (
   const noStorage = {getItem: () => { throw new Error('blocked'); },setItem: () => {throw new Error('blocked');}};
   assert.deepEqual(readStudyNotebook(noStorage, 'uid'), emptyStudyNotebook());
   assert.equal(writeStudyNotebook(noStorage, 'uid', emptyStudyNotebook()), false);
+});
+
+test('large conversation responses are compacted below backend history limits', () => {
+  const messages = Array.from({length: 20}, (_, index) => ({
+    role: (index % 2 ? 'model' : 'user') as 'user' | 'model',
+    text: 'long answer '.repeat(1300),
+  }));
+  const compact = compactStudyHistory(messages);
+  assert.equal(compact.length, 8);
+  assert.ok(compact.every(m => m.text.length <= 1800 && m.text.length > 0));
+  assert.ok(compact.reduce((sum, item) => sum + item.text.length, 0) <= 16_000);
 });
