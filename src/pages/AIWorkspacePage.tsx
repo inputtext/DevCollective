@@ -515,6 +515,9 @@ export const AIWorkspacePage: React.FC = () => {
               <div
                 className="dc-ai-conversation"
                 onWheel={(event) => {
+                  // Native scrolling is smoother for long Project Mentor replies.
+                  // Avoid manually adding wheel delta a second time.
+                  if (workspaceId === 'project-mentor') return;
                   const container = event.currentTarget;
                   if (container.scrollHeight > container.clientHeight) {
                     container.scrollTop += event.deltaY;
