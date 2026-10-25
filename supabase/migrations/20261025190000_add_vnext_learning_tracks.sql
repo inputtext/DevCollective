@@ -141,6 +141,7 @@ begin
   select * into v_submission from public.dc_evidence_submissions where id=p_submission_id for update;
   if not found then raise exception 'Submission not found'; end if;
   if v_submission.status <> 'pending' then raise exception 'Submission already reviewed'; end if;
+  if v_submission.user_id=p_reviewer_id then raise exception 'Reviewing your own submission is not allowed'; end if;
   update public.dc_evidence_submissions set status=p_decision,reviewed_by=p_reviewer_id,
     reviewed_at=now(),feedback=left(coalesce(p_feedback,''),1200) where id=p_submission_id;
   if p_decision='approved' then
