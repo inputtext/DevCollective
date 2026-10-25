@@ -104,6 +104,27 @@ export function registerVNextLearningRoutes(
       (data?.role === 'mentor' && Boolean(data.mentor_verified_at));
   };
 
+
+  app.patch('/api/vnext/lessons/:id',guards,async(req,res)=>{
+    const lessonId=String(req.params.id || '');
+    const resourceUrl=typeof req.body?.resourceUrl==='string'?req.body.resourceUrl.trim():'';
+    const summary=typeof req.body?.summary==='string'?req.body.summary.trim():'';
+    const assignment=typeof req.body?.assignmentPrompt==='string'?req.body.assignmentPrompt.trim():'';
+    if(!/^[a-z0-9-]{3,90}$/.test(lessonId) ||
+      !/^https:\/\/[^\s]+$/.test(resourceUrl) || resourceUrl.length>900 ||
+      summary.length<10 || summary.length>500 || assignment.length<20 || assignment.length>1200)
+      return res.status(400).json({error:'Valid HTTPS resource, lesson summary and assignment instructions required.'});
+    try{
+      if(!await checkReviewer(uid(req)))return res.status(403).json({error:'Verified curator access required.'});
+      const {data,error}=await db().rpc('dc_edit_learning_lesson',{
+        p_lesson_id:lessonId,p_editor_id:uid(req),p_resource_url:resourceUrl,
+        p_summary:summary,p_assignment_prompt:assignment
+      });
+      if(error)throw error;
+      return res.json({lesson:data, auditRecorded:true});
+    }catch(e){return failed(res,e);}
+  });
+
   app.get('/api/vnext/reviews',guards,async(req,res) => {
     try {
       if (!await checkReviewer(uid(req))) return res.status(403).json({ error:'Reviewer access required.' });
