@@ -97,6 +97,8 @@ export const AIWorkspacePage: React.FC = () => {
   const [studyNotebook, setStudyNotebook] = useState<StudyNotebook>(emptyStudyNotebook);
   const [studyNotebookOwner, setStudyNotebookOwner] = useState<string | null>(null);
   const [studyNotice, setStudyNotice] = useState('');
+  const [learningTrackContext, setLearningTrackContext] = useState('');
+  const [useLearningTrackContext, setUseLearningTrackContext] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [collapsedAnswers, setCollapsedAnswers] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -135,6 +137,7 @@ export const AIWorkspacePage: React.FC = () => {
     setStudyNotebook(userId ? readStudyNotebook(window.localStorage, userId) : emptyStudyNotebook());
     setStudyNotebookOwner(userId || null);
     setStudyNotice('');
+    setLearningTrackContext('');setUseLearningTrackContext(false);
     setMessages([]); setDraft(''); setSearchQuery(''); setCollapsedAnswers([]);
     setStudyShortcut(null); setComposerExpanded(false);
     setIsSending(false); setRequestError('');
@@ -158,6 +161,33 @@ export const AIWorkspacePage: React.FC = () => {
     if (workspaceId !== 'study-buddy' || searchQuery.trim()) return;
     endOfConversationRef.current?.scrollIntoView({ block: 'end', behavior: 'instant' });
   }, [messages.length, workspaceId, searchQuery]);
+
+
+  // Optional curriculum context. Disabled by default: students explicitly opt
+  // into including their current learning track with a Study Buddy AI request.
+  useEffect(() => {
+    if(workspaceId!=='study-buddy' || !userId)return;
+    let cancelled=false;
+    Promise.all([
+      fetch('/api/vnext/catalog',{credentials:'same-origin'}),
+      fetch('/api/vnext/me',{credentials:'same-origin'})
+    ]).then(async([catalogResponse,meResponse])=>{
+      if(!catalogResponse.ok || !meResponse.ok)return;
+      const catalog=await catalogResponse.json(),mine=await meResponse.json();
+      const enrolled=mine?.enrollment?.track_id;
+      if(!enrolled || !Array.isArray(catalog?.tracks) || !Array.isArray(catalog?.lessons))return;
+      const track=catalog.tracks.find((item:{id:string})=>item.id===enrolled);
+      const required=catalog.lessons.filter((item:{track_id:string;level_number:number})=>
+        item.track_id===enrolled && item.level_number>0);
+      const verified=new Set((mine?.submissions || []).filter((item:{status:string})=>
+        item.status==='approved').map((item:{lesson_id:string})=>item.lesson_id));
+      const lesson=required.find((item:{id:string})=>!verified.has(item.id));
+      if(!cancelled)setLearningTrackContext(
+        'Enrolled track: '+String(track?.title || enrolled)+
+        (lesson?' | Next verified lesson: '+String(lesson.title)+' | Goal: '+String(lesson.summary):' | Required lessons completed'));
+    }).catch(()=>{if(!cancelled)setLearningTrackContext('');});
+    return ()=>{cancelled=true;};
+  },[workspaceId,userId]);
 
   const saveStudyItem = (kind: 'answer' | 'note', content: string) => {
     if (!userId || studyNotebookOwner !== userId) { setStudyNotice('Sign in to save materials.'); return; }
@@ -390,7 +420,7 @@ export const AIWorkspacePage: React.FC = () => {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, studyNotebook.pinnedContext).slice(0, 3000) : message, history: agentId === 'study-buddy' ? compactStudyHistory(history) : history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
+        body: JSON.stringify({ message: agentId === 'study-buddy' ? studyPromptWithContext(message, [studyNotebook.pinnedContext, useLearningTrackContext ? learningTrackContext : ''].filter(Boolean).join('\n')).slice(0, 3000) : message, history: agentId === 'study-buddy' ? compactStudyHistory(history) : history.slice(-16).map(({ role, text }) => ({ role, text })), ...(agentId === 'project-mentor' ? { projectContext } : {}) }),
       });
       const data = await response.json().catch(() => ({}));
       if (requestingClerkUserId !== activeClerkUserIdRef.current) return;
@@ -533,7 +563,7 @@ export const AIWorkspacePage: React.FC = () => {
   {workspaceId === 'project-mentor' && message.role === 'model' && <button type="button" className="dc-ai-save-plan-button" onClick={() => void savePlan(index)} disabled={savingMessageIndex !== null}>{savingMessageIndex === index ? 'Saving…' : 'Save plan'}</button>}
 </div></div>)}{workspaceId === 'study-buddy' && searchQuery.trim() && searchedMessages.length === 0 && <div className="dc-study-search-empty">No messages match “{searchQuery}”. <button type="button" onClick={() => setSearchQuery('')}>Clear search</button></div>}{isSending && <div className="dc-ai-thinking" role="status" aria-live="polite"><span className="dc-ai-loader" /><span>Study Buddy is thinking…</span></div>}{requestError && <div className="dc-ai-request-error" role="alert"><div><strong>We couldn’t get a response.</strong><p>{requestError}</p></div><button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button></div>}{showInfo && <div className="dc-ai-integration-note"><Sparkles size={16} /><div><strong>Prompt captured in this UI preview</strong><p>No AI request has been sent. This workspace is a UI preview while its agent integration is being built.</p><button type="button" onClick={() => setShowInfo(false)}><Check size={13} /> Got it</button></div></div>}{workspaceId === 'study-buddy' && <div ref={endOfConversationRef} aria-hidden="true" />}</div>}
               </div>
-              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}>{workspaceId !== 'study-buddy' && <div className="dc-collective-composer-top"><strong>{workspaceId === 'project-mentor' ? 'Ask your Project Mentor' : 'Explore your community'}</strong><button type="button" aria-expanded={composerExpanded} aria-label={composerExpanded ? 'Minimize prompt editor' : 'Expand prompt editor'} onClick={() => setComposerExpanded(expanded => !expanded)}>{composerExpanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>} {composerExpanded ? 'Minimize' : 'Expand'}</button></div>}{workspaceId === 'study-buddy' && <><div className="dc-study-composer-top"><strong>Ask Study Buddy</strong><div className="dc-study-composer-actions"><button type="button" className="dc-study-expand-toggle" onClick={() => setComposerExpanded(v => !v)} aria-label={composerExpanded ? 'Minimize prompt editor' : 'Expand prompt editor'} aria-expanded={composerExpanded}>{composerExpanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}<span>{composerExpanded ? 'Minimize' : 'Expand'}</span></button><button type="button" onClick={() => noteUploadRef.current?.click()}><Upload size={15}/> Add notes</button></div><input ref={noteUploadRef} className="sr-only" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" aria-label="Import text or Markdown study note" onChange={event => void readStudyTextNote(event.target.files?.[0])}/></div><div className="dc-study-prompt-chips">{STUDY_QUICK_PROMPTS.map(({label,action,icon:QuickIcon}) => <button type="button" key={label} aria-pressed={studyShortcut === action} disabled={isSending} onClick={() => chooseStudyShortcut(action)}><QuickIcon size={14}/>{label}</button>)}</div></>}<textarea ref={promptInputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (draft.trim() && !isSending) sendDraft(); } }} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" || workspaceId === "project-mentor" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : workspaceId === "project-mentor" ? "Ask Project Mentor" : "Preview prompt"}</span></button></div>{workspaceId === 'study-buddy' && <p className="dc-study-composer-hint">{studyShortcut && <strong>Mode: {studyShortcut} · </strong>}Enter to ask · Shift+Enter for new line · Saved items stay on this device</p>}{workspaceId !== 'study-buddy' && <p className="dc-collective-composer-hint">{workspaceId === 'project-mentor' ? 'Enter to send · Shift+Enter for a new line · Plans and chats can be saved' : 'Preview mode · Enter to explore · Shift+Enter for a new line'}</p>}</form>
+              <form className="dc-ai-composer" onSubmit={(event) => { event.preventDefault(); sendDraft(); }}>{workspaceId !== 'study-buddy' && <div className="dc-collective-composer-top"><strong>{workspaceId === 'project-mentor' ? 'Ask your Project Mentor' : 'Explore your community'}</strong><button type="button" aria-expanded={composerExpanded} aria-label={composerExpanded ? 'Minimize prompt editor' : 'Expand prompt editor'} onClick={() => setComposerExpanded(expanded => !expanded)}>{composerExpanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>} {composerExpanded ? 'Minimize' : 'Expand'}</button></div>}{workspaceId === 'study-buddy' && <><div className="dc-study-composer-top"><strong>Ask Study Buddy</strong><div className="dc-study-composer-actions"><button type="button" className="dc-study-expand-toggle" onClick={() => setComposerExpanded(v => !v)} aria-label={composerExpanded ? 'Minimize prompt editor' : 'Expand prompt editor'} aria-expanded={composerExpanded}>{composerExpanded ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}<span>{composerExpanded ? 'Minimize' : 'Expand'}</span></button><button type="button" onClick={() => noteUploadRef.current?.click()}><Upload size={15}/> Add notes</button></div><input ref={noteUploadRef} className="sr-only" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" aria-label="Import text or Markdown study note" onChange={event => void readStudyTextNote(event.target.files?.[0])}/></div><div className="dc-study-prompt-chips">{STUDY_QUICK_PROMPTS.map(({label,action,icon:QuickIcon}) => <button type="button" key={label} aria-pressed={studyShortcut === action} disabled={isSending} onClick={() => chooseStudyShortcut(action)}><QuickIcon size={14}/>{label}</button>)}</div></>}<textarea ref={promptInputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (draft.trim() && !isSending) sendDraft(); } }} placeholder={config.prompt} rows={3} maxLength={workspaceId === 'study-buddy' ? 3000 : 5000} aria-label={config.prompt} /><div className="dc-ai-composer-footer"><span><LockKeyhole size={12} /> Private workspace · {workspaceId === "study-buddy" || workspaceId === "project-mentor" ? "Authenticated AI" : "Preview only"}</span><button type="submit" disabled={!draft.trim() || isSending} aria-label="Send prompt">{isSending ? <span className="dc-ai-button-spinner" aria-hidden="true" /> : <Send size={16} />}<span>{isSending ? "Thinking…" : workspaceId === "study-buddy" ? "Ask Study Buddy" : workspaceId === "project-mentor" ? "Ask Project Mentor" : "Preview prompt"}</span></button></div>{workspaceId === 'study-buddy' && learningTrackContext && <label className="dc-study-context-opt-in"><input type="checkbox" checked={useLearningTrackContext} onChange={event=>setUseLearningTrackContext(event.target.checked)}/><span>Use my Learning Track as context in AI questions</span></label>}{workspaceId === 'study-buddy' && <p className="dc-study-composer-hint">{studyShortcut && <strong>Mode: {studyShortcut} · </strong>}Enter to ask · Shift+Enter for new line · Saved items stay on this device</p>}{workspaceId !== 'study-buddy' && <p className="dc-collective-composer-hint">{workspaceId === 'project-mentor' ? 'Enter to send · Shift+Enter for a new line · Plans and chats can be saved' : 'Preview mode · Enter to explore · Shift+Enter for a new line'}</p>}</form>
             </section>}
 
                         <aside className={`dc-ai-context-panel dc-ai-history-panel${workspaceId === 'debugging-practice' ? ' dc-debug-hide-history' : ''}`} aria-label={workspaceId === 'study-buddy' ? 'Study tools' : 'Conversation history'}>
