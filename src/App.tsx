@@ -19,6 +19,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingEventsSection } from './components/LandingEventsSection';
 import { AIWorkspaceLaunchers } from './components/AIWorkspaceLaunchers';
 import { AIWorkspacePage } from './pages/AIWorkspacePage';
+import { LearningTracksPage } from './pages/LearningTracksPage';
 import { usePlatformAccess } from './hooks/usePlatformAccess';
 import { useAdminAccess } from './hooks/useAdminAccess';
 import './styles/profile-setup.css';
@@ -128,6 +129,7 @@ const MainContent: React.FC = () => {
 
   // Preserve the original standalone AI studio; it has its own layout and theme.
   if (window.location.pathname.startsWith('/ai-workspace/')) return <AIWorkspacePage />;
+  if (window.location.pathname.startsWith('/learning/tracks')) return <LearningTracksPage />;
 
   if (loadingAuth && needsAuthHydration) return <div className="dc-app-shell min-h-screen bg-background text-on-background flex flex-col items-center justify-center p-6 space-y-4"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" /><p className="font-label-mono text-sm text-on-surface-variant">Verifying DevCollective session...</p></div>;
 
