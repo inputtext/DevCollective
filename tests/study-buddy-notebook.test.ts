@@ -42,7 +42,7 @@ test('study tools produce bounded action prompts and pinned context remains sepa
   assert.match(notePrompt, /structured study notes/);
   assert.ok(notePrompt.length < 2250);
   const quizPrompt = makeStudyActionPrompt('quiz', 'DBMS normalization');
-  assert.match(quizPrompt, /revision quiz/);
+  assert.match(quizPrompt, /one question at a time/);
   const final = studyPromptWithContext('What is a CPU?', 'I am learning for a viva');
   assert.match(final, /\[Pinned study context — user provided\]/);
   assert.match(final, /What is a CPU\?/);
