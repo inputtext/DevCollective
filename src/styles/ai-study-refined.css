@@ -921,3 +921,28 @@
     animation-duration:0.01ms!important;transition-duration:0.01ms!important;
   }
 }
+
+
+/* Reduce chrome and keep advanced response actions discoverable. */
+.dc-ai-app.dc-ai-study-refined .dc-ai-mode-toggle,
+.dc-ai-app.dc-ai-study-refined .dc-ai-appearance-wrap {
+  display:none!important;
+}
+.dc-ai-app.dc-ai-study-refined .dc-study-response-secondary-actions{
+  flex:1 0 100%;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding-top:9px;
+  margin-top:3px;
+  border-top:1px dashed var(--study-soft-line);
+}
+.dc-ai-app.dc-ai-study-refined .dc-study-more-actions-toggle {
+  margin-left:auto;
+  background:var(--study-lavender)!important;
+}
+/* Keep the fixed global messaging badge from sitting on the Study Buddy
+   composer; messaging stays available in the normal workspace. */
+body:has(.dc-ai-study-refined) button.fixed.bottom-5.right-5.z-\[60\]{
+  display:none!important;
+}
