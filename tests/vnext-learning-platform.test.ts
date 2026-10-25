@@ -15,6 +15,19 @@ const studio = read('src/pages/AIWorkspacePage.tsx');
 const server = read('server.ts');
 const app = read('src/App.tsx');
 
+test('missing Supabase tables display staging setup instructions instead of [object Object]',()=> {
+  assert.match(api,/typeof fields\.message === 'string'/);
+  assert.match(api,/PGRST205/);
+  assert.match(api,/PGRST202/);
+  assert.match(api,/staging Supabase database before testing/);
+  assert.match(api,/status\(unavailable \? 503 : status\)/);
+  assert.doesNotMatch(api,/String\(err\)/);
+  assert.match(student,/Learning Tracks is unavailable/);
+  assert.match(student,/No published learning tracks yet/);
+  assert.match(student,/Retry loading/);
+  assert.match(student,/Progress unavailable/);
+});
+
 test('vNext routes enforce verified Clerk platform identity; never trust a posted actor ID',()=>{
   assert.match(server,/registerVNextLearningRoutes\(app, requireAuth, requirePlatformAuth\)/);
   assert.match(server,/registerVNextModerationRoutes\(app, requireAuth, requirePlatformAuth, requireAdmin\)/);
