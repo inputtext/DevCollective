@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth as useClerkAuth } from '@clerk/react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles, Bookmark, FileText, Pin, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Bot, Bug, Check, ChevronRight, CircleHelp, Compass, FolderKanban, History, LockKeyhole, MessageSquareText, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Plus, Search, Send, ShieldCheck, Sparkles, Terminal, WandSparkles, Bookmark, FileText, Pin, Upload, X, Maximize2, Minimize2, Moon, Sun, ArrowDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { MarkdownMessage } from '../components/MarkdownMessage';
 import { DebuggingLab } from '../components/DebuggingLab';
@@ -100,6 +100,10 @@ export const AIWorkspacePage: React.FC = () => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [collapsedAnswers, setCollapsedAnswers] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [studyTheme, setStudyTheme] = useState<'pastel' | 'midnight'>(() =>
+    window.localStorage.getItem('dc-study-theme') === 'midnight' ? 'midnight' : 'pastel');
+  const [composerExpanded, setComposerExpanded] = useState(false);
+  const [studyShortcut, setStudyShortcut] = useState<StudyAction | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const promptInputRef = useRef<HTMLTextAreaElement>(null);
   const noteUploadRef = useRef<HTMLInputElement>(null);
@@ -115,6 +119,10 @@ export const AIWorkspacePage: React.FC = () => {
   const Icon = config.icon;
 
   useEffect(() => {
+    if (workspaceId === 'study-buddy') window.localStorage.setItem('dc-study-theme', studyTheme);
+  }, [workspaceId, studyTheme]);
+
+  useEffect(() => {
     window.localStorage.setItem('dc-ai-ui-mode', minimalUI ? 'minimal' : 'classic');
   }, [minimalUI]);
   useEffect(() => { window.localStorage.setItem('dc-ai-wallpaper', wallpaper); }, [wallpaper]);
@@ -127,6 +135,7 @@ export const AIWorkspacePage: React.FC = () => {
     setStudyNotebookOwner(userId || null);
     setStudyNotice('');
     setMessages([]); setDraft(''); setSearchQuery(''); setCollapsedAnswers([]);
+    setStudyShortcut(null); setComposerExpanded(false);
     setIsSending(false); setRequestError('');
   }, [userId]);
   useEffect(() => {
@@ -168,6 +177,16 @@ export const AIWorkspacePage: React.FC = () => {
     setHistoryCollapsed(true); setSearchQuery(''); setStudyNotice('Opened saved material in your chat.');
   };
   const prepareStudyPrompt = (prompt: string) => { setDraft(prompt); promptInputRef.current?.focus(); };
+  const chooseStudyShortcut = (action: StudyAction) => {
+    if (isSending) return;
+    if (!draft.trim()) {
+      const latestAnswer = [...messages].reverse().find(message => message.role === 'model');
+      if (latestAnswer) { runStudyAction(action, latestAnswer.text); return; }
+    }
+    setStudyShortcut(action);
+    setStudyNotice(action === 'quiz' ? 'Enter a topic to start an interactive quiz.' : 'Enter a topic or paste text, then send.');
+    promptInputRef.current?.focus();
+  };
   const readStudyTextNote = async (file?: File) => {
     if (!file) return;
     if (!/\.(txt|md|markdown)$/i.test(file.name) || file.size > 100_000) {
@@ -388,11 +407,14 @@ export const AIWorkspacePage: React.FC = () => {
   const sendDraft = (value = draft) => {
     const trimmed = value.trim();
     if (!trimmed || isSending) return;
+    const selectedAction = workspaceId === 'study-buddy' ? studyShortcut : null;
+    const preparedRequest = selectedAction ? makeStudyActionPrompt(selectedAction, trimmed) : trimmed;
     setDraft('');
     setRequestError('');
+    if (workspaceId === 'study-buddy') { setStudyShortcut(null); setComposerExpanded(false); }
     if (workspaceId === 'study-buddy' || workspaceId === 'project-mentor') {
-      setMessages((current) => [...current, { role: 'user', text: trimmed }]);
-      void requestStudyBuddy(trimmed, messages.slice(-16), workspaceId);
+      setMessages((current) => [...current, { role: 'user', text: selectedAction ? selectedAction.toUpperCase() + ': ' + trimmed : trimmed }]);
+      void requestStudyBuddy(preparedRequest, messages.slice(-16), workspaceId, selectedAction === 'notes');
       return;
     }
     setMessages((current) => [...current, { role: 'user', text: trimmed }]);
@@ -440,7 +462,7 @@ export const AIWorkspacePage: React.FC = () => {
   if (!valid) return <div className="dc-ai-auth-wall"><div className="dc-ai-auth-card"><CircleHelp size={28} /><h1>Workspace not found.</h1><p>This AI workspace link is not recognized.</p><button onClick={() => { window.location.href = '/'; }}>Return to DevCollective</button></div></div>;
 
   return (
-    <div className={`dc-ai-app dc-ai-theme-${config.accent} dc-ai-wallpaper-${wallpaper}${wallpaperBlur ? " dc-ai-wallpaper-blur" : ""}${opaquePanels ? " dc-ai-opaque-panels" : " dc-ai-glass-panels"}${minimalUI ? " dc-ai-minimal" : ""}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}${workspaceId === "study-buddy" ? " dc-ai-study-refined" : ""}`}>
+    <div className={`dc-ai-app dc-ai-theme-${config.accent} dc-ai-wallpaper-${wallpaper}${wallpaperBlur ? " dc-ai-wallpaper-blur" : ""}${opaquePanels ? " dc-ai-opaque-panels" : " dc-ai-glass-panels"}${minimalUI ? " dc-ai-minimal" : ""}${sidebarCollapsed ? " dc-ai-sidebar-collapsed" : ""}${historyCollapsed ? " dc-ai-history-collapsed" : ""}${workspaceId === "study-buddy" ? " dc-ai-study-refined dc-study-theme-" + studyTheme + (composerExpanded ? " dc-study-composer-expanded" : "") : ""}`}>
       <aside className="dc-ai-sidebar">
         <div className="dc-ai-brand-row"><a className="dc-ai-brand" href="/" aria-label="Return to DevCollective"><span className="dc-ai-brand-mark"><BrandMark size={32}/></span><span className="dc-ai-brand-copy">DEVCOLLECTIVE<small>INTELLIGENCE STUDIO</small></span></a><button className="dc-ai-collapse-button dc-ai-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand left sidebar" : "Collapse left sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button></div>
         
