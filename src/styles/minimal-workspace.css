@@ -323,3 +323,21 @@ html.dark .dc-app-shell.dc-workspace-shell aside.dc-modern-sidebar nav button.dc
 html.dark .dc-app-shell.dc-workspace-shell aside.dc-modern-sidebar nav button.dc-modern-nav-item.is-active {
   box-shadow:var(--sidebar-shadow)!important;
 }
+
+/*
+ * Authenticated workspace: visually hide the browser-edge page scrollbar,
+ * without locking the document or altering scrolling behavior.
+ * Deliberately exclude public landing/auth pages, standalone AI Studio,
+ * and nested scroll areas such as the retractable navigation sidebar.
+ */
+html:has(.dc-workspace-shell),
+html:has(.dc-workspace-shell) body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Legacy Edge */
+}
+
+html:has(.dc-workspace-shell)::-webkit-scrollbar,
+html:has(.dc-workspace-shell) body::-webkit-scrollbar {
+  display: none; /* Chromium / Safari */
+  width: 0;
+}
