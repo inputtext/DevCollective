@@ -1,633 +1,88 @@
 # DevCollective
 
-> **An AI-powered college learning and developer collaboration platform.**
+**A college-focused developer learning, collaboration, and mentoring platform.**
 
-DevCollective is a college-focused platform designed to help students learn, build projects, collaborate, ask questions, connect with mentors, and track their growth through **Reputation Points (REP)**.
+[Production](https://devcollective-app.onrender.com/) · [Source](https://github.com/inputtext/DevCollective)
 
----
+DevCollective connects student learning, mentorship, public projects, events, reputation, and AI study workspaces. The platform is actively evolving. Features described as *pilot* or *planned* are not automatically available in production.
 
-## 🎯 Purpose
+## Current technology (verified against package.json)
 
-DevCollective brings the college developer community into one platform.
+| Area | Current implementation |
+|---|---|
+| Frontend | React 19, TypeScript, Vite 6, Tailwind CSS 4, Lucide |
+| Backend | Node.js, Express 4, TypeScript |
+| Accounts | Clerk (session verification and protected routes) |
+| Database | Supabase PostgreSQL and Edge Functions |
+| Realtime | WebSocket-based messaging |
+| AI | Existing AI endpoints using configured provider integrations (Gemini/Groq), not a separate FastAPI application |
+| Media and motion | GSAP, Motion, Three.js, Mermaid |
+| CI | GitHub Actions — TypeScript, API security tests, builds, Windows compatibility |
+| Hosting | Render (deploys from protected `main`) |
 
-### Core goals
+The repository is organized around root `src/`, `server/`, `supabase/`, and `tests/`. It **does not** require Prisma, a separate Python service, Redis or Docker to run the current app.
 
-- Help students discover structured learning paths.
-- Provide roadmaps for technical domains.
-- Enable student-to-student collaboration.
-- Connect students with mentors.
-- Encourage students to build projects publicly.
-- Reward meaningful contributions using **REP**.
-- Provide branch and college-level leaderboards.
-- Use AI for recommendations, resume analysis, and mentor matching.
+## Main workspaces
 
----
+- **Learning:** Dashboard, Level 0 CSE foundations, Roadmaps, project generator, CRT preparation
+- **Community:** public discussions, projects, comments, follows, messaging, notifications and events
+- **Mentorship:** mentor profiles, applications, faculty invitation/approval, and student communications
+- **Operations:** role-protected administrator terminal, faculty management and event controls
+- **Intelligence Studio:** Study Buddy, Project Mentor Agent, Debugging Practice and Community Guide (the latter is currently a preview)
+- **REP:** existing server-side Level 0 ledger. Client checkboxes are local UX only and do not award REP.
 
-## ✨ Main Features
+## DevCollective vNext — development branch, not yet released
 
-### 👨‍🎓 Student
+**Branch:** `feat/vnext-learning-platform-foundation-20261025`
 
-- Authentication and profile setup
-- Learning-path selection
-- Personalized dashboard
-- Roadmaps
-- Community discussions
-- Ask questions
-- Build in Public
-- Reputation Points (REP)
-- 6-level progression system
-- Badges
-- Daily streaks
-- College and branch leaderboards
-- Mentor discovery
-- Notifications
+The new Learning Tracks pilot includes an initial MERN curriculum across Levels 0–7, database-enforced two-switch domain selection, sequential verified lessons, GitHub evidence submissions, mentor/faculty/admin review, idempotent server REP awards, a private verified-work transcript, an actual Dashboard Learning Desk, and a public-content report triage foundation.
 
-### 🧑‍🏫 Mentor
+**Important:** vNext schema migration files are staged in GitHub but have **not been applied to the production Supabase database**. Routes should report setup unavailable until database rollout. Additional collaboration features and fully powered moderation actions remain separate release workstreams.
 
-- Mentor profile
-- Student discovery
-- Mentorship
-- Mentor matching
-- Community participation
+For technical details and release checklist, see [docs/VNEXT_IMPLEMENTATION.md](docs/VNEXT_IMPLEMENTATION.md).
 
-### 🛠️ Admin
+## Development setup
 
-- Admin dashboard
-- User management
-- Mentor verification
-- Community moderation
-- Reputation management
-- Platform analytics
-- System controls
-
-### 🤖 AI
-
-Planned/implemented AI capabilities include:
-
-- Learning recommendations
-- Mentor matching
-- Resume scanning
-- Resume information extraction
-- Confidence-based recommendations
-- AI-assisted student guidance
-
----
-
-# 🧱 Technology Stack
-
-## Frontend
-
-- React
-- Tailwind CSS
-- Framer Motion
-- GSAP
-- React Three Fiber
-- Drei
-- Three.js
-- React Three Postprocessing
-
-## Backend
-
-- Node.js
-- Express.js
-- PostgreSQL
-- Prisma ORM
-- JWT Authentication
-- Google OAuth
-- Role-Based Access Control (RBAC)
-- Socket.IO / WebSockets
-- Redis
-
-## AI Services
-
-- Python
-- FastAPI
-- OpenAI / Gemini APIs
-- Resume processing / document extraction
-
-## Storage & Infrastructure
-
-- AWS S3
-- Docker
-- GitHub Actions
-
----
-
-# 📋 Prerequisites
-
-Install the following before starting:
-
-- **Node.js** 20+
-- **npm** 10+
-- **Git**
-- **PostgreSQL**
-- **Redis**
-- **Python** 3.11+
-- **Docker** (recommended)
-- A GitHub account
-
-Check your installations:
-
-```bash
-node --version
-npm --version
-git --version
-python --version
-docker --version
-```
-
----
-
-# 🚀 Getting Started
-
-## 1. Clone the repository
+Requirements: Node.js 20+, npm, Git, and credentials for the existing Clerk/Supabase projects.
 
 ```bash
 git clone https://github.com/inputtext/DevCollective.git
 cd DevCollective
-```
-
----
-
-## 2. Install frontend dependencies
-
-From the frontend directory:
-
-```bash
-npm install
-```
-
-Core frontend packages used by the project include:
-
-```bash
-npm install react react-dom
-npm install react-router-dom
-npm install framer-motion
-npm install gsap
-npm install three @react-three/fiber @react-three/drei
-npm install @react-three/postprocessing postprocessing
-npm install tailwindcss
-```
-
-> **Important:** `package.json` is the source of truth for the exact frontend dependency versions. Do not reinstall packages that are already listed there unless a dependency is actually missing.
-
----
-
-# 🔐 Authentication / Backend Dependencies
-
-For the Node.js backend:
-
-```bash
-npm install express cors dotenv
-npm install bcryptjs jsonwebtoken
-npm install socket.io
-npm install @prisma/client
-```
-
-Development dependency:
-
-```bash
-npm install -D prisma
-```
-
-If Google OAuth is enabled in the current backend, install the OAuth package used by the implementation rather than adding a second authentication library unnecessarily.
-
----
-
-# 🗄️ Database
-
-DevCollective uses **PostgreSQL** with **Prisma**.
-
-After configuring the database connection:
-
-```bash
-npx prisma generate
-```
-
-Run migrations:
-
-```bash
-npx prisma migrate dev
-```
-
-Open Prisma Studio:
-
-```bash
-npx prisma studio
-```
-
----
-
-# 🤖 AI Service
-
-The AI service is designed around **FastAPI**.
-
-Create a Python environment:
-
-### Windows
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-### macOS / Linux
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install the required Python packages used by the AI service:
-
-```bash
-pip install fastapi uvicorn python-dotenv
-```
-
-Install the AI SDK corresponding to the provider used by the implementation:
-
-```bash
-pip install openai
-```
-
-or:
-
-```bash
-pip install google-genai
-```
-
-Run the FastAPI service:
-
-```bash
-uvicorn main:app --reload
-```
-
----
-
-# 🔑 Environment Variables
-
-Never commit real API keys, passwords, JWT secrets, database credentials, or OAuth secrets.
-
-Create your local environment file:
-
-```bash
-.env
-```
-
-Use `.env.example` as the template.
-
-Example:
-
-```env
-# Application
-NODE_ENV=development
-PORT=5000
-
-# Database
-DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/devcollective
-
-# Authentication
-JWT_SECRET=your_jwt_secret
-
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-
-# AI
-OPENAI_API_KEY=your_openai_api_key
-GEMINI_API_KEY=your_gemini_api_key
-
-# Redis
-REDIS_URL=redis://localhost:6379
-
-# AWS
-AWS_ACCESS_KEY_ID=your_access_key
-AWS_SECRET_ACCESS_KEY=your_secret_key
-AWS_REGION=your_region
-AWS_S3_BUCKET=your_bucket
-```
-
-Only add variables that are actually required by the current implementation.
-
----
-
-# ▶️ Running the Project
-
-The project may contain multiple services.
-
-Typical development setup:
-
-### Terminal 1 — Frontend
-
-```bash
+npm ci
+cp .env.example .env
 npm run dev
 ```
 
-### Terminal 2 — Backend
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp` if preferred.
 
-```bash
-npm run dev
-```
+Enter your own configuration into `.env`; never commit real keys. At minimum, the app requires the configured Clerk keys, Supabase URL/secret on the server, and the relevant browser publishable keys in [`.env.example`](.env.example). AI provider keys are optional for functionality that uses them.
 
-### Terminal 3 — AI Service
+Local Vite + Express development defaults to the port configured in `dev.ts` (commonly `http://localhost:3000`).
 
-```bash
-uvicorn main:app --reload
-```
-
-### Terminal 4 — Redis
-
-Run Redis locally or through Docker.
-
----
-
-# 🐳 Docker
-
-Docker can be used to run infrastructure consistently across the team.
-
-Typical services:
-
-- PostgreSQL
-- Redis
-- Backend
-- AI service
-- Frontend
-
-Build:
-
-```bash
-docker compose build
-```
-
-Start:
-
-```bash
-docker compose up
-```
-
-Stop:
-
-```bash
-docker compose down
-```
-
----
-
-# 🌿 Git Workflow
-
-DevCollective is developed collaboratively.
-
-## Never work directly on `main`
-
-Create a feature branch:
-
-```bash
-git checkout -b feature/your-feature
-```
-
-Example:
-
-```bash
-git checkout -b feature/community
-```
-
-Make changes:
-
-```bash
-git add .
-git commit -m "feat: add community functionality"
-```
-
-Push:
-
-```bash
-git push -u origin feature/community
-```
-
-Then open a **Pull Request** into `main`.
-
-### Recommended branch naming
-
-```text
-feature/<feature-name>
-fix/<bug-name>
-refactor/<area>
-docs/<documentation>
-chore/<maintenance>
-```
-
----
-
-# 📁 Project Architecture
-
-The project is organized around separate application responsibilities.
-
-```text
-DevCollective/
-│
-├── frontend/              # React application
-│
-├── backend/               # Node.js + Express API
-│
-├── ai-service/            # FastAPI AI services
-│
-├── prisma/                # Database schema and migrations
-│
-├── public/                # Public/static assets
-│
-├── .env.example           # Environment variable template
-├── .gitignore
-├── docker-compose.yml
-└── README.md
-```
-
-> Folder names should follow the actual repository structure. Update this section whenever the architecture changes.
-
----
-
-# 🔒 Security Rules
-
-**Never commit:**
-
-```text
-.env
-.env.local
-.env.production
-API keys
-JWT secrets
-OAuth secrets
-AWS credentials
-Database passwords
-Private certificates
-User data
-```
-
-Use:
-
-```text
-.env.example
-```
-
-for variables that other developers need to configure locally.
-
----
-
-# 🧠 Reputation System
-
-DevCollective uses **REP (Reputation Points)**.
-
-**XP is not used.**
-
-REP can be awarded for meaningful platform activity such as:
-
-- Helping other students
-- Answering questions
-- Completing learning activities
-- Contributing to projects
-- Participating in the community
-- Mentoring
-
-The platform uses **6 levels** for progression.
-
----
-
-# 🏆 Leaderboards
-
-Leaderboards are designed around the college environment.
-
-Current concept:
-
-- College leaderboard
-- Branch leaderboard
-
-The MVP is focused on the college community rather than a global ranking system.
-
----
-
-# 🔄 Real-Time Features
-
-Real-time functionality is planned around:
-
-- Socket.IO
-- WebSockets
-- Notifications
-- Community interactions
-- Mentor/student communication
-- Live updates where required
-
----
-
-# 🧪 Development
-
-Before creating a Pull Request:
+### Validation
 
 ```bash
 npm run lint
 npm run build
 ```
 
-Run tests if available:
+The GitHub Actions workflow also runs the `tests/*.test.ts` regression suite. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for its exact commands.
 
-```bash
-npm test
-```
+## Database
 
-Always make sure the project builds successfully before merging.
+SQL changes live in `supabase/migrations/`. **Do not apply migrations directly to production without backup, permissions review, and a test on a disposable database/branch.** For vNext, apply the learning-track migration before the report-triage migration. Existing Level 0 tables and REP functions are retained and should not be dropped.
 
----
+## Contribution workflow
 
-# 🤝 Collaboration
+Develop on a feature branch, run checks, open a pull request, review changes and release to `main` only when approved. Render follows production `main`.
 
-DevCollective follows a Pull Request based workflow.
+## Product direction
 
-### Contribution flow
+The next major milestone is a verified learning loop:
 
-```text
-main
- │
- ├── feature/auth
- │
- ├── feature/community
- │
- ├── feature/roadmap
- │
- └── feature/ai
-       │
-       ▼
-   Pull Request
-       │
-       ▼
-     Review
-       │
-       ▼
-     main
-```
+Domain enrollment → curated resources → practical GitHub evidence → authorized reviewer approval → server-written REP ledger → unlocked lesson → developer transcript.
 
-Do not push unfinished experimental changes directly to `main`.
+Team Kanban boards, enhanced mentor curriculum editing, richer cohort analytics, scheduled notifications, and reversible content moderation are planned, not claimed to be complete.
 
 ---
-
-# 🗺️ Development Roadmap
-
-### Phase 1 — Foundation
-
-- Authentication
-- User profiles
-- Database
-- Core dashboard
-- Learning paths
-
-### Phase 2 — Community
-
-- Community posts
-- Questions
-- Build in Public
-- REP system
-- Badges
-- Streaks
-
-### Phase 3 — Mentorship
-
-- Mentor directory
-- Mentor verification
-- Mentor matching
-- Student/mentor communication
-
-### Phase 4 — AI
-
-- Recommendations
-- Resume scanner
-- AI mentor matching
-- Confidence-based recommendations
-
-### Phase 5 — Platform
-
-- Admin dashboard
-- Analytics
-- Notifications
-- Real-time features
-- Performance and security improvements
-
----
-
-# 📌 Project Status
-
-**DevCollective is currently under active development.**
-
-The architecture and feature set may change as the MVP evolves.
-
----
-
-# 👥 Team
-
-**Project:** DevCollective
-
-**Target:** College developer community
-
-**Repository:** https://github.com/inputtext/DevCollective
-
----
-
-## 📄 License
-
-Add the project's license here once the licensing decision has been finalized.
+DevCollective is a student-oriented platform under active development.
