@@ -5,10 +5,10 @@ import type { StudyArtifact } from '../lib/studyBuddyNotebook';
 export type StudyAction = 'simplify' | 'summarize' | 'quiz' | 'notes' | 'practice' | 'followup';
 
 export const STUDY_QUICK_PROMPTS = [
-  { label: 'Explain simply', prompt: 'Explain this topic step by step with a real-world example: ', icon: Sparkles },
-  { label: 'Quiz me', prompt: 'Quiz me on this topic one question at a time. Wait for my answer and then give feedback before the next question: ', icon: ListChecks },
-  { label: 'Make notes', prompt: 'Create concise study notes with headings and bullet points for: ', icon: FileText },
-  { label: 'Practice viva', prompt: 'Help me practise viva questions for: ', icon: GraduationCap },
+  { label: 'Explain simply', action: 'simplify' as const, prompt: 'Explain this topic step by step with a real-world example: ', icon: Sparkles },
+  { label: 'Quiz me', action: 'quiz' as const, prompt: 'Quiz me on this topic one question at a time. Wait for my answer and then give feedback before the next question: ', icon: ListChecks },
+  { label: 'Make notes', action: 'notes' as const, prompt: 'Create concise study notes with headings and bullet points for: ', icon: FileText },
+  { label: 'Practice viva', action: 'practice' as const, prompt: 'Help me practise viva questions for: ', icon: GraduationCap },
 ] as const;
 
 type StudyResponseActionsProps = {
