@@ -5,6 +5,7 @@ import { DcBadge } from '../components/ui/DcBadge';
 import { DcCard } from '../components/ui/DcCard';
 import { DcEmptyState } from '../components/ui/DcEmptyState';
 import { DcSectionHeader } from '../components/ui/DcSectionHeader';
+import { VNextDashboardWidget } from '../components/VNextDashboardWidget';
 
 type ActivityItem = {
   id: string;
@@ -32,7 +33,7 @@ const readActivity = (userId: string): ActivityItem[] => {
   try {
     const raw = localStorage.getItem(`${DASHBOARD_ACTIVITY_PREFIX}${userId}`);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, 8).map((item: ActivityItem) => ({ ...item, meta: /REP EARNED/i.test(String(item.meta)) ? 'Local action · REP not verified' : item.meta })) : [];
   } catch {
     return [];
   }
@@ -108,7 +109,7 @@ export const DashboardPage: React.FC = () => {
       return {
         eyebrow: 'CONTINUE WHERE YOU LEFT OFF',
         title: nextTask.title,
-        meta: `${nextTask.estimatedMinutes} MIN · +${nextTask.repReward} REP`,
+        meta: `${nextTask.estimatedMinutes} MIN · local checklist (no REP)`,
         action: 'Resume task',
         onClick: () => setActiveTab('dashboard'),
         tone: 'blue',
@@ -166,7 +167,7 @@ export const DashboardPage: React.FC = () => {
     const task = tasks.find((item) => item.id === taskId);
     await toggleTaskCompletion(taskId);
     if (task && !task.completed) {
-      recordDashboardActivity(`Completed “${task.title}”`, `+${task.repReward} REP EARNED`, 'mint');
+      recordDashboardActivity(`Checked off “${task.title}”`, 'Local checklist · REP not verified', 'mint');
     }
   };
 
@@ -276,7 +277,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="dc-dashboard-week-grid">
             <div><span>TASKS</span><strong>{completedTasksCount}</strong><small>{taskProgress}% complete</small></div>
-            <div><span>REP</span><strong>+{Math.max(0, activity.filter((item) => item.meta.includes('REP EARNED')).reduce((sum, item) => sum + Number(item.meta.match(/\+(\d+)/)?.[1] || 0), 0))}</strong><small>FROM DASHBOARD ACTIVITY</small></div>
+            <div><span>REP</span><strong>+{user.rep.toLocaleString()}</strong><small>SERVER PROFILE TOTAL</small></div>
             <div><span>STREAK</span><strong>{user.streakDays}D</strong><small>CURRENT RUN</small></div>
           </div>
           <p className="dc-dashboard-trend-label">Recent dashboard actions · Last 7 days</p>
@@ -298,6 +299,8 @@ export const DashboardPage: React.FC = () => {
         </div>
 
       </section>
+
+      <VNextDashboardWidget />
 
       <section className="grid grid-cols-1 xl:grid-cols-[1.2fr_.8fr] gap-6" data-gsap-reveal>
         <DcCard className="p-6 md:p-8" shadow="md">
@@ -321,7 +324,7 @@ export const DashboardPage: React.FC = () => {
                     {task.completed ? <CheckCircle2 className="dc-dashboard-task-icon text-dc-mint" /> : <Circle className="dc-dashboard-task-icon" />}
                     <span className={task.completed ? 'line-through decoration-2 opacity-70' : ''}>{task.title}</span>
                   </span>
-                  <span className="dc-dashboard-task-rep">+{task.repReward} REP</span>
+                  <span className="dc-dashboard-task-rep">No REP for self-check</span>
                 </button>
               ))}
             </div>
@@ -347,7 +350,7 @@ export const DashboardPage: React.FC = () => {
           ) : (
             <DcEmptyState
               title="YOUR ACTIVITY FEED STARTS HERE"
-              description="Finish a task or use a dashboard workspace to build your first local activity trail."
+              description="Your local dashboard actions appear here. Verified learning progress is tracked separately."
               icon={<Terminal className="w-5 h-5" />}
               className="dc-dashboard-empty-activity"
             />
