@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, Clock, ExternalLink, FileCode2, GitPullRequest, GraduationCap, LockKeyhole, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, Clock, ExternalLink, FileCode2, GitPullRequest, GraduationCap, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandMark } from '../components/BrandMark';
 import '../styles/learning-tracks.css';
@@ -26,7 +26,7 @@ const api = async <T,>(path:string,options?:RequestInit):Promise<T> => {
 };
 
 export const LearningTracksPage:React.FC = () => {
-  const {user,loadingAuth, setActiveTab} = useAuth();
+  const {user,loadingAuth} = useAuth();
   const [catalog,setCatalog] = useState<Data>({tracks:[],lessons:[]});
   const [progress,setProgress] = useState<Progress | null>(null);
   const [selected,setSelected] = useState(1);
@@ -59,7 +59,6 @@ export const LearningTracksPage:React.FC = () => {
   const trackLessons = catalog.lessons.filter(l=>l.track_id===activeTrack?.id);
   const requiredLessons = trackLessons.filter(l=>l.level_number>0);
   const verified = requiredLessons.filter(l=>submissions.get(l.id)?.status==='approved').length;
-  const nextLesson = requiredLessons.find(l=>submissions.get(l.id)?.status!=='approved');
   const chosenLessons = trackLessons.filter(l=>l.level_number===selected);
   const remainingSwitches = 2-(progress?.enrollment?.switches_used || 0);
   const openBack = () => { if(window.opener && !window.opener.closed) {window.close();return;}window.location.href='/#/workspace/dashboard'; };
