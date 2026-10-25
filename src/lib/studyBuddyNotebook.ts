@@ -54,7 +54,7 @@ export const makeStudyActionPrompt = (action: 'simplify' | 'summarize' | 'quiz' 
   const instructions: Record<typeof action, string> = {
     simplify: 'Explain the following answer more simply, using clear examples:',
     summarize: 'Summarize the following answer into concise key takeaways:',
-    quiz: 'Create a short interactive revision quiz on the following answer with questions first and answers after a divider:',
+    quiz: 'Act as a viva examiner. Quiz me on the following answer one question at a time. Start with question 1, wait for my reply, then provide feedback and ask the next question. Do not reveal the answer key upfront:',
     notes: 'Turn the following answer into structured study notes with headings, bullets, key terms and a brief recap:',
     practice: 'Create practical exercises with progressively harder questions based on this answer:',
     followup: 'Go one level deeper on the most important concept in this answer and give an example:',
