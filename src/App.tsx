@@ -46,6 +46,7 @@ import './styles/developer-note.css';
 import './styles/ai-study-refined.css';
 import './styles/ai-collective-refined.css';
 import './styles/ai-mentor-compact.css';
+import './styles/level0-v2.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
