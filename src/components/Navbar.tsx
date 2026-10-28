@@ -24,17 +24,44 @@ export const Navbar: React.FC = () => {
  const { isAdmin } = useAdminAccess();
  const { notifications, unreadCount, panelOpen, setPanelOpen, markAllRead, markRead, refreshNotifications } = useNotifications();
  const { openProfile, loadSocialSummary, respondToConnection } = useSocial();
+ const [landingHeaderHidden, setLandingHeaderHidden] = useState(false);
  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); const [userMenuOpen, setUserMenuOpen] = useState(false); const [connectionActionBusy, setConnectionActionBusy] = useState<string | null>(null); const [connectionActionError, setConnectionActionError] = useState<string | null>(null); 
  const isStandalone = ['landing', 'login', 'register'].includes(activeTab); const pageLabel = tabLabels[activeTab] || 'Workspace'; const go = (tab: Parameters<typeof setActiveTab>[0]) => { setActiveTab(tab); setMobileMenuOpen(false); setUserMenuOpen(false); };
  const openOriginalStudyBuddy = () => { setMobileMenuOpen(false); const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes'); if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy'; };
  useEffect(() => { if (!panelOpen && !userMenuOpen) return; const handleOutside = (event: MouseEvent) => { const target = event.target as HTMLElement; if (panelOpen && !target.closest('[data-notification-panel]')) setPanelOpen(false); if (userMenuOpen && !target.closest('[data-user-menu]')) setUserMenuOpen(false); }; document.addEventListener('mousedown', handleOutside); return () => document.removeEventListener('mousedown', handleOutside); }, [panelOpen, setPanelOpen, userMenuOpen]);
+
+ // The public landing header retracts on downward scrolling and reappears on upward scrolling.
+ // Keep the header accessible whenever a menu is open or the page returns to the top.
+ useEffect(() => {
+   if (activeTab !== 'landing') {
+     setLandingHeaderHidden(false);
+     return;
+   }
+   if (mobileMenuOpen || userMenuOpen || panelOpen) setLandingHeaderHidden(false);
+   let lastScrollY = Math.max(0, window.scrollY);
+   const handleLandingScroll = () => {
+     const scrollY = Math.max(0, window.scrollY);
+     const delta = scrollY - lastScrollY;
+     if (scrollY <= 24 || mobileMenuOpen || userMenuOpen || panelOpen) {
+       setLandingHeaderHidden(false);
+       lastScrollY = scrollY;
+       return;
+     }
+     if (Math.abs(delta) >= 6) {
+       setLandingHeaderHidden(scrollY > 100 && delta > 0);
+       lastScrollY = scrollY;
+     }
+   };
+   window.addEventListener('scroll', handleLandingScroll, { passive: true });
+   return () => window.removeEventListener('scroll', handleLandingScroll);
+ }, [activeTab, mobileMenuOpen, userMenuOpen, panelOpen]);
 
  const notificationCopy = (type: string) => { if (type === 'post_like') return 'liked your post.'; if (type === 'comment_like') return 'liked your comment.'; if (type === 'comment_reply') return 'replied to your comment.'; if (type === 'follow') return 'started following you.'; if (type === 'connection_request') return 'sent you a connection request.'; if (type === 'connection_accepted') return 'accepted your connection request.'; return 'interacted with your work.'; };
  const notificationIcon = (type: string) => { if (type === 'follow') return <UserPlus className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />; if (type === 'connection_request' || type === 'connection_accepted') return <Users className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />; return <Heart className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" fill="currentColor" />; };
  const handleNotificationClick = (notification: typeof notifications[number]) => { if (!notification.readAt) void markRead([notification.id]); setPanelOpen(false); if ((notification.type === 'follow' || notification.type === 'connection_request' || notification.type === 'connection_accepted') && notification.actorId) { openProfile(notification.actorId); return; } go('community'); };
  const handleAcceptConnection = async (notification: typeof notifications[number]) => { if (notification.type !== 'connection_request' || !notification.actorId || connectionActionBusy) return; setConnectionActionBusy(notification.id); setConnectionActionError(null); try { const summary = await loadSocialSummary(notification.actorId); if (summary.connectionStatus !== 'incoming_pending' || !summary.connectionRequestId) { await markRead([notification.id]); await refreshNotifications(); return; } await respondToConnection(summary.connectionRequestId, 'accept'); await markRead([notification.id]); await refreshNotifications(); } catch (error: any) { setConnectionActionError(error?.message || 'Could not accept connection request.'); } finally { setConnectionActionBusy(null); } };
  const openExternal = (event: React.MouseEvent, url?: string | null) => { event.stopPropagation(); if (!url) return; window.open(url, '_blank', 'noopener,noreferrer'); };
- return <header className="dc-minimal-header sticky top-0 z-40 border-b-2 border-outline-variant bg-background/92 backdrop-blur-xl">
+ return <header onFocusCapture={() => setLandingHeaderHidden(false)} className={`dc-minimal-header sticky top-0 z-40 border-b-2 border-outline-variant bg-background/92 backdrop-blur-xl${activeTab === "landing" ? ` dc-landing-header${landingHeaderHidden ? " dc-landing-header-hidden" : ""}` : ""}`}>
   <div className="dc-minimal-navbar h-[74px] flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
    <div className="flex items-center gap-3 min-w-0 flex-1">
     <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden w-10 h-10 shrink-0 border-2 border-outline-variant bg-surface flex items-center justify-center hover:border-primary transition-colors" aria-label="Toggle menu">{mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button>

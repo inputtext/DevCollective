@@ -337,3 +337,29 @@
 @media(prefers-reduced-motion:reduce){
   .dc-landing-premium .dc-landing-event-card{transition:none;}
 }
+
+
+/* Landing-only: hide the browser-edge scrollbar, not the ability to scroll.
+   The authenticated workspace already has its own equivalent rule. */
+html:has(.dc-landing-premium),
+html:has(.dc-landing-premium) body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html:has(.dc-landing-premium)::-webkit-scrollbar,
+html:has(.dc-landing-premium) body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+
+/* Keep the landing header sticky but slide it out of view on downward scroll. */
+.dc-public-shell .dc-landing-header {
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.dc-public-shell .dc-landing-header.dc-landing-header-hidden {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-public-shell .dc-landing-header { transition: none; }
+}
