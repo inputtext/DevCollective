@@ -1,187 +1,252 @@
-import React from 'react';
-import { useAuth, PageTab } from '../context/AuthContext';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard,
-  Users,
-  Map,
-  Trophy,
-  UserCheck,
-  User,
-  ShieldCheck,
-  PlusCircle,
-  Settings,
-  HelpCircle,
-  Terminal,
-  PanelLeftClose,
-  PanelLeftOpen,
+  BookOpen, BriefcaseBusiness, CalendarDays, ChevronRight, CircleHelp, LayoutDashboard,
+  Map, PanelLeftClose, PanelLeftOpen, Plus, Settings2, ShieldCheck, Sparkles,
+  Trophy, UserRound, UserRoundCheck, Users, Rocket,
 } from 'lucide-react';
+import { useAuth, type PageTab } from '../context/AuthContext';
+import { BrandMark } from './BrandMark';
+import { useAdminAccess } from '../hooks/useAdminAccess';
+
+type SidebarItem = {
+  id: PageTab | 'study-buddy';
+  label: string;
+  icon: React.ReactNode;
+};
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, user, sidebarCollapsed, toggleSidebar } = useAuth();
+  const { isAdmin } = useAdminAccess();
+  const [railWidth, setRailWidth] = useState(() => {
+    try { return Math.min(360, Math.max(224, Number(window.localStorage.getItem('dc_sidebar_width')) || 268)); }
+    catch { return 268; }
+  });
+  const [resizing, setResizing] = useState(false);
+  const widthRef = useRef(railWidth);
+  const dragOrigin = useRef<{ x: number; width: number } | null>(null);
+  const stopDragging = useRef<(() => void) | null>(null);
+  useEffect(() => { widthRef.current = railWidth; }, [railWidth]);
+  useEffect(() => () => stopDragging.current?.(), []);
 
-  const navItems: { id: PageTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { id: 'community', label: 'Community', icon: <Users className="w-5 h-5" /> },
-    { id: 'roadmap', label: 'Roadmaps', icon: <Map className="w-5 h-5" /> },
-    { id: 'leaderboard', label: 'Leaderboard', icon: <Trophy className="w-5 h-5" /> },
-    { id: 'mentors', label: 'Mentors', icon: <UserCheck className="w-5 h-5" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-5 h-5" /> },
-    { id: 'admin', label: 'Admin Terminal', icon: <ShieldCheck className="w-5 h-5" /> },
+  const setWidth = (next: number) => {
+    const max = Math.min(360, Math.max(224, window.innerWidth - 540));
+    const result = Math.max(224, Math.min(max, next));
+    widthRef.current = result;
+    setRailWidth(result);
+  };
+  const saveWidth = (next: number) => {
+    setWidth(next);
+    try { window.localStorage.setItem('dc_sidebar_width', String(widthRef.current)); } catch { /* storage disabled */ }
+  };
+  const onResizeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (sidebarCollapsed || event.button !== 0) return;
+    event.preventDefault();
+    dragOrigin.current = { x: event.clientX, width: widthRef.current };
+    setResizing(true);
+    const previousCursor = document.body.style.cursor;
+    const previousSelection = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    const onMove = (move: PointerEvent) => {
+      if (dragOrigin.current) setWidth(dragOrigin.current.width + move.clientX - dragOrigin.current.x);
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousSelection;
+      dragOrigin.current = null;
+      stopDragging.current = null;
+      setResizing(false);
+    };
+    const onEnd = () => { saveWidth(widthRef.current); cleanup(); };
+    stopDragging.current = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  };
+
+  const groups: { heading: string; items: SidebarItem[] }[] = [
+    {
+      heading: 'Workspace',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard /> },
+        { id: 'community', label: 'Community', icon: <Users /> },
+        { id: 'events', label: 'Events', icon: <CalendarDays /> },
+      ],
+    },
+    {
+      heading: 'Learn & build',
+      items: [
+        { id: 'level-0', label: 'Level 0', icon: <BookOpen /> },
+        { id: 'roadmap', label: 'Roadmaps', icon: <Map /> },
+        { id: 'project-generator', label: 'Project Generator', icon: <Rocket /> },
+        { id: 'crt', label: 'CRT', icon: <BriefcaseBusiness /> },
+      ],
+    },
+    {
+      heading: 'Connect',
+      items: [
+        { id: 'leaderboard', label: 'Leaderboard', icon: <Trophy /> },
+        { id: 'mentors', label: 'Mentors', icon: <UserRoundCheck /> },
+        { id: 'profile', label: 'Profile', icon: <UserRound /> },
+        ...(isAdmin ? [{ id: 'admin' as PageTab, label: 'Admin Terminal', icon: <ShieldCheck /> }] : []),
+      ],
+    },
+    {
+      heading: 'Intelligence',
+      items: [{ id: 'study-buddy', label: 'AI Study Buddy', icon: <Sparkles /> }],
+    },
   ];
+
+  const navigate = (tab: PageTab) => setActiveTab(tab);
 
   return (
     <aside
-      className={`sticky top-0 h-screen shrink-0 bg-surface border-r-2 border-outline-variant hidden md:flex flex-col py-6 overflow-y-auto transition-all duration-300 z-30 ${
-        sidebarCollapsed ? 'w-20' : 'w-64'
-      }`}
+      data-lenis-prevent-wheel
+      className={'dc-modern-sidebar dc-minimal-sidebar' + (sidebarCollapsed ? ' is-collapsed' : '') + (resizing ? ' is-resizing' : '')}
+      style={{ width: sidebarCollapsed ? 80 : railWidth, flexBasis: sidebarCollapsed ? 80 : railWidth }}
+      aria-label="DevCollective sidebar"
     >
-      {/* Header & Toggle Button */}
-      <div className="px-4 mb-6 flex items-center justify-between">
-        {!sidebarCollapsed ? (
-          <div
-            onClick={() => setActiveTab(user ? 'dashboard' : 'landing')}
-            className="flex items-center gap-3 cursor-pointer group min-w-0"
-          >
-            <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white shrink-0 shadow-lg group-hover:scale-105 transition-transform">
-              <Terminal className="w-6 h-6" />
-            </div>
-            <div className="min-w-0 overflow-hidden">
-              <h1 className="font-headline-md text-xl font-black text-primary leading-none tracking-tighter truncate">
-                DevCollective
-              </h1>
-              <p className="text-[10px] font-label-mono text-outline uppercase tracking-widest mt-1 truncate">
-                Build. Scale. Lead.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div
-            onClick={() => setActiveTab(user ? 'dashboard' : 'landing')}
-            className="mx-auto cursor-pointer group"
-            title="DevCollective — Build. Scale. Lead."
-          >
-            <div className="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
-              <Terminal className="w-6 h-6" />
-            </div>
-          </div>
-        )}
-
-        {!sidebarCollapsed && (
-          <button
-            onClick={toggleSidebar}
-            title="Collapse sidebar"
-            className="p-2 rounded-lg text-on-surface-variant hover:text-white hover:bg-surface-container border border-outline-variant/50 transition-colors ml-2 shrink-0"
-          >
-            <PanelLeftClose className="w-4 h-4" />
-          </button>
-        )}
+      <div className="dc-sidebar-brand">
+        <button
+          type="button"
+          className="dc-sidebar-brand-link"
+          onClick={() => navigate(user ? 'dashboard' : 'landing')}
+          title="Open DevCollective dashboard"
+          aria-label="DevCollective dashboard"
+        >
+          <span className="dc-sidebar-brand-mark" aria-hidden="true"><BrandMark size={39} /></span>
+          {!sidebarCollapsed && (
+            <span className="dc-sidebar-brand-text">
+              <strong>DevCollective</strong>
+              <small>Your developer workspace</small>
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          className="dc-sidebar-collapse"
+          onClick={toggleSidebar}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-pressed={sidebarCollapsed}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
       </div>
 
-      {sidebarCollapsed && (
-        <div className="px-3 mb-4">
-          <button
-            onClick={toggleSidebar}
-            title="Expand sidebar"
-            className="w-full flex items-center justify-center py-2 rounded-lg text-on-surface-variant hover:text-white hover:bg-surface-container border border-outline-variant/50 transition-colors"
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Navigation Items */}
-      <nav className="flex-1 space-y-1.5 px-3">
-        {navItems.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              title={sidebarCollapsed ? item.label : undefined}
-              className={`w-full flex items-center rounded-xl transition-all duration-200 font-label-mono text-sm uppercase ${
-                sidebarCollapsed
-                  ? 'justify-center p-3'
-                  : 'gap-3.5 px-4 py-3 text-left'
-              } ${
-                isActive
-                  ? 'text-primary bg-primary/10 border-l-4 border-primary font-bold shadow-sm'
-                  : 'text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'
-              }`}
-            >
-              <div className="shrink-0">{item.icon}</div>
-              {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-            </button>
-          );
-        })}
+      <nav className="dc-sidebar-scroll" aria-label="Main navigation">
+        {groups.map((group) => (
+          <section key={group.heading} className="dc-sidebar-group" aria-label={group.heading}>
+            {!sidebarCollapsed && <h2 className="dc-sidebar-group-title">{group.heading}</h2>}
+            <div className="dc-sidebar-group-items">
+              {group.items.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={'dc-modern-nav-item' + (active ? ' is-active' : '')}
+                    onClick={() => { if (item.id === 'study-buddy') { const opened = window.open('/ai-workspace/study-buddy', 'devcollective-study-buddy', 'popup=yes,width=1360,height=900,resizable=yes,scrollbars=yes'); if (opened) { opened.opener = null; opened.focus(); } else window.location.href = '/ai-workspace/study-buddy'; } else navigate(item.id); }}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={item.label}
+                    title={sidebarCollapsed ? item.label : undefined}
+                  >
+                    <span className="dc-modern-nav-icon" aria-hidden="true">{item.icon}</span>
+                    {!sidebarCollapsed && (
+                      <>
+                        <span className="dc-modern-nav-label">{item.label}</span>
+                        <ChevronRight className="dc-modern-nav-chevron" size={15} aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </nav>
 
-      {/* Action Footer */}
-      <div className="px-3 mt-auto space-y-4 pt-4 border-t-2 border-outline-variant">
-        {!sidebarCollapsed ? (
-          <button
-            onClick={() => setActiveTab('community')}
-            className="w-full bg-primary-container text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all shadow-[4px_4px_0px_0px_#27272A]"
-          >
-            <PlusCircle className="w-5 h-5 shrink-0" />
-            <span className="truncate">Post Project</span>
-          </button>
-        ) : (
-          <button
-            onClick={() => setActiveTab('community')}
-            title="Post Project"
-            className="w-full bg-primary-container text-white p-3 rounded-xl font-bold flex items-center justify-center hover:brightness-110 active:scale-95 transition-all shadow-[2px_2px_0px_0px_#27272A]"
-          >
-            <PlusCircle className="w-5 h-5" />
-          </button>
-        )}
+      <div className="dc-sidebar-footer">
+        <button
+          type="button"
+          onClick={() => navigate('community')}
+          className="dc-sidebar-create"
+          title={sidebarCollapsed ? 'Open Community to post a project' : undefined}
+          aria-label="Open Community to post a project"
+        >
+          <Plus size={18} strokeWidth={2.3} aria-hidden="true" />
+          {!sidebarCollapsed && <span>Post a project</span>}
+        </button>
 
-        <div className="space-y-1">
+        <div className="dc-sidebar-footer-links">
           <button
-            onClick={() => setActiveTab('profile-setup')}
-            title={sidebarCollapsed ? 'Profile Settings' : undefined}
-            className={`w-full flex items-center text-on-surface-variant hover:text-on-surface transition-colors font-label-mono text-xs uppercase ${
-              sidebarCollapsed ? 'justify-center p-2.5 rounded-lg hover:bg-surface-container' : 'gap-3 px-2 py-2'
-            }`}
+            type="button"
+            className="dc-sidebar-footer-link"
+            onClick={() => navigate('profile-setup')}
+            title={sidebarCollapsed ? 'Profile settings' : undefined}
+            aria-label="Profile settings"
           >
-            <Settings className="w-4 h-4 shrink-0" />
-            {!sidebarCollapsed && <span className="truncate">Profile Settings</span>}
+            <Settings2 size={18} aria-hidden="true" />
+            {!sidebarCollapsed && <span>Profile settings</span>}
           </button>
           <button
-            onClick={() => setActiveTab('choose-path')}
-            title={sidebarCollapsed ? 'Learning Paths' : undefined}
-            className={`w-full flex items-center text-on-surface-variant hover:text-on-surface transition-colors font-label-mono text-xs uppercase ${
-              sidebarCollapsed ? 'justify-center p-2.5 rounded-lg hover:bg-surface-container' : 'gap-3 px-2 py-2'
-            }`}
+            type="button"
+            className="dc-sidebar-footer-link"
+            onClick={() => navigate('choose-path')}
+            title={sidebarCollapsed ? 'Learning paths settings' : undefined}
+            aria-label="Learning paths settings"
           >
-            <HelpCircle className="w-4 h-4 shrink-0" />
-            {!sidebarCollapsed && <span className="truncate">Learning Paths</span>}
+            <CircleHelp size={18} aria-hidden="true" />
+            {!sidebarCollapsed && <span>Learning paths</span>}
           </button>
         </div>
 
         {user && (
-          <div
-            onClick={() => setActiveTab('profile')}
-            title={sidebarCollapsed ? `${user.name} (${user.rep.toLocaleString()} REP)` : undefined}
-            className={`p-2.5 bg-surface-container-low border border-outline-variant/40 rounded-xl flex items-center gap-3 cursor-pointer hover:border-primary transition-colors ${
-              sidebarCollapsed ? 'justify-center' : ''
-            }`}
+          <button
+            type="button"
+            onClick={() => navigate('profile')}
+            className="dc-sidebar-account"
+            title={sidebarCollapsed ? user.name : undefined}
+            aria-label={'View profile: ' + user.name}
           >
-            <img
-              src={user.avatar}
-              alt={user.name}
-              className="w-8 h-8 rounded-full border border-primary object-cover shrink-0"
-            />
-            {!sidebarCollapsed && (
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-white truncate">{user.name}</p>
-                <p className="text-[10px] text-primary font-label-mono">
-                  {user.rep.toLocaleString()} REP
-                </p>
-              </div>
+            {user.avatar ? (
+              <img src={user.avatar} className="dc-sidebar-avatar" alt="" />
+            ) : (
+              <span className="dc-sidebar-avatar dc-sidebar-avatar-fallback" aria-hidden="true">
+                {user.name?.slice(0, 1)?.toUpperCase() || '?'}
+              </span>
             )}
-          </div>
+            {!sidebarCollapsed && (
+              <span className="dc-sidebar-account-text">
+                <strong>{user.name}</strong>
+                <small>{user.rep.toLocaleString()} REP · Your account</small>
+              </span>
+            )}
+          </button>
         )}
       </div>
+      {!sidebarCollapsed && <div
+        className="dc-sidebar-resize-handle"
+        role="separator"
+        aria-label="Resize main sidebar"
+        aria-orientation="vertical"
+        aria-valuemin={224}
+        aria-valuemax={360}
+        aria-valuenow={railWidth}
+        tabIndex={0}
+        title="Drag to resize · Double-click to reset"
+        onPointerDown={onResizeStart}
+        onDoubleClick={() => saveWidth(268)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') { event.preventDefault(); saveWidth(railWidth + 12); }
+          if (event.key === 'ArrowLeft') { event.preventDefault(); saveWidth(railWidth - 12); }
+          if (event.key === 'Home') { event.preventDefault(); saveWidth(224); }
+          if (event.key === 'End') { event.preventDefault(); saveWidth(360); }
+        }}
+      ><span aria-hidden="true" /></div>}
     </aside>
   );
 };

@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "DevCollective",
+  "short_name": "DevCollective",
+  "description": "Learn together. Build for real.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F0",
+  "theme_color": "#171717",
+  "icons": [
+    {
+      "src": "/brand/forward-d-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

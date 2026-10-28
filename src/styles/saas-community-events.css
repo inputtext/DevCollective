@@ -1,0 +1,170 @@
+/*
+ * DevCollective SaaS workspace: Community + Events overview.
+ * Explicitly scoped to the authenticated workspace. Existing individually
+ * branded event-detail pages and /ai-workspace/* remain unchanged.
+ */
+.dc-workspace-shell .dc-saas-community,.dc-workspace-shell .dc-saas-events {
+  --saas-social-border:color-mix(in srgb,var(--outline-variant) 19%,transparent);
+  --saas-social-card:var(--surface);
+  --saas-social-muted:var(--on-surface-variant);
+  --saas-social-soft:var(--surface-container-low);
+  color:var(--on-surface);min-width:0;
+}
+.dc-workspace-shell .dc-saas-community-header,.dc-workspace-shell .dc-saas-events-header {align-items:center;margin:0;}
+.dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-heading {font-size:clamp(29px,3.4vw,46px);}
+.dc-workspace-shell .dc-saas-community-header .dc-saas-description,
+.dc-workspace-shell .dc-saas-events-header .dc-saas-description {max-width:630px;font-size:14px;line-height:1.7;}
+.dc-workspace-shell .dc-saas-community-header-tags {display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;}
+.dc-workspace-shell .dc-saas-community-header-tags > span {display:inline-flex;align-items:center;gap:7px;border:1px solid var(--saas-social-border);background:var(--saas-social-card);border-radius:999px;padding:7px 11px;font:560 11px Inter,system-ui,sans-serif;color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-community-primary {display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;border:0;border-radius:13px;padding:13px 18px;min-height:48px;background:#252d38;color:white;font:650 13px Inter,system-ui,sans-serif;white-space:nowrap;transition:background .15s,transform .15s;}
+.dc-workspace-shell .dc-saas-community-primary:hover {background:#3a4759;transform:translateY(-1px);}
+.dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-metrics {margin:0;gap:15px;}
+.dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-metric {min-height:155px;padding:17px 20px;}
+.dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-metric-value {font-size:32px;}
+.dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-metric small {font-size:11px;}
+
+/* Community: discovery, unified filters and premium feed. */
+.dc-workspace-shell .dc-saas-community-toolbar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--saas-social-card);border:1px solid var(--saas-social-border);border-radius:17px;padding:10px 12px;box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-community-search {display:flex;align-items:center;gap:10px;min-height:44px;flex:1 1 240px;min-width:0;border:1px solid var(--saas-social-border);background:var(--saas-social-soft);padding:0 13px;border-radius:12px;color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-community-search:focus-within {border-color:var(--on-surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--dc-blue) 25%,transparent);}
+.dc-workspace-shell .dc-saas-community-search input {width:100%;min-width:0;flex:1;background:transparent;outline:none!important;border:0!important;box-shadow:none!important;color:var(--on-surface);font:450 13px Inter,system-ui,sans-serif;}
+.dc-workspace-shell .dc-saas-community-search input::placeholder {color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-community-search button {display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:7px;}
+.dc-workspace-shell .dc-saas-community-search button:hover {background:var(--surface-container-high);}
+.dc-workspace-shell .dc-saas-community-filters {display:flex;gap:3px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin;}
+.dc-workspace-shell .dc-saas-community-filters button {flex:0 0 auto;min-height:38px;padding:9px 12px;background:transparent;border:0;border-radius:10px;white-space:nowrap;color:var(--saas-social-muted);font:640 12px Inter,system-ui,sans-serif;transition:background .15s;}
+.dc-workspace-shell .dc-saas-community-filters button:hover {background:var(--saas-social-soft);color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-community-filters button.is-active {background:var(--surface-container-high);color:var(--on-surface);box-shadow:inset 0 0 0 1px var(--saas-social-border);}
+.dc-workspace-shell .dc-saas-community-layout {grid-template-columns:minmax(0,1fr) minmax(275px,310px);gap:19px;align-items:start;}
+.dc-workspace-shell .dc-saas-community-layout :where(section,aside) {min-width:0;}
+.dc-workspace-shell .dc-saas-community-layout .dc-community-main {gap:13px;}
+.dc-workspace-shell .dc-saas-feed-heading h2 {font-size:20px;letter-spacing:-.04em;font-weight:720;margin-top:4px;}
+.dc-workspace-shell .dc-saas-feed-count {border:1px solid var(--saas-social-border);background:var(--saas-social-card);border-radius:999px;padding:6px 10px;color:var(--saas-social-muted);font-size:11px;white-space:nowrap;}
+.dc-workspace-shell .dc-saas-community .dc-community-post {
+  padding:0!important;overflow:hidden;border:1px solid var(--saas-social-border)!important;border-radius:19px!important;
+  background:var(--saas-social-card);box-shadow:var(--saas-elev)!important;transform:none!important;
+  transition:border-color .17s,box-shadow .17s!important;
+}
+.dc-workspace-shell .dc-saas-community .dc-community-post:hover {border-color:color-mix(in srgb,var(--outline-variant) 42%,transparent)!important;box-shadow:0 9px 22px rgba(0,0,0,.06)!important;transform:none!important;}
+.dc-workspace-shell .dc-saas-community .dc-community-post > div:first-child {padding:15px 19px;border-color:var(--saas-social-border);border-radius:0;background:var(--saas-social-card);}
+.dc-workspace-shell .dc-saas-community .dc-community-post > div:nth-child(2) {padding:18px 19px 17px;}
+.dc-workspace-shell .dc-saas-community .dc-saas-author-avatar {border-radius:11px;width:38px;height:38px;}
+.dc-workspace-shell .dc-saas-community .dc-saas-author > div :where(p) {font-size:13px;line-height:1.4;}
+.dc-workspace-shell .dc-saas-community .dc-community-level {font-family:Inter,sans-serif;font-size:10px;font-weight:700;text-transform:none;border-radius:99px;padding:4px 8px;background:color-mix(in srgb,var(--dc-mint) 70%,var(--surface) 30%);}
+.dc-workspace-shell .dc-saas-community .dc-community-post .font-label-mono {font-family:Inter,system-ui,sans-serif;font-size:11px!important;letter-spacing:0;text-transform:none;}
+.dc-workspace-shell .dc-saas-community .dc-community-post h2 {font-size:17px;line-height:1.3;font-weight:720;letter-spacing:-.027em;overflow-wrap:anywhere;}
+.dc-workspace-shell .dc-saas-community .dc-community-post p {line-height:1.65;overflow-wrap:anywhere;}
+.dc-workspace-shell .dc-saas-community .dc-community-post button[aria-label="Open developer"] {border-radius:10px;box-shadow:none;}
+.dc-workspace-shell .dc-saas-community .dc-community-post .dc-saas-post-action {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--saas-social-border);background:var(--saas-social-soft);border-radius:10px;font:630 12px Inter,sans-serif;min-height:35px;padding:7px 10px;color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-community .dc-community-post .dc-saas-post-action:hover {background:var(--dc-blue);color:#171717;}
+.dc-workspace-shell .dc-saas-community .dc-community-post .dc-saas-post-action.is-liked {background:var(--dc-pink);color:#171717;}
+.dc-workspace-shell .dc-saas-community .dc-community-sidebar {display:grid;gap:13px;position:sticky;top:18px;}
+.dc-workspace-shell .dc-saas-community .dc-community-side-card {border:1px solid var(--saas-social-border);background:var(--saas-social-card);padding:19px;border-radius:17px;box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-community .dc-community-side-card h3 {font-size:15px;letter-spacing:-.02em;font-weight:700;}
+.dc-workspace-shell .dc-saas-community .dc-community-stat-grid {gap:8px;}
+.dc-workspace-shell .dc-saas-community .dc-community-stat-grid > div {border-radius:11px;padding:12px 10px;background:var(--saas-social-soft);min-width:0;}
+.dc-workspace-shell .dc-saas-community .dc-community-stat-grid span {font-size:17px;}
+.dc-workspace-shell .dc-saas-community .dc-community-stat-grid strong {font-size:19px;letter-spacing:-.04em;}
+.dc-workspace-shell .dc-saas-community .dc-community-stat-grid small {font-size:11px;}
+.dc-workspace-shell .dc-saas-community .dc-community-side-heading button {font:650 11px Inter,sans-serif;text-transform:none;letter-spacing:0;}
+.dc-workspace-shell .dc-saas-community .dc-community-tags button {font:570 11px Inter,sans-serif;padding:8px 10px;border:1px solid var(--saas-social-border);border-radius:9px;box-shadow:none;}
+.dc-workspace-shell .dc-saas-community .dc-community-tags button:hover {background:var(--dc-lavender);color:#171717;}
+.dc-workspace-shell .dc-saas-community .dc-community-contributors {gap:11px;}
+.dc-workspace-shell .dc-saas-community .dc-community-contributors strong {font-size:12px;}
+.dc-workspace-shell .dc-saas-community .dc-community-contributors small {font:450 10px Inter,sans-serif;text-transform:none;}
+.dc-workspace-shell .dc-saas-community .dc-community-contributors b {font:680 10px Inter,sans-serif;color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-community .dc-community-event-card {background:var(--saas-social-card);border:1px solid var(--saas-social-border);border-radius:17px;padding:20px;box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-community .dc-community-event-card h3 {font-size:16px;}
+.dc-workspace-shell .dc-saas-community .dc-community-event-card p {font-size:12px;line-height:1.65;margin-top:6px;}
+.dc-workspace-shell .dc-saas-community .dc-community-event-card button {display:flex;align-items:center;justify-content:center;gap:8px;font:650 12px Inter,sans-serif;border:0;border-radius:10px;min-height:42px;margin-top:15px;padding:10px;background:#252d38;color:white;letter-spacing:0;text-transform:none;}
+.dc-workspace-shell .dc-saas-community .dc-community-event-card button:hover {background:#3a4759;}
+.dc-workspace-shell .dc-saas-community .dc-saas-side-empty {font:450 11px/1.6 Inter,sans-serif;color:var(--saas-social-muted);padding:12px 2px;}
+/* Community compose/comments: preserve existing handlers; quiet modal presentation. */
+.dc-workspace-shell .dc-saas-community-modal > :where(form,div) {border:1px solid var(--saas-social-border)!important;background:var(--surface);border-radius:20px!important;box-shadow:0 20px 70px rgba(0,0,0,.24)!important;min-width:0;}
+.dc-workspace-shell .dc-saas-community-modal header {border-color:var(--saas-social-border);padding:19px 20px;}
+.dc-workspace-shell .dc-saas-community-modal .dc-saas-modal-title {font-size:22px;font-weight:720;letter-spacing:-.04em;line-height:1.3;}
+.dc-workspace-shell .dc-saas-community-modal :where(input,textarea) {border:1px solid var(--saas-social-border);border-radius:10px;font-size:14px;}
+.dc-workspace-shell .dc-saas-community-modal :where(button) {border-radius:10px;font-family:Inter,sans-serif;letter-spacing:0;text-transform:none;}
+.dc-workspace-shell .dc-saas-community-modal .font-label-mono {font:550 11px Inter,sans-serif;letter-spacing:0;text-transform:none;}
+.dc-workspace-shell .dc-saas-community-modal button[type="submit"],.dc-workspace-shell .dc-saas-community-modal button:not([type]):has(>svg.lucide-send) {box-shadow:none;border:0;background:#252d38;color:#fff;font-size:12px;}
+.dc-workspace-shell .dc-saas-community-modal button:focus-visible {outline:2px solid var(--on-surface);outline-offset:2px;}
+
+/* Events: overview, status filters, search, and directory cards only. */
+.dc-workspace-shell .dc-saas-events .dc-saas-events-metrics {margin:0;}
+.dc-workspace-shell .dc-saas-event-browser {border:1px solid var(--saas-social-border);background:var(--saas-social-card);border-radius:21px;padding:clamp(16px,2vw,23px);box-shadow:var(--saas-elev);}
+.dc-workspace-shell .dc-saas-event-browser-top {display:flex;gap:15px;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.dc-workspace-shell .dc-saas-event-browser-top h2 {font-size:21px;font-weight:720;letter-spacing:-.034em;margin-top:5px;}
+.dc-workspace-shell .dc-saas-event-browser-top p {color:var(--saas-social-muted);font-size:12px;margin-top:5px;}
+.dc-workspace-shell .dc-saas-event-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.dc-workspace-shell .dc-saas-event-filters {display:flex;gap:4px;border:1px solid var(--saas-social-border);background:var(--saas-social-soft);padding:5px;border-radius:13px;max-width:100%;overflow-x:auto;}
+.dc-workspace-shell .dc-saas-event-filters button {display:flex;align-items:center;gap:7px;white-space:nowrap;border:0;border-radius:9px;padding:9px 12px;min-height:37px;color:var(--saas-social-muted);font:630 12px Inter,sans-serif;}
+.dc-workspace-shell .dc-saas-event-filters button:hover {background:var(--surface-container-high);color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-event-filters button.is-active {background:var(--saas-social-card);box-shadow:0 1px 5px rgba(0,0,0,.07);color:var(--on-surface);}
+.dc-workspace-shell .dc-saas-event-filters button span {padding:2px 6px;border-radius:6px;background:var(--surface-container-high);font-size:10px;}
+.dc-workspace-shell .dc-saas-event-search {flex:1 1 230px;max-width:340px;min-height:47px;}
+.dc-workspace-shell .dc-saas-event-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.dc-workspace-shell .dc-saas-event-card {display:flex;flex-direction:column;min-width:0;min-height:370px;overflow:hidden;padding:0;text-align:left;border:1px solid var(--saas-social-border);border-radius:18px;background:var(--saas-social-card);color:var(--on-surface);box-shadow:0 3px 13px rgba(0,0,0,.03);transition:transform .17s,box-shadow .17s;}
+.dc-workspace-shell .dc-saas-event-card:hover {transform:translateY(-2px);box-shadow:0 9px 26px rgba(0,0,0,.085);}
+.dc-workspace-shell .dc-saas-event-art {height:160px;overflow:hidden;background:var(--dc-lavender);flex-shrink:0;}
+.dc-workspace-shell .dc-saas-event-art .relative.h-44 {height:160px;}
+.dc-workspace-shell .dc-saas-event-art-default {height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;padding:16px;overflow:hidden;position:relative;}
+.dc-workspace-shell .dc-saas-event-art-default::after {content:"";position:absolute;z-index:0;right:-28px;top:-45px;border:36px solid currentColor;opacity:.1;width:145px;height:145px;border-radius:50%;}
+.dc-workspace-shell .dc-saas-event-art-default > * {position:relative;z-index:1;}
+.dc-workspace-shell .dc-saas-event-art-category {display:flex;align-items:center;gap:5px;font:650 10px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.78;}
+.dc-workspace-shell .dc-saas-event-art-default strong {font-size:clamp(17px,2vw,24px);font-weight:720;line-height:1.1;letter-spacing:-.04em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}
+.dc-workspace-shell .dc-saas-event-art-org {font-size:11px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;}
+.dc-workspace-shell .dc-saas-event-card-body {display:flex;flex-direction:column;gap:0;min-width:0;flex:1;padding:18px;}
+.dc-workspace-shell .dc-saas-event-card-meta {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;font:610 11px Inter,sans-serif;color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-event-card-meta > span:last-child {display:inline-flex;align-items:center;gap:6px;}
+.dc-workspace-shell .dc-saas-event-status {display:inline-flex;align-items:center;padding:5px 9px;border:1px solid var(--saas-social-border);border-radius:99px;font:650 10px Inter,sans-serif;text-transform:capitalize;color:var(--on-surface);background:var(--surface-container-low);}
+.dc-workspace-shell .dc-saas-event-status.status-upcoming {background:var(--dc-blue);color:#171717;border-color:transparent;}
+.dc-workspace-shell .dc-saas-event-status.status-ongoing {background:var(--dc-mint);color:#171717;border-color:transparent;}
+.dc-workspace-shell .dc-saas-event-card h3 {font-size:17px;font-weight:720;line-height:1.3;letter-spacing:-.035em;margin:14px 0 0;overflow-wrap:anywhere;}
+.dc-workspace-shell .dc-saas-event-summary {font-size:12px;line-height:1.65;color:var(--saas-social-muted);margin-top:7px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.dc-workspace-shell .dc-saas-event-facts {display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--saas-social-border);}
+.dc-workspace-shell .dc-saas-event-facts span {display:flex;align-items:flex-start;gap:8px;min-width:0;color:var(--saas-social-muted);font-size:11px;line-height:1.45;}
+.dc-workspace-shell .dc-saas-event-facts span svg {flex-shrink:0;margin-top:1px;}
+.dc-workspace-shell .dc-saas-event-card-link {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:18px;font:670 12px Inter,sans-serif;}
+.dc-workspace-shell .dc-saas-event-card:hover .dc-saas-event-card-link {color:var(--primary);}
+.dc-workspace-shell .dc-saas-event-state {display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:230px;gap:10px;padding:30px;border:1px dashed var(--saas-social-border);border-radius:15px;background:var(--saas-social-soft);}
+.dc-workspace-shell .dc-saas-event-state > svg {color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-event-state strong {font-size:16px;font-weight:700;}
+.dc-workspace-shell .dc-saas-event-state span {font-size:12px;color:var(--saas-social-muted);}
+.dc-workspace-shell .dc-saas-event-state button {margin-top:7px;min-height:39px;border:1px solid var(--saas-social-border);border-radius:10px;padding:9px 14px;background:var(--surface);font:630 12px Inter,sans-serif;}
+
+/* Shared responsive behavior. */
+@media(max-width:1279px){
+  .dc-workspace-shell .dc-saas-community-layout {grid-template-columns:minmax(0,1fr) minmax(245px,290px);}
+  .dc-workspace-shell .dc-saas-event-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:1050px){
+  .dc-workspace-shell .dc-saas-community-layout {grid-template-columns:minmax(0,1fr);}
+  .dc-workspace-shell .dc-saas-community .dc-community-sidebar {position:static;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dc-workspace-shell .dc-saas-community .dc-community-event-card {grid-column:1/-1;}
+  .dc-workspace-shell .dc-saas-community-header {align-items:flex-start;}
+}
+@media(max-width:767px){
+  .dc-workspace-shell :where(.dc-saas-community,.dc-saas-events) .dc-saas-page-header {gap:16px;padding:20px 17px;}
+  .dc-workspace-shell .dc-saas-community-primary {width:100%;}
+  .dc-workspace-shell .dc-saas-community .dc-community-sidebar {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-community-toolbar {padding:9px;}
+  .dc-workspace-shell .dc-saas-community-filters {width:100%;padding-bottom:2px;}
+  .dc-workspace-shell .dc-saas-community .dc-community-post > div:first-child {padding:13px 15px;}
+  .dc-workspace-shell .dc-saas-community .dc-community-post > div:nth-child(2) {padding:14px 15px;}
+  .dc-workspace-shell .dc-saas-event-search {max-width:none;}
+  .dc-workspace-shell .dc-saas-event-grid {grid-template-columns:1fr;}
+  .dc-workspace-shell .dc-saas-event-card {min-height:0;}
+  .dc-workspace-shell .dc-saas-event-browser {padding:15px;}
+  .dc-workspace-shell .dc-saas-event-controls {align-items:stretch;}
+  .dc-workspace-shell .dc-saas-event-filters {width:100%;}
+}
+@media(max-width:470px){
+  .dc-workspace-shell .dc-saas-community-header-tags span {font-size:10px;}
+  .dc-workspace-shell .dc-saas-event-art {height:145px;}
+  .dc-workspace-shell .dc-saas-community-modal > :where(form,div) {max-height:92dvh;overflow-y:auto;}
+  .dc-workspace-shell .dc-saas-community-metrics,.dc-workspace-shell .dc-saas-events-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dc-workspace-shell .dc-saas-community-metrics > :last-child,.dc-workspace-shell .dc-saas-events-metrics > :last-child {grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:reduce){
+  .dc-workspace-shell .dc-saas-community-primary,.dc-workspace-shell .dc-saas-event-card,.dc-workspace-shell .dc-saas-community .dc-community-post {transition:none!important;}
+}
