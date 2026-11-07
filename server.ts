@@ -146,6 +146,43 @@ app.get('/api/community/overview', requireAuth, async (_req, res) => { try {
 
 app.get('/api/community/posts', requireAuth, async (req, res) => { try { const posts = await loadCommunityPosts((req as any).authUserId); return res.json({ posts }); } catch (err: any) { console.error('Error loading community posts:', err); return res.status(500).json({ error: err.message || 'Could not load community posts.' }); } });
 app.post('/api/community/posts', requireAuth, async (req, res) => { try { if (!supabaseAdmin) throw new Error('Supabase is not configured.'); const userId = (req as any).authUserId as string; const category = String(req.body?.category || 'General'); const allowedCategories = new Set(['Build in Public','Questions','Projects','Hackathons','AI','Android','General']); const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 160) : ''; const content = typeof req.body?.content === 'string' ? req.body.content.trim().slice(0, 5000) : ''; if (!allowedCategories.has(category)) return res.status(400).json({ error: 'Invalid post category.' }); if (!content) return res.status(400).json({ error: 'Post content is required.' }); const { data, error } = await supabaseAdmin.from('devcollective_posts').insert({ author_clerk_user_id: userId, category, title: title || null, content }).select('id,author_clerk_user_id,category,title,content,image_url,created_at,updated_at').single(); if (error) throw error; const posts = await loadCommunityPosts(userId); const created = posts.find((post: any) => post.id === data.id) || null; return res.status(201).json({ success: true, post: created }); } catch (err: any) { console.error('Error creating community post:', err); return res.status(500).json({ error: err.message || 'Could not create community post.' }); } });
+app.delete('/api/community/posts/:postId', requireAuth, async (req, res) => {
+  try {
+    if (!supabaseAdmin) throw new Error('Supabase is not configured.');
+    const userId = (req as any).authUserId as string;
+    const postId = String(req.params.postId || '').trim();
+    if (!postId) return res.status(400).json({ error: 'Post ID is required.' });
+
+    const { data: post, error: lookupError } = await supabaseAdmin
+      .from('devcollective_posts')
+      .select('id,author_clerk_user_id')
+      .eq('id', postId)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    if (post.author_clerk_user_id !== userId) {
+      return res.status(403).json({ error: 'You can only delete your own posts.' });
+    }
+
+    // Keep deletion scoped to the authenticated author, even if the row changes
+    // between the ownership check and the delete operation.
+    const { data: deletedPost, error: deleteError } = await supabaseAdmin
+      .from('devcollective_posts')
+      .delete()
+      .eq('id', postId)
+      .eq('author_clerk_user_id', userId)
+      .select('id')
+      .maybeSingle();
+    if (deleteError) throw deleteError;
+    if (!deletedPost) return res.status(404).json({ error: 'Post was already deleted or is no longer available.' });
+
+    return res.json({ success: true, postId: deletedPost.id });
+  } catch (err: any) {
+    console.error('Error deleting community post:', err);
+    return res.status(500).json({ error: err.message || 'Could not delete community post.' });
+  }
+});
+
 app.post('/api/community/posts/:postId/like', requireAuth, async (req, res) => { try { if (!supabaseAdmin) throw new Error('Supabase is not configured.'); const userId = (req as any).authUserId as string; const postId = req.params.postId; const { data: existing, error: lookupError } = await supabaseAdmin.from('devcollective_post_likes').select('post_id').eq('post_id', postId).eq('user_clerk_user_id', userId).maybeSingle(); if (lookupError) throw lookupError; if (existing) { const { error } = await supabaseAdmin.from('devcollective_post_likes').delete().eq('post_id', postId).eq('user_clerk_user_id', userId); if (error) throw error; } else { const { error } = await supabaseAdmin.from('devcollective_post_likes').insert({ post_id: postId, user_clerk_user_id: userId }); if (error) throw error; } const { count, error: countError } = await supabaseAdmin.from('devcollective_post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId); if (countError) throw countError; return res.json({ success: true, likedByMe: !existing, likes: count || 0 }); } catch (err: any) { console.error('Error toggling community post like:', err); return res.status(500).json({ error: err.message || 'Could not update post like.' }); } });
 app.get('/api/auth/profile-by-email', async (req, res) => { try { if (!supabaseAdmin) throw new Error('Supabase is not configured.'); const email = String(req.query.email || '').trim().toLowerCase(); if (!email) return res.status(400).json({ error: 'Email is required.' }); const { data, error } = await supabaseAdmin.from('devcollective_profiles').select('clerk_user_id').ilike('email', email).maybeSingle(); if (error) throw error; return res.json({ exists: Boolean(data) }); } catch (err: any) { console.error('Error checking Supabase profile:', err); return res.status(500).json({ error: err.message || 'Could not check your profile.' }); } });
 app.patch('/api/users/profile', requireAuth, async (req, res) => { try { if (!supabaseAdmin) throw new Error('Supabase is not configured.'); const userId = (req as any).authUserId as string; const allowedFields = ['branch', 'academicYear', 'githubUrl', 'linkedinUrl', 'skills', 'bio', 'selectedDomains', 'avatar', 'college', 'name', 'hasCompletedOnboarding']; const updates: Record<string, any> = {}; for (const field of allowedFields) if (field in req.body) updates[field] = req.body[field]; const dbUpdates: Record<string, any> = {}; if ('branch' in updates) dbUpdates.branch = updates.branch; if ('academicYear' in updates) dbUpdates.academic_year = updates.academicYear; if ('githubUrl' in updates) dbUpdates.github_url = updates.githubUrl; if ('linkedinUrl' in updates) dbUpdates.linkedin_url = updates.linkedinUrl; if ('skills' in updates) dbUpdates.skills = updates.skills; if ('bio' in updates) dbUpdates.bio = updates.bio; if ('selectedDomains' in updates) dbUpdates.selected_domains = updates.selectedDomains; if ('avatar' in updates) dbUpdates.avatar = updates.avatar; if ('college' in updates) dbUpdates.college = updates.college; if ('name' in updates) dbUpdates.name = updates.name; if ('hasCompletedOnboarding' in updates) dbUpdates.has_completed_onboarding = Boolean(updates.hasCompletedOnboarding); const { data, error } = await supabaseAdmin.from('devcollective_profiles').update(dbUpdates).eq('clerk_user_id', userId).select('*').single(); if (error) throw error; return res.json({ success: true, user: toUserProfile(data) }); } catch (err: any) { console.error('Error updating Supabase profile:', err); return res.status(500).json({ error: err.message || 'Failed to update profile.' }); } });
