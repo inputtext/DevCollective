@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getClerkUserId } from "../_shared/clerk.ts";
+import { createRemoteJWKSet, jwtVerify } from "https://esm.sh/jose@6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,24 +19,29 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+async function getClerkUserId(req: Request): Promise<string> {
+  const header = req.headers.get("authorization") || "";
+  const token = header.replace(/^Bearer\s+/i, "").trim();
+  if (!token) throw new Error("Not authenticated.");
 
-function safeProfileLink(value: unknown, host: "github.com" | "linkedin.com"): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  try {
-    const url = new URL(value);
-    const allowedHosts = [host, `www.${host}`];
-    if (url.protocol !== "https:" || url.username || url.password || url.port || !allowedHosts.includes(url.hostname.toLowerCase())) return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Invalid authentication token.");
+  const decoded = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+  const issuer = String(decoded.iss || "").replace(/\/$/, "");
+  if (!issuer || !issuer.startsWith("https://")) throw new Error("Invalid authentication token.");
+
+  const jwks = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
+  const verified = await jwtVerify(token, jwks, { issuer });
+  const userId = String(verified.payload.sub || "");
+  if (!userId) throw new Error("Invalid authentication token.");
+  return userId;
 }
 
 async function actorMap(ids: string[]) {
   if (!ids.length) return new Map();
   const { data, error } = await supabase
     .from("devcollective_profiles")
-    .select("clerk_user_id,name,avatar,github_url,linkedin_url")
+    .select("clerk_user_id,name,avatar")
     .in("clerk_user_id", ids);
   if (error) throw error;
   return new Map((data || []).map((profile) => [profile.clerk_user_id, profile]));
@@ -90,11 +95,8 @@ Deno.serve(async (req) => {
         return {
           id: row.id,
           type: row.type,
-          actorId: row.actor_clerk_user_id,
           actorName: actor?.name || "Developer",
           actorAvatar: actor?.avatar || "",
-          actorGithubUrl: safeProfileLink(actor?.github_url, "github.com"),
-          actorLinkedinUrl: safeProfileLink(actor?.linkedin_url, "linkedin.com"),
           postId: row.post_id,
           commentId: row.comment_id,
           postTitle: post?.title || "your post",
@@ -178,4 +180,3 @@ Deno.serve(async (req) => {
     return json({ error: message }, status);
   }
 });
-

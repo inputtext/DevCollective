@@ -30,16 +30,13 @@ interface Props {
   suggestions?: string[];
   onData?: (data: any) => void;       // lets a page react to extra data from the server (like a project plan)
   heightClass?: string;
+  storage?: 'local' | 'session';      // 'session' clears when the browser tab is closed
 }
 
-// Changing identity remounts all state synchronously, before any save effects run.
-export const AiChatPanel: React.FC<Props> = (props) => <AiChatSession key={`${props.endpoint}:${props.storageKey || 'anonymous'}`} {...props} />;
-const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildContext, placeholder = 'Type your message...', suggestions, onData, heightClass = 'h-full' }) => {
+export const AiChatPanel: React.FC<Props> = ({ storageKey, welcome, endpoint, buildContext, placeholder = 'Type your message...', suggestions, onData, heightClass = 'h-full', storage: storageProp = 'local' }) => {
+  const storage: 'local' | 'session' = storageProp === 'session' ? 'session' : 'local';
   const welcomeMsg: PanelMessage = { role: 'model', text: welcome };
-  const [messages, setMessages] = useState<PanelMessage[]>(() => {
-    const saved = loadJson<PanelMessage[]>(storageKey, []);
-    return Array.isArray(saved) && saved.length ? saved.filter(m => m && ['user', 'model'].includes(m.role) && typeof m.text === 'string').slice(-60) : [welcomeMsg];
-  });
+  const [messages, setMessagesState] = useState<PanelMessage[]>(() => { const saved = loadJson<PanelMessage[]>(storageKey, [], storage); return saved.length ? saved : [welcomeMsg]; });
   const [input, setInput] = useState('');
   const [image, setImage] = useState<ChatImagePayload | null>(null);
   const [sending, setSending] = useState(false);
@@ -48,12 +45,29 @@ const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildCo
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recogRef = useRef<any>(null);
-  const alive = useRef(false);
-  const generation = useRef(0);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; generation.current++; }; }, []);
-  useEffect(() => { saveJson(storageKey, messages.slice(-60)); }, [messages, storageKey]);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const keyRef = useRef(storageKey);
+  keyRef.current = storageKey;
+
+  // Every change is written to storage right away (never from an effect), so reopening a page can never wipe a saved chat.
+  const setMessages = (updater: (prev: PanelMessage[]) => PanelMessage[]) => {
+    setMessagesState((prev) => { const next = updater(prev); saveJson(keyRef.current, next.slice(-60), storage); return next; });
+  };
+
+  // If the signed-in account changes, load that account's chat
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
+    const saved = loadJson<PanelMessage[]>(storageKey, [], storage);
+    setMessagesState(saved.length ? saved : [welcomeMsg]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, [messages, sending]);
   useEffect(() => () => { try { recogRef.current?.stop(); } catch { /* ignore */ } }, []);
+
+  const growInput = () => { const el = inputRef.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 140)}px`; };
+  useEffect(growInput, [input]);
 
   const send = async (presetText?: string) => {
     const text = (presetText ?? input).trim();
@@ -61,7 +75,6 @@ const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildCo
     const userMsg: PanelMessage = { role: 'user', text: text || '(sent an image)', image: image?.preview };
     const history = messages.map((m) => ({ role: m.role, text: m.image ? `${m.text}\n[the user attached an image]` : m.text }));
     const sentImage = image;
-    const requestGeneration = generation.current;
     setMessages((prev) => [...prev, userMsg]);
     setInput(''); setImage(null); setError(null); setSending(true);
     try {
@@ -70,12 +83,10 @@ const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildCo
         image: sentImage ? { mimeType: sentImage.mimeType, data: sentImage.data } : undefined,
         context: buildContext?.(),
       });
-      if (!alive.current || generation.current !== requestGeneration) return;
-      if (typeof data.reply !== 'string') throw new Error('The assistant returned an invalid response.');
       setMessages((prev) => [...prev, { role: 'model', text: data.reply }]);
       onData?.(data);
-    } catch (e: any) { if (alive.current && generation.current === requestGeneration) setError(e.message || 'Something went wrong.'); }
-    finally { if (alive.current && generation.current === requestGeneration) setSending(false); }
+    } catch (e: any) { setError(e.message || 'Something went wrong.'); }
+    finally { setSending(false); }
   };
 
   const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,11 +113,11 @@ const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildCo
     recogRef.current = r; setListening(true); r.start();
   };
 
-  const clearChat = () => { generation.current++; setSending(false); setMessages([welcomeMsg]); setError(null); saveJson(storageKey, [welcomeMsg]); };
+  const clearChat = () => { setMessages(() => [welcomeMsg]); setError(null); };
 
   return (
     <div className={`flex flex-col min-h-0 ${heightClass}`}>
-      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3">
+      <div ref={scrollRef} data-lenis-prevent style={{ overscrollBehavior: 'contain' }} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-3">
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed space-y-0.5 break-words ${m.role === 'user' ? 'bg-primary-container text-on-primary rounded-br-sm border border-outline-variant/60' : 'bg-surface-container-low border border-outline-variant/50 text-on-surface rounded-bl-sm'}`}>
@@ -129,15 +140,17 @@ const AiChatSession: React.FC<Props> = ({ storageKey, welcome, endpoint, buildCo
         <div className="px-4 pb-2"><div className="relative inline-block"><img src={image.preview} alt="to send" className="h-16 rounded-lg border border-outline-variant" /><button type="button" onClick={() => setImage(null)} className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center" aria-label="Remove image"><X className="w-3 h-3" /></button></div></div>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-center gap-2 p-3 border-t-2 border-outline-variant bg-surface-container-low shrink-0">
+      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2 p-3 border-t-2 border-outline-variant bg-surface-container-low shrink-0">
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickImage} />
         <button type="button" onClick={() => fileRef.current?.click()} title="Attach an image" aria-label="Attach an image" className="w-9 h-9 shrink-0 rounded-full border border-outline-variant/60 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center"><ImagePlus className="w-4 h-4" /></button>
         <button type="button" onClick={toggleMic} title={listening ? 'Stop listening' : 'Speak your message'} aria-label="Voice input" className={`w-9 h-9 shrink-0 rounded-full border border-outline-variant/60 flex items-center justify-center ${listening ? 'bg-error-container text-on-error animate-pulse' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>{listening ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-4 h-4" />}</button>
-        <input type="text" value={input} onChange={(e) => setInput(e.target.value)} onPaste={onPaste} placeholder={placeholder} className="flex-1 min-w-0 bg-surface-container-lowest border-2 border-outline-variant rounded-full px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant outline-none focus:border-primary" />
+        <textarea ref={inputRef} rows={1} value={input} onChange={(e) => setInput(e.target.value)} onPaste={onPaste}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
+          placeholder={placeholder} aria-label="Message" style={{ overscrollBehavior: 'contain' }}
+          className="flex-1 min-w-0 resize-none bg-surface-container-lowest border-2 border-outline-variant rounded-2xl px-4 py-2.5 text-sm leading-5 text-on-surface placeholder:text-on-surface-variant outline-none focus:border-primary max-h-36" />
         <button type="submit" disabled={sending || (!input.trim() && !image)} aria-label="Send" className="w-10 h-10 shrink-0 bg-primary-container text-on-primary border border-outline-variant rounded-full flex items-center justify-center hover:brightness-95 active:scale-95 transition-all disabled:opacity-50"><Send className="w-4 h-4" /></button>
         <button type="button" onClick={clearChat} title="Clear this chat" aria-label="Clear chat" className="w-9 h-9 shrink-0 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center"><Trash2 className="w-4 h-4" /></button>
       </form>
     </div>
   );
 };
-

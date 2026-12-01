@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronLeft, Clock3, ExternalLink, MapPin, Shirt, Users, ShieldCheck, Search, X, Sparkles, History, CalendarCheck2 } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronLeft, Clock3, ExternalLink, MapPin, Shirt, Users, ShieldCheck } from 'lucide-react';
 import type { DevEvent } from '../types';
 import { DcBadge } from '../components/ui/DcBadge';
 import { DcButton } from '../components/ui/DcButton';
@@ -66,12 +66,11 @@ const statusOf = (event: DevEvent) => Date.now() < new Date(event.startsAt).getT
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
 const formatTime = (value: string) => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
 
-type Filter = 'all' | 'upcoming' | 'ongoing' | 'past';
+type Filter = 'upcoming' | 'ongoing' | 'past';
 
 export const EventsPage: React.FC = () => {
   const [events, setEvents] = useState<DevEvent[]>([]);
-  const [filter, setFilter] = useState<Filter>('all');
-  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('upcoming');
   const [selected, setSelected] = useState<DevEvent | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -92,79 +91,25 @@ export const EventsPage: React.FC = () => {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-  const counts = useMemo(() => ({
-    all: events.length,
-    upcoming: events.filter(event => statusOf(event) === 'upcoming').length,
-    ongoing: events.filter(event => statusOf(event) === 'ongoing').length,
-    past: events.filter(event => statusOf(event) === 'past').length,
-  }), [events]);
-  const visible = useMemo(() => events.filter(event => {
-    if (filter !== 'all' && statusOf(event) !== filter) return false;
-    const value = query.trim().toLowerCase();
-    return !value || [event.title, event.subtitle, event.description, event.venue, event.city, event.organizer]
-      .filter(Boolean).some(text => String(text).toLowerCase().includes(value));
-  }).sort((a, b) => filter === 'past' ? new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime() : new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()), [events, filter, query]);
+  const visible = useMemo(() => events.filter((event) => statusOf(event) === filter), [events, filter]);
 
   if (selected) return selected.slug === 'shree-ganesh-utsav-2026'
     ? <GaneshEventDetail event={selected} onBack={() => setSelected(null)} />
     : <EventDetail event={selected} onBack={() => setSelected(null)} />;
 
   return (
-    <div className="dc-saas-page dc-saas-events space-y-5 pb-16">
-      <header className="dc-saas-page-header dc-saas-events-header">
-        <div>
-          <div className="dc-saas-eyebrow"><CalendarDays size={15} /> Campus life / Events</div>
-          <h1 className="dc-saas-heading">What's happening.</h1>
-          <p className="dc-saas-description">Find campus gatherings, workshops, hackathons and talks. Browse upcoming experiences or revisit the events archive.</p>
-          <div className="dc-saas-community-header-tags" aria-label="Event types"><span><Sparkles size={14}/> Talks</span><span><Users size={14}/> Community</span><span><CalendarCheck2 size={14}/> Workshops</span></div>
+    <div className="space-y-7 pb-16">
+      <DcSectionHeader className="border-b-2 border-outline-variant pb-7">
+        <p className="font-label-mono text-[9px] uppercase tracking-[0.2em] text-primary">DEVCOLLECTIVE / CAMPUS EVENTS</p>
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mt-3">
+          <div><h1 className="dc-display text-5xl sm:text-7xl">EVENTS.</h1><p className="max-w-2xl text-sm text-on-surface-variant mt-3">Real college events, talks, hackathons and community gatherings — organised into one living campus calendar.</p></div>
+          <DcCard shadow="sm" className="px-4 py-3"><p className="font-label-mono text-[9px] uppercase text-on-surface-variant">EVENT DATA</p><p className="font-bold mt-1">{events.length} listed event{events.length === 1 ? '' : 's'}</p><DcBadge tone="mint" className="mt-1">Updated regularly</DcBadge></DcCard>
         </div>
-        <div className="dc-saas-hero-aside"><CalendarDays size={20}/><span><strong>Campus events hub</strong><small>Discover what's next</small></span></div>
-      </header>
+      </DcSectionHeader>
 
-      <section className="dc-saas-metrics dc-saas-events-metrics" aria-label="Event overview">
-        <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><CalendarDays size={19}/></span><span className="dc-saas-metric-value">{counts.all}</span><span className="dc-saas-metric-name">Events in directory</span><small>Events currently listed</small></div>
-        <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><CalendarCheck2 size={19}/></span><span className="dc-saas-metric-value">{counts.upcoming + counts.ongoing}</span><span className="dc-saas-metric-name">Upcoming & ongoing</span><small>{counts.ongoing ? String(counts.ongoing) + ' happening now' : 'Check for new events'}</small></div>
-        <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><History size={19}/></span><span className="dc-saas-metric-value">{counts.past}</span><span className="dc-saas-metric-name">Past events</span><small>Explore previous campus moments</small></div>
-      </section>
+      <div className="flex gap-2 overflow-x-auto pb-1">{(['upcoming', 'ongoing', 'past'] as Filter[]).map((item) => <DcButton key={item} type="button" onClick={() => setFilter(item)} variant={filter === item ? 'primary' : 'secondary'} className="shrink-0 px-4 py-2.5">{item}</DcButton>)}</div>
 
-      <section className="dc-saas-event-browser" aria-label="Browse events">
-        <div className="dc-saas-event-browser-top">
-          <div><span className="dc-saas-section-kicker">Explore the directory</span><h2>Campus calendar</h2><p>Filter events by date and find what interests you.</p></div>
-          <span className="dc-saas-soft-tag">{visible.length} {visible.length === 1 ? 'result' : 'results'}</span>
-        </div>
-        <div className="dc-saas-event-controls">
-          <div className="dc-saas-event-filters" role="group" aria-label="Event status">
-            {(['all','upcoming','ongoing','past'] as Filter[]).map(item => <button type="button" key={item} onClick={() => setFilter(item)} aria-pressed={filter === item}
-              className={filter === item ? 'is-active' : ''}>
-              {({all:'All events',upcoming:'Upcoming',ongoing:'Ongoing',past:'Past'} as Record<Filter,string>)[item]} <span>{counts[item]}</span>
-            </button>)}
-          </div>
-          <label className="dc-saas-community-search dc-saas-event-search"><Search size={17}/><span className="sr-only">Search events</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search events, venue, organizer..." />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear event search"><X size={15}/></button>}</label>
-        </div>
-
-        {loading ? <div className="dc-saas-event-state" role="status"><CalendarDays size={25}/><strong>Loading campus events...</strong><span>Fetching the directory</span></div> : visible.length === 0 ?
-          <div className="dc-saas-event-state"><CalendarDays size={25}/><strong>No matching events</strong><span>Try another status or a different search.</span><button type="button" onClick={() => {setFilter('all');setQuery('');}}>Show all events</button></div> :
-          <div className="dc-saas-event-grid">
-            {visible.map(event => <button key={event.id} type="button" onClick={() => setSelected(event)}
-              aria-label={'View event: ' + event.title} className="dc-saas-event-card group">
-              <div className="dc-saas-event-art">
-                {event.slug === 'shree-ganesh-utsav-2026' ? <GaneshMiniPoster /> :
-                  <div className="dc-saas-event-art-default" style={{background: event.theme.background, color: event.theme.foreground}}>
-                    <span className="dc-saas-event-art-category"><CalendarDays size={14}/> Campus event</span>
-                    <strong>{event.subtitle || event.title}</strong>
-                    <span className="dc-saas-event-art-org">{event.organizer}</span>
-                  </div>}
-              </div>
-              <div className="dc-saas-event-card-body">
-                <div className="dc-saas-event-card-meta"><span className={'dc-saas-event-status status-' + statusOf(event)}>{statusOf(event)}</span><span><CalendarDays size={13}/>{formatDate(event.startsAt)}</span></div>
-                <h3>{event.title}</h3>
-                <p className="dc-saas-event-summary">{event.description}</p>
-                <div className="dc-saas-event-facts"><span><MapPin size={15}/>{event.venue}, {event.city}</span><span><Clock3 size={15}/>{event.slug === 'shree-ganesh-utsav-2026' ? (event.details?.mainTime || '10:30 AM') : formatTime(event.startsAt) + ' — ' + formatTime(event.endsAt)}</span></div>
-                <div className="dc-saas-event-card-link">View event details <ArrowUpRight size={17}/></div>
-              </div>
-            </button>)}
-          </div>}
-      </section>
+      {loading ? <DcCard shadow="sm" className="p-14 text-center"><p className="font-label-mono text-[10px] uppercase">Loading campus events...</p></DcCard> : visible.length === 0 ? <DcEmptyState icon={<CalendarDays className="w-7 h-7" />} title={`No ${filter} events`} description="Check another event window." /> : <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">{visible.map((event) => <button key={event.id} type="button" onClick={() => setSelected(event)} className="group text-left border-2 border-outline-variant bg-surface overflow-hidden dc-shadow-sm hover:-translate-y-1 transition-transform"><div className="h-3" style={{ background: event.theme.primary }} />{event.slug === 'shree-ganesh-utsav-2026' && <GaneshMiniPoster /> }<div className="p-5"><div className="flex items-center justify-between gap-3 font-label-mono text-[9px] uppercase"><span style={{ color: event.theme.primary }}>{statusOf(event)}</span><span>{event.slug === 'shree-ganesh-utsav-2026' ? (event.details?.mainDate || '15 Sep 2026') : formatDate(event.startsAt)}</span></div><h2 className="dc-display text-3xl mt-4 group-hover:text-primary">{event.title}</h2><p className="font-label-mono text-[10px] uppercase mt-1">{event.subtitle}</p><p className="text-sm text-on-surface-variant mt-4 line-clamp-3">{event.description}</p><div className="mt-5 pt-4 border-t border-outline-variant/60 space-y-2 text-xs"><div className="flex gap-2"><MapPin className="w-3.5 h-3.5 shrink-0"/>{event.venue}, {event.city}</div><div className="flex gap-2"><Clock3 className="w-3.5 h-3.5 shrink-0"/>{event.slug === 'shree-ganesh-utsav-2026' ? (event.details?.mainTime || '10:30 AM') : `${formatTime(event.startsAt)} — ${formatTime(event.endsAt)}`}</div></div><div className="mt-5 flex items-center justify-between font-label-mono text-[9px] uppercase"><span>Open event</span><ArrowUpRight className="w-4 h-4"/></div></div></button>)}</div>}
     </div>
   );
 };

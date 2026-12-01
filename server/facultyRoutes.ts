@@ -1,10 +1,8 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { isValidEmail } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
 import { requireAdmin, normalizeEmail } from './adminRoutes';
-import { invitationHistoryStatuses, parseInvitationHistoryPurge } from './facultyInvitationHistory';
 
 const COLLEGE = 'GHRCEMN';
 
@@ -29,7 +27,7 @@ async function sendInviteEmail(email: string, inviteUrl: string) {
 }
 
 const facultyEmailAllowed = (email: string) =>
-  isValidEmail(normalizeEmail(email));
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email));
 
 const clampArray = (value: unknown, max = 30) =>
   Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean).slice(0, max) : [];
@@ -123,53 +121,6 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
     return res.json({ invitations: data || [] });
   });
 
-
-  // Only completed invitation records may be purged. Pending links are live
-  // credentials: never revoke or delete them from the history cleanup flow.
-  // The access-controlled audit log remains immutable and is not deleted.
-  app.delete('/api/admin/faculty-invitations/history', requireAuth, requireAdmin, async (req, res) => {
-    if (!supabaseAdmin) return res.status(503).json({ error: 'Supabase is not configured.' });
-    const scope = parseInvitationHistoryPurge(req.body);
-    if (!scope) return res.status(400).json({
-      error: 'A valid history scope and typed confirmation are required.',
-    });
-
-    const actorId = (req as any).authUserId as string;
-    const statuses = invitationHistoryStatuses(scope);
-    try {
-      // Durable audit intent must succeed BEFORE any destructive operation.
-      const { error: intentError } = await supabaseAdmin.from('devcollective_faculty_audit_log').insert({
-        faculty_clerk_user_id: null, actor_clerk_user_id: actorId,
-        action: 'invitation_history_cleanup_requested', details: { scope, statuses },
-      });
-      if (intentError) throw intentError;
-
-      const { error: deleteError, count } = await supabaseAdmin
-        .from('devcollective_faculty_invitations')
-        .delete({ count: 'exact' })
-        .in('status', [...statuses]);
-      if (deleteError) throw deleteError;
-
-      const deleted = count ?? 0;
-      const { error: completeError } = await supabaseAdmin.from('devcollective_faculty_audit_log').insert({
-        faculty_clerk_user_id: null, actor_clerk_user_id: actorId,
-        action: 'invitation_history_cleanup_completed',
-        details: { scope, statuses, deleted },
-      });
-      if (completeError) {
-        console.error('[faculty] invitation cleanup completed but final audit write failed:', completeError);
-      }
-      return res.json({
-        success: true, scope, deleted,
-        pendingPreserved: true,
-        auditRecorded: !completeError,
-      });
-    } catch (error: any) {
-      console.error('[faculty] invitation history cleanup failed:', error);
-      return res.status(500).json({ error: 'Could not clear faculty invitation history. Please retry or contact an administrator.' });
-    }
-  });
-
   app.post('/api/admin/faculty-invitations/:id/revoke', requireAuth, requireAdmin, async (req, res) => {
     try {
       if (!supabaseAdmin) throw new Error('Supabase is not configured.');
@@ -220,7 +171,7 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
       if (!supabaseAdmin) throw new Error('Supabase is not configured.');
       const userId = (req as any).authUserId as string;
       const clerkUser = await clerkClient.users.getUser(userId);
-      const email = normalizeEmail(clerkUser.emailAddresses?.find((item: any) => item.id === clerkUser.primaryEmailAddressId && item.verification?.status === 'verified')?.emailAddress || '');
+      const email = normalizeEmail(clerkUser.emailAddresses?.find((item: any) => item.id === clerkUser.primaryEmailAddressId)?.emailAddress || '');
       if (!email || !facultyEmailAllowed(email)) return res.status(403).json({ error: 'Your Clerk account must use a valid email address.' });
       if (clerkUser.primaryEmailAddress?.verification?.status !== 'verified') return res.status(403).json({ error: 'Verify the invited email before submitting faculty access.' });
 
@@ -284,26 +235,6 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
       return res.status(500).json({ error: error.message || 'Could not load faculty directory.' });
     }
   });
-
-  app.get('/api/faculty/mentoring-requests', requireAuth, async (req, res) => {
-    try {
-      if (!supabaseAdmin) throw new Error('Supabase is not configured.');
-      const userId = (req as any).authUserId as string;
-      const mode = req.query.mode === 'sent' ? 'sent' : 'received';
-      const column = mode === 'sent' ? 'student_clerk_user_id' : 'faculty_clerk_user_id';
-      const { data: requests, error } = await supabaseAdmin.from('devcollective_faculty_mentoring_requests')
-        .select('*').eq(column, userId).order('created_at', { ascending: false }).limit(50);
-      if (error) throw error;
-      const ids = Array.from(new Set((requests || []).map((item: any) => mode === 'sent' ? item.faculty_clerk_user_id : item.student_clerk_user_id)));
-      const { data: profiles } = ids.length ? await supabaseAdmin.from('devcollective_profiles').select('clerk_user_id,name,email,avatar,role,college,branch').in('clerk_user_id', ids) : { data: [] };
-      const profileMap = new Map((profiles || []).map((profile: any) => [profile.clerk_user_id, profile]));
-      return res.json({ requests: (requests || []).map((request: any) => ({ ...request, participant: profileMap.get(mode === 'sent' ? request.faculty_clerk_user_id : request.student_clerk_user_id) || null })) });
-    } catch (error: any) {
-      console.error('[faculty] mentoring requests load failed:', error);
-      return res.status(500).json({ error: error.message || 'Could not load mentoring requests.' });
-    }
-  });
-
 
   app.get('/api/faculty/:clerkUserId', requireAuth, async (req, res) => {
     try {
@@ -392,6 +323,24 @@ export function registerFacultyRoutes(app: Express, requireAuth: (req: Request, 
     }
   });
 
+  app.get('/api/faculty/mentoring-requests', requireAuth, async (req, res) => {
+    try {
+      if (!supabaseAdmin) throw new Error('Supabase is not configured.');
+      const userId = (req as any).authUserId as string;
+      const mode = req.query.mode === 'sent' ? 'sent' : 'received';
+      const column = mode === 'sent' ? 'student_clerk_user_id' : 'faculty_clerk_user_id';
+      const { data: requests, error } = await supabaseAdmin.from('devcollective_faculty_mentoring_requests')
+        .select('*').eq(column, userId).order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      const ids = Array.from(new Set((requests || []).map((item: any) => mode === 'sent' ? item.faculty_clerk_user_id : item.student_clerk_user_id)));
+      const { data: profiles } = ids.length ? await supabaseAdmin.from('devcollective_profiles').select('clerk_user_id,name,email,avatar,role,college,branch').in('clerk_user_id', ids) : { data: [] };
+      const profileMap = new Map((profiles || []).map((profile: any) => [profile.clerk_user_id, profile]));
+      return res.json({ requests: (requests || []).map((request: any) => ({ ...request, participant: profileMap.get(mode === 'sent' ? request.faculty_clerk_user_id : request.student_clerk_user_id) || null })) });
+    } catch (error: any) {
+      console.error('[faculty] mentoring requests load failed:', error);
+      return res.status(500).json({ error: error.message || 'Could not load mentoring requests.' });
+    }
+  });
 
   app.post('/api/faculty/mentoring-requests/:requestId/decision', requireAuth, async (req, res) => {
     try {
@@ -491,4 +440,3 @@ function getInviteUrl(req: Request, token: string) {
   const base = process.env.APP_URL || 'http://' + (req.headers.host || 'localhost:3000');
   return base.replace(/\/$/, '') + '/?faculty-register=1&invite=' + encodeURIComponent(token);
 }
-

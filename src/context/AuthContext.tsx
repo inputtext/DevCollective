@@ -1,22 +1,16 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth as useClerkAuth, useClerk, useUser, useSignIn } from '@clerk/react';
 import { UserProfile, TaskItem, CommunityPost, CommunityComment, LeaderboardEntry, Mentor } from '../types';
 import { getPlatformEmailError, isAllowedPlatformEmail } from '../lib/accessControl';
-import { bootstrapWorkspaceHistory, restoredWorkspaceRoute, routeFromHash, workspaceHash } from '../lib/workspaceHistory';
 
 export type PageTab = 'landing' | 'login' | 'register' | 'faculty-register' | 'profile-setup' | 'choose-path' | 'dashboard' | 'community' | 'roadmap' | 'leaderboard' | 'mentors' | 'faculty-profile' | 'profile' | 'admin' | 'level-0' | 'events' | 'project-generator' | 'crt';
-// Hash routing is isolated to authenticated workspace pages so existing Clerk/faculty
-// query parameters and the public landing page continue to work unchanged.
-const shareablePages = new Set<PageTab>(['dashboard','community','roadmap','leaderboard','mentors','faculty-profile','profile','admin','level-0','events','project-generator','crt','profile-setup','choose-path']);
-const readWorkspaceHash = (): PageTab | null =>
-  typeof window !== 'undefined' ? routeFromHash(window.location.hash, shareablePages) : null;
 interface AuthContextType {
   user: UserProfile | null; loadingAuth: boolean; sidebarCollapsed: boolean; toggleSidebar: () => void; activeTab: PageTab; setActiveTab: (tab: PageTab) => void;
   tasks: TaskItem[]; posts: CommunityPost[]; commentsByPost: Record<string, CommunityComment[]>; leaderboard: LeaderboardEntry[]; mentors: Mentor[];
   showOAuthModal: boolean; oauthProviderToSimulate: 'google' | 'github' | null; setShowOAuthModal: (show: boolean) => void; triggerOAuthLogin: (provider: 'google' | 'github', registrationDetails?: Partial<UserProfile>) => void;
   showResumePrompt: boolean; dismissResumePrompt: () => void;
   loginWithEmail: (email: string, password?: string) => Promise<void>; registerUser: (details: Partial<UserProfile> & { password?: string }) => Promise<void>; logout: () => Promise<void>;
-  updateProfile: (updated: Partial<UserProfile>) => Promise<void>; refreshProfile: () => Promise<UserProfile | null>; toggleTaskCompletion: (taskId: string) => Promise<void>;
+  updateProfile: (updated: Partial<UserProfile>) => Promise<void>; refreshProfile: () => Promise<UserProfile | null>; toggleTaskCompletion: (taskId: string) => Promise<void>; awardRep: (amount: number) => Promise<void>;
   addPost: (post: Omit<CommunityPost, 'id' | 'authorId' | 'likes' | 'commentsCount' | 'createdAt'>) => Promise<void>; toggleLikePost: (postId: string) => Promise<void>; loadPostComments: (postId: string) => Promise<void>; addPostComment: (postId: string, content: string) => Promise<void>; completeOnboarding: () => Promise<void>;
   repAnimation: { amount: number; id: number } | null; requestPasswordReset: (email: string) => Promise<void>; resetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
   authRedirectError: string | null; clearAuthRedirectError: () => void;
@@ -35,69 +29,7 @@ const setLandingDestination = (setActiveTab: React.Dispatch<React.SetStateAction
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isLoaded: clerkLoaded, isSignedIn, getToken } = useClerkAuth(); const { user: clerkUser } = useUser(); const { signIn } = useSignIn(); const clerk = useClerk();
-  const [user, setUser] = useState<UserProfile | null>(null); const [loadingAuth, setLoadingAuth] = useState(true); const [repAnimation, setRepAnimation] = useState<{ amount: number; id: number } | null>(null); const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('devcollective_sidebar_collapsed') === 'true'); const [activeTab, setActiveTab] = useState<PageTab>(() => readWorkspaceHash() || 'landing'); const [tasks, setTasks] = useState<TaskItem[]>([]); const [posts, setPosts] = useState<CommunityPost[]>([]); const [commentsByPost, setCommentsByPost] = useState<Record<string, CommunityComment[]>>({}); const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]); const [mentors, setMentors] = useState<Mentor[]>([]); const [showOAuthModal, setShowOAuthModal] = useState(false); const [oauthProviderToSimulate, setOauthProviderToSimulate] = useState<'google' | 'github' | null>(null); const [showResumePrompt, setShowResumePrompt] = useState(false); const [authRedirectError, setAuthRedirectError] = useState<string | null>(null); const [oauthInfo] = useState({ googleConfigured: true, githubConfigured: true, appUrl: window.location.origin, googleCallbackUrl: '', githubCallbackUrl: '' });
-  const restoringHistory = useRef(false);
-  const historyBootstrapped = useRef(false);
-  const activeTabRef = useRef(activeTab);
-  activeTabRef.current = activeTab;
-
-  // A browser Back/Forward click updates React state without creating another
-  // history entry. Both same-origin page navigation and hash navigation work.
-  useEffect(() => {
-    const restore = () => {
-      const restored = restoredWorkspaceRoute(window.location.hash, shareablePages, Boolean(user));
-      if (restored === activeTabRef.current) {
-        restoringHistory.current = false;
-        return;
-      }
-      restoringHistory.current = true;
-      setActiveTab(restored);
-    };
-    window.addEventListener('popstate', restore);
-    window.addEventListener('hashchange', restore);
-    return () => {
-      window.removeEventListener('popstate', restore);
-      window.removeEventListener('hashchange', restore);
-    };
-  }, [Boolean(user)]);
-
-  useEffect(() => {
-    if (restoringHistory.current) {
-      restoringHistory.current = false;
-      return;
-    }
-    // Clerk hydration may set the active tab before the user record is loaded.
-    // Do not rewrite history or create protected routes for signed-out visitors.
-    if (!user) return;
-    const base = window.location.pathname + window.location.search;
-    const isWorkspaceTab = shareablePages.has(activeTab);
-    if (!historyBootstrapped.current) {
-      if (!isWorkspaceTab) return;
-      historyBootstrapped.current = true;
-
-      // This is the first authenticated route of this document. Preserve a
-      // Dashboard entry within DevCollective even when sign-in redirects to
-      // / or the user reloads a deep link. Back from their first screen will
-      // go to Dashboard instead of jumping directly to the previous website.
-      const seed = bootstrapWorkspaceHistory(activeTab);
-      window.history.replaceState({ dcWorkspaceTab: 'dashboard' }, '', base + seed.initial);
-      if (seed.needsDestinationEntry) {
-        window.history.pushState({ dcWorkspaceTab: activeTab }, '', base + seed.destination);
-      }
-      return;
-    }
-
-    if (isWorkspaceTab) {
-      const hash = workspaceHash(activeTab);
-      if (window.location.hash !== hash) {
-        window.history.pushState({ dcWorkspaceTab: activeTab }, '', base + hash);
-      }
-    } else if (window.location.hash.startsWith('#/workspace/')) {
-      // Navigating to a public screen is still a navigation, not a rewrite
-      // of the previous workspace entry. Back restores the prior section.
-      window.history.pushState({ dcWorkspaceTab: activeTab }, '', base);
-    }
-  }, [activeTab, user]);
+  const [user, setUser] = useState<UserProfile | null>(null); const [loadingAuth, setLoadingAuth] = useState(true); const [repAnimation, setRepAnimation] = useState<{ amount: number; id: number } | null>(null); const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem('devcollective_sidebar_collapsed') === 'true'); const [activeTab, setActiveTab] = useState<PageTab>('landing'); const [tasks, setTasks] = useState<TaskItem[]>([]); const [posts, setPosts] = useState<CommunityPost[]>([]); const [commentsByPost, setCommentsByPost] = useState<Record<string, CommunityComment[]>>({}); const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]); const [mentors, setMentors] = useState<Mentor[]>([]); const [showOAuthModal, setShowOAuthModal] = useState(false); const [oauthProviderToSimulate, setOauthProviderToSimulate] = useState<'google' | 'github' | null>(null); const [showResumePrompt, setShowResumePrompt] = useState(false); const [authRedirectError, setAuthRedirectError] = useState<string | null>(null); const [oauthInfo] = useState({ googleConfigured: true, githubConfigured: true, appUrl: window.location.origin, googleCallbackUrl: '', githubCallbackUrl: '' });
   const toggleSidebar = () => setSidebarCollapsed((prev) => { const next = !prev; localStorage.setItem('devcollective_sidebar_collapsed', String(next)); return next; });
   const apiFetch = useCallback(async (url: string, init: RequestInit = {}) => { const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json'); const res = await fetch(url, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Request failed.'); return data; }, [getToken]);
   const commentServiceFetch = useCallback(async (path: string, init: RequestInit = {}) => { const baseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, ''); if (!baseUrl) throw new Error('Supabase URL is not configured.'); const token = await getToken(); if (!token) throw new Error('Not authenticated.'); const headers = new Headers(init.headers); headers.set('Authorization', `Bearer ${token}`); headers.set('Content-Type', 'application/json'); const res = await fetch(`${baseUrl}/functions/v1/community-comments${path}`, { ...init, headers }); const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.error || 'Community comment request failed.'); return data; }, [getToken]);
@@ -119,11 +51,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = async () => { await clerk.signOut({ redirectUrl: '/' }); setUser(null); setPosts([]); setCommentsByPost({}); setMentors([]); setActiveTab('landing'); };
   const updateProfile = async (updated: Partial<UserProfile>) => { if (!user) return; const optimisticUser = { ...user, ...updated }; setUser(optimisticUser); if (clerkUser?.id) writeStorageJson(localStorage, `${PROFILE_CACHE_PREFIX}${clerkUser.id}`, { savedAt: Date.now(), user: optimisticUser }); try { const data = await apiFetch('/api/users/profile', { method: 'PATCH', body: JSON.stringify(updated) }); if (data.user) { setUser(data.user); if (clerkUser?.id) writeStorageJson(localStorage, `${PROFILE_CACHE_PREFIX}${clerkUser.id}`, { savedAt: Date.now(), user: data.user }); } } catch (err) { console.error('Error saving profile to Supabase:', err); } };
   const completeOnboarding = async () => { if (user) await updateProfile({ hasCompletedOnboarding: true }); };
-  const toggleTaskCompletion = async (taskId: string) => { const task = tasks.find((t) => t.id === taskId); if (!task) return; const isNowCompleted = !task.completed; setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, completed: isNowCompleted } : t));  };
+  // Adds REP to the real profile (same path the task rewards use) and shows the REP toast.
+  const awardRep = async (amount: number) => { if (!user || !(amount > 0)) return; setRepAnimation({ amount, id: Date.now() }); await updateProfile({ rep: user.rep + amount }); };
+  const toggleTaskCompletion = async (taskId: string) => { const task = tasks.find((t) => t.id === taskId); if (!task) return; const isNowCompleted = !task.completed; setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, completed: isNowCompleted } : t)); if (user) { const repChange = task.repReward || 50; const newRep = isNowCompleted ? user.rep + repChange : Math.max(0, user.rep - repChange); if (isNowCompleted) setRepAnimation({ amount: repChange, id: Date.now() }); await updateProfile({ rep: newRep }); } };
   const addPost = async (post: Omit<CommunityPost, 'id' | 'authorId' | 'likes' | 'commentsCount' | 'createdAt'>) => { if (!user) return; const data = await apiFetch('/api/community/posts', { method: 'POST', body: JSON.stringify({ category: post.category, title: post.title, content: post.content, imageUrl: post.imageUrl }) }); if (data.post) { setPosts((prev) => [data.post as CommunityPost, ...prev.filter((existing) => existing.id !== data.post.id)]); const awardedRep = Number(data.post.authorRep); if (Number.isFinite(awardedRep) && awardedRep > user.rep) { setUser((current) => current ? { ...current, rep: awardedRep, level: Math.max(1, Math.floor(awardedRep / 150) + 1) } : current); if (clerkUser?.id) writeStorageJson(localStorage, `${PROFILE_CACHE_PREFIX}${clerkUser.id}`, { savedAt: Date.now(), user: { ...user, rep: awardedRep, level: Math.max(1, Math.floor(awardedRep / 150) + 1) } }); } } };
   const toggleLikePost = async (postId: string) => { const data = await apiFetch(`/api/community/posts/${postId}/like`, { method: 'POST' }); if (typeof data.likes === 'number') setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, likes: data.likes, likedByMe: Boolean(data.likedByMe) } : p)); };
   const completeResumePrompt = async () => setShowResumePrompt(false); const dismissResumePrompt = () => setShowResumePrompt(false);
-  return <AuthContext.Provider value={{ user, loadingAuth, sidebarCollapsed, toggleSidebar, activeTab, setActiveTab, tasks, posts, commentsByPost, leaderboard, mentors, showOAuthModal, oauthProviderToSimulate, setShowOAuthModal, triggerOAuthLogin, showResumePrompt, dismissResumePrompt, loginWithEmail, registerUser, logout, updateProfile, refreshProfile, toggleTaskCompletion, addPost, toggleLikePost, loadPostComments, addPostComment, completeOnboarding, repAnimation, requestPasswordReset, resetPassword, authRedirectError, clearAuthRedirectError, oauthInfo }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loadingAuth, sidebarCollapsed, toggleSidebar, activeTab, setActiveTab, tasks, posts, commentsByPost, leaderboard, mentors, showOAuthModal, oauthProviderToSimulate, setShowOAuthModal, triggerOAuthLogin, showResumePrompt, dismissResumePrompt, loginWithEmail, registerUser, logout, updateProfile, refreshProfile, toggleTaskCompletion, awardRep, addPost, toggleLikePost, loadPostComments, addPostComment, completeOnboarding, repAnimation, requestPasswordReset, resetPassword, authRedirectError, clearAuthRedirectError, oauthInfo }}>{children}</AuthContext.Provider>;
 };
 export const useAuth = () => { const context = useContext(AuthContext); if (!context) throw new Error('useAuth must be used within AuthProvider'); return context; };
-

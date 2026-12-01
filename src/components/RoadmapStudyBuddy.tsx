@@ -1,5 +1,4 @@
 import React from 'react';
-import { GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AiChatPanel } from './AiChatPanel';
 
@@ -15,12 +14,9 @@ export const RoadmapStudyBuddy: React.FC<Props> = ({ roadmap }) => {
   const first = roadmap?.levels?.[0]?.title;
   return (
     <div className="bg-surface-container border-2 border-outline-variant rounded-2xl overflow-hidden">
-      <div className="flex items-center gap-3 px-5 py-4 border-b-2 border-outline-variant bg-surface-container-low">
-        <div className="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary border border-outline-variant flex items-center justify-center"><GraduationCap className="w-5 h-5" /></div>
-        <div className="min-w-0">
-          <h3 className="font-headline-md text-lg font-bold text-on-surface">Study Buddy</h3>
-          <p className="text-xs text-on-surface-variant">Ask doubts about "{roadmap?.roadmapTitle}". Send a screenshot of your code or error and I will look at it.</p>
-        </div>
+      <div className="px-5 py-4 border-b-2 border-outline-variant bg-surface-container-low">
+        <h3 className="font-headline-md text-lg font-bold text-on-surface">Study Buddy</h3>
+        <p className="text-xs text-on-surface-variant">Ask doubts about {roadmap?.roadmapTitle}. Send a screenshot of your code or error and it will look at it. Your chat is saved.</p>
       </div>
       <AiChatPanel
         heightClass="h-[30rem]"

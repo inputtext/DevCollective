@@ -3,8 +3,7 @@
 // Always returns parsed JSON. If the server answers with an HTML page (for example a missing route),
 // we turn it into a readable error instead of "Unexpected token '<'".
 export async function postJson<T = any>(url: string, body: unknown): Promise<T> {
-  if (!url.startsWith('/api/') || url.startsWith('//')) throw new Error('Invalid API route.');
-  const res = await fetch(url, { credentials: 'same-origin', signal: AbortSignal.timeout(120_000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const raw = await res.text();
   let data: any = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { /* not JSON */ }
@@ -46,12 +45,13 @@ export function fileToChatImage(file: File): Promise<ChatImagePayload> {
   });
 }
 
-export function loadJson<T>(key: string | null, fallback: T): T {
+type StoreKind = 'local' | 'session';
+const store = (kind: StoreKind) => (kind === 'session' ? sessionStorage : localStorage);
+export function loadJson<T>(key: string | null, fallback: T, kind: StoreKind = 'local'): T {
   if (!key) return fallback;
-  try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
+  try { const v = store(kind).getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
 }
-export function saveJson(key: string | null, value: unknown) {
+export function saveJson(key: string | null, value: unknown, kind: StoreKind = 'local') {
   if (!key) return;
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full, ignore */ }
+  try { store(kind).setItem(key, JSON.stringify(value)); } catch { /* storage full, ignore */ }
 }
-

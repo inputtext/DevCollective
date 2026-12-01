@@ -139,19 +139,7 @@ Deno.serve(async (req) => {
     if (req.method === "PUT") {
       const id = String(body.id || "");
       if (!id) return json({ error: "Event id is required." }, 400);
-      const { data: existing, error: existingError } = await supabase
-        .from("devcollective_events")
-        .select("slug")
-        .eq("id", id)
-        .maybeSingle();
-      if (existingError) throw existingError;
-      if (!existing) return json({ error: "Event not found." }, 404);
-
-      // The admin form does not edit slugs. Preserve the existing identifier
-      // unless a non-empty slug is explicitly supplied by an authorized admin.
-      const requestedSlug = typeof body.slug === "string" ? body.slug.trim() : "";
-      const updatePayload = { ...payload, slug: requestedSlug ? String(payload.slug) : existing.slug };
-      const { data, error } = await supabase.from("devcollective_events").update(updatePayload).eq("id", id).select("*").single();
+      const { data, error } = await supabase.from("devcollective_events").update(payload).eq("id", id).select("*").single();
       if (error) throw error;
       return json({ event: map(data) });
     }

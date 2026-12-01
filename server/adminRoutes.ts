@@ -1,11 +1,10 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import multer from 'multer';
-import { isValidEmail, escapeHtml, createResourceLimiter } from './security';
 import { clerkClient } from '@clerk/express';
 import { supabaseAdmin } from './supabase';
 
 const COLLEGE_EMAIL_DOMAIN = (process.env.COLLEGE_EMAIL_DOMAIN || 'ghrietn.raisoni.net').toLowerCase();
-const COLLEGE_LOCAL_PATTERN = /^[a-z0-9]+(?:[._-][a-z0-9]+)+\.cse$/i;
+const COLLEGE_EMAIL_PATTERN = new RegExp(`^[a-z0-9]+(?:[._-][a-z0-9]+)+\\.cse@${COLLEGE_EMAIL_DOMAIN.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}$`, 'i');
 const ADMIN_EMAILS = new Set(
   (process.env.ADMIN_EMAILS || 'raat131221@gmail.com,kanojiyapk524@gmail.com')
     .split(',')
@@ -15,7 +14,6 @@ const ADMIN_EMAILS = new Set(
 const RESUME_BUCKET = 'mentor-resumes';
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
-const applicationLimiter = createResourceLimiter(3, 60 * 60_000, 1, 10);
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_RESUME_BYTES },
@@ -23,12 +21,13 @@ const upload = multer({
 });
 
 const emailFromClerkUser = (user: any) =>
-  user?.emailAddresses?.find((email: any) => email.id === user.primaryEmailAddressId && email.verification?.status === 'verified')?.emailAddress ||
+  user?.emailAddresses?.find((email: any) => email.id === user.primaryEmailAddressId)?.emailAddress ||
+  user?.emailAddresses?.[0]?.emailAddress ||
   '';
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
-export const isCollegeEmail = (email: string) => isValidEmail(email) && normalizeEmail(email).split('@')[1] === COLLEGE_EMAIL_DOMAIN && COLLEGE_LOCAL_PATTERN.test(normalizeEmail(email).split('@')[0]);
-export const isOfficialCollegeEmail = (email: string) => isValidEmail(email) && normalizeEmail(email).split('@')[1] === COLLEGE_EMAIL_DOMAIN;
+export const isCollegeEmail = (email: string) => COLLEGE_EMAIL_PATTERN.test(normalizeEmail(email));
+export const isOfficialCollegeEmail = (email: string) => normalizeEmail(email).endsWith('@' + COLLEGE_EMAIL_DOMAIN);
 export const isAdminEmail = (email: string) => ADMIN_EMAILS.has(normalizeEmail(email));
 export const isAllowedPlatformEmail = (email: string) => isCollegeEmail(email) || isOfficialCollegeEmail(email) || isAdminEmail(email);
 
@@ -52,21 +51,9 @@ export const requirePlatformAuth = async (req: Request, res: Response, next: Nex
         .eq('clerk_user_id', authUserId)
         .maybeSingle();
       if (facultyLookupError) throw facultyLookupError;
-      if (facultyProfile?.role !== 'faculty' || facultyProfile?.account_status !== 'active') {
+      const isActiveFaculty = facultyProfile?.role === 'faculty' && facultyProfile?.account_status === 'active';
+      if (!isActiveFaculty) {
         return res.status(403).json({ error: `Use your official college email in the format firstname.surname.cse@${COLLEGE_EMAIL_DOMAIN}.` });
-      }
-
-      // External email addresses are allowed only for faculty accounts that
-      // completed the admin-controlled approval workflow. A role flag alone
-      // must never be sufficient to bypass college-only student access.
-      const { data: approval, error: approvalError } = await supabaseAdmin
-        .from('devcollective_faculty_profiles')
-        .select('approval_status')
-        .eq('clerk_user_id', authUserId)
-        .maybeSingle();
-      if (approvalError) throw approvalError;
-      if (approval?.approval_status !== 'approved') {
-        return res.status(403).json({ error: 'Faculty access requires an approved faculty profile.' });
       }
     }
     (req as any).platformIdentity = identity;
@@ -116,7 +103,7 @@ export function registerAdminRoutes(app: Express, requireAuth: (req: Request, re
     return res.json({ allowed: true, isCollege: identity.isCollege, isAdmin: identity.isAdmin, email: identity.email, collegeDomain: COLLEGE_EMAIL_DOMAIN });
   });
 
-  app.post('/api/mentor/applications', requireAuth, requirePlatformAuth, applicationLimiter, upload.single('resume'), async (req, res) => {
+  app.post('/api/mentor/applications', requireAuth, requirePlatformAuth, upload.single('resume'), async (req, res) => {
     try {
       if (!supabaseAdmin) throw new Error('Supabase is not configured.');
       const identity = (req as any).platformIdentity;
@@ -126,7 +113,7 @@ export function registerAdminRoutes(app: Express, requireAuth: (req: Request, re
 
       const userId = (req as any).authUserId as string;
       const contactEmail = normalizeEmail(String(req.body?.email || identity.email));
-      if (!isValidEmail(contactEmail)) return res.status(400).json({ error: 'Please provide a valid contact email.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) return res.status(400).json({ error: 'Please provide a valid contact email.' });
 
       const fields = {
         applicant_clerk_user_id: userId,
@@ -153,10 +140,10 @@ export function registerAdminRoutes(app: Express, requireAuth: (req: Request, re
       const { data: application, error } = await supabaseAdmin.from('devcollective_mentor_applications').insert({ ...fields, resume_storage_path: storagePath }).select('id,applicant_email,applicant_name,college,branch,skills,experience,motivation,resume_file_name,status,created_at').single();
       if (error) throw error;
 
-      const html = `<div style="font-family:Arial,sans-serif;line-height:1.55;color:#171717"><h1>New DevCollective Mentor Application</h1><p><strong>Name:</strong> ${escapeHtml(fields.applicant_name)}</p><p><strong>Contact Email:</strong> ${escapeHtml(fields.applicant_email)}</p><p><strong>Verified College Account:</strong> ${escapeHtml(identity.email)}</p><p><strong>College:</strong> ${escapeHtml(fields.college)}</p><p><strong>Branch:</strong> ${escapeHtml(fields.branch)}</p><h2>Skills</h2><p>${escapeHtml(fields.skills)}</p><h2>Experience</h2><p>${escapeHtml(fields.experience)}</p><h2>Motivation</h2><p>${escapeHtml(fields.motivation)}</p><p><strong>Resume:</strong> ${escapeHtml(fields.resume_file_name)}</p></div>`;
+      const html = `<div style="font-family:Arial,sans-serif;line-height:1.55;color:#171717"><h1>New DevCollective Mentor Application</h1><p><strong>Name:</strong> ${fields.applicant_name}</p><p><strong>Contact Email:</strong> ${fields.applicant_email}</p><p><strong>Verified College Account:</strong> ${identity.email}</p><p><strong>College:</strong> ${fields.college}</p><p><strong>Branch:</strong> ${fields.branch}</p><h2>Skills</h2><p>${fields.skills}</p><h2>Experience</h2><p>${fields.experience}</p><h2>Motivation</h2><p>${fields.motivation}</p><p><strong>Resume:</strong> ${fields.resume_file_name}</p></div>`;
       const bytes = req.file.buffer.toString('base64');
       await sendBrevoEmail({ to: [{ email: process.env.MENTOR_APPLICATION_EMAIL || 'devcollective0@gmail.com' }], replyTo: { email: contactEmail }, subject: `Mentor Application — ${fields.applicant_name}`, htmlContent: html, attachment: [{ name: fields.resume_file_name, content: bytes }] });
-      await sendBrevoEmail({ to: [{ email: contactEmail }], subject: 'DevCollective Mentor Application Received', htmlContent: `<div style="font-family:Arial,sans-serif"><h1>Application received.</h1><p>Hi ${escapeHtml(fields.applicant_name)},</p><p>Your DevCollective mentor application is now under review. The developer/admin team will contact you after verification.</p><p>— DevCollective</p></div>` });
+      await sendBrevoEmail({ to: [{ email: contactEmail }], subject: 'DevCollective Mentor Application Received', htmlContent: `<div style="font-family:Arial,sans-serif"><h1>Application received.</h1><p>Hi ${fields.applicant_name},</p><p>Your DevCollective mentor application is now under review. The developer/admin team will contact you after verification.</p><p>— DevCollective</p></div>` });
       return res.status(201).json({ success: true, application });
     } catch (error: any) {
       console.error('[mentor] application submission failed:', error);
@@ -244,8 +231,8 @@ export function registerAdminRoutes(app: Express, requireAuth: (req: Request, re
       }
 
       const subject = action === 'approved' ? 'DevCollective Mentor Application Approved' : 'DevCollective Mentor Application Update';
-      const safeName = escapeHtml(application.applicant_name || 'Developer');
-      const safeNote = escapeHtml(note);
+      const safeName = String(application.applicant_name || 'Developer');
+      const safeNote = note ? note.replaceAll('<', '&lt;').replaceAll('>', '&gt;') : '';
       const html = action === 'approved'
         ? `<div style="font-family:Arial,sans-serif"><h1>Mentor access approved.</h1><p>Hi ${safeName},</p><p>Your DevCollective mentor application has been approved. Your account now has mentor access.</p><p>${safeNote}</p><p>— DevCollective</p></div>`
         : `<div style="font-family:Arial,sans-serif"><h1>Mentor application update.</h1><p>Hi ${safeName},</p><p>Your DevCollective mentor application was not approved at this time.</p><p>${safeNote}</p><p>You can continue using your student account and apply again when eligible.</p><p>— DevCollective</p></div>`;
@@ -257,4 +244,3 @@ export function registerAdminRoutes(app: Express, requireAuth: (req: Request, re
     }
   });
 }
-

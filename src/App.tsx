@@ -17,8 +17,6 @@ import { ResumeUploadPromptModal } from './components/ResumeUploadPromptModal';
 import { MotionSystem } from './components/MotionSystem';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingEventsSection } from './components/LandingEventsSection';
-import { AIWorkspaceLaunchers } from './components/AIWorkspaceLaunchers';
-import { AIWorkspacePage } from './pages/AIWorkspacePage';
 import { usePlatformAccess } from './hooks/usePlatformAccess';
 import { useAdminAccess } from './hooks/useAdminAccess';
 import './styles/profile-setup.css';
@@ -34,19 +32,6 @@ import './styles/rep-reward.css';
 import './styles/social-profile.css';
 import './styles/level0-theme.css';
 import './styles/level0-heading.css';
-import './styles/minimal-workspace.css';
-import './styles/ai-workspace.css';
-import './styles/saas-learning.css';
-import './styles/saas-community-events.css';
-import './styles/saas-connect.css';
-import './styles/profile-setup-compact.css';
-import './styles/compact-auth-onboarding.css';
-import './styles/landing-premium.css';
-import './styles/developer-note.css';
-import './styles/ai-study-refined.css';
-import './styles/ai-collective-refined.css';
-import './styles/ai-mentor-compact.css';
-import './styles/level0-v2.css';
 
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })));
@@ -67,18 +52,11 @@ const ProjectGeneratorPage = lazy(() => import('./pages/ProjectGeneratorPage').t
 const CRTPage = lazy(() => import('./pages/CRTPage').then((module) => ({ default: module.CRTPage })));
 const EventsPage = lazy(() => import('./pages/EventsPage').then((module) => ({ default: module.EventsPage })));
 
-
-
 const PageLoadingFallback: React.FC = () => (
-  <div className="min-h-[50vh] bg-background text-on-background flex items-center justify-center p-6" role="status" aria-live="polite" aria-label="Loading DevCollective workspace">
-    <div className="w-full max-w-md space-y-4">
-      <div className="dc-skeleton h-3 w-28" />
-      <div className="dc-skeleton h-10 w-3/4" />
-      <div className="dc-skeleton h-24 w-full" />
-      <div className="flex items-center gap-3 text-sm text-on-surface-variant">
-        <span className="size-2 rounded-full bg-primary animate-pulse" aria-hidden="true" />
-        <span>Loading your workspace…</span>
-      </div>
+  <div className="min-h-[50vh] bg-background text-on-background flex items-center justify-center p-6">
+    <div className="flex items-center gap-3 border-2 border-outline-variant bg-surface px-5 py-4 dc-hard-shadow-sm">
+      <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <span className="font-label-mono text-[10px] uppercase tracking-wider">Loading module...</span>
     </div>
   </div>
 );
@@ -127,9 +105,6 @@ const MainContent: React.FC = () => {
     wasAuthenticatedRef.current = isAuthenticated;
   }, [user, loadingAuth, activeTab, setActiveTab]);
 
-  // Preserve the original standalone AI studio; it has its own layout and theme.
-  if (window.location.pathname.startsWith('/ai-workspace/')) return <AIWorkspacePage />;
-
   if (loadingAuth && needsAuthHydration) return <div className="dc-app-shell min-h-screen bg-background text-on-background flex flex-col items-center justify-center p-6 space-y-4"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" /><p className="font-label-mono text-sm text-on-surface-variant">Verifying DevCollective session...</p></div>;
 
   if (isProtected && !user) return <div className="dc-app-shell min-h-screen bg-background text-on-background"><Navbar /><div className="max-w-md mx-auto mt-12 p-6 bg-surface-container border-2 border-outline-variant rounded-xl text-center space-y-4"><h2 className="font-headline-md text-2xl font-bold">Authentication Required</h2><p className="text-sm text-on-surface-variant">Please log in with your email and password to access this page.</p><button onClick={() => setActiveTab('login')} className="w-full py-3 bg-primary text-on-primary font-bold border-2 border-outline-variant dc-hard-shadow-sm">Go to Login</button></div></div>;
@@ -140,13 +115,12 @@ const MainContent: React.FC = () => {
 
   if (isProtected && !platformAccess.allowed) return <div className="dc-app-shell min-h-screen bg-background text-on-background"><Navbar /><div className="max-w-xl mx-auto mt-12 p-8 bg-surface border-2 border-outline-variant dc-hard-shadow text-center space-y-5"><div className="inline-flex px-3 py-1 bg-dc-pink border-2 border-outline-variant font-label-mono text-[9px] uppercase">ACCESS / RESTRICTED</div><h2 className="dc-display text-4xl">COLLEGE IDENTITY REQUIRED.</h2><p className="text-sm leading-relaxed text-on-surface-variant">{platformAccess.error || 'DevCollective is limited to official college accounts.'}</p><p className="text-xs text-on-surface-variant break-all">Detected account: <strong>{platformAccess.email || 'unknown'}</strong></p><button onClick={() => void platformAccess.rejectAndSignOut()} className="w-full py-3 bg-primary text-on-primary font-bold border-2 border-outline-variant dc-hard-shadow-sm">SIGN OUT</button></div></div>;
 
-  const isFullLayout = ['landing', 'login', 'register', 'faculty-register', 'profile-setup', 'choose-path'].includes(activeTab);
   if (activeTab === 'admin' && !adminAccess.isAdmin) {
-    return <div className={`dc-app-shell ${isFullLayout ? "dc-public-shell" : "dc-workspace-shell"} min-h-screen bg-background text-on-background flex flex-col md:flex-row`}><Sidebar /><div className="flex-1 flex flex-col min-w-0"><Navbar /><main className="flex-1 p-6 md:p-10 min-w-0"><div className="max-w-xl mx-auto p-8 bg-surface-container border-2 border-outline-variant rounded-xl text-center space-y-4 dc-hard-shadow-sm"><div className="w-16 h-16 bg-dc-pink border-2 border-outline-variant flex items-center justify-center mx-auto font-bold text-xl">403</div><h2 className="font-headline-md text-2xl font-bold">Access Denied</h2><p className="text-sm text-on-surface-variant">The Admin portal is restricted to users with verified DevCollective administrator access.</p><button onClick={() => setActiveTab('dashboard')} className="px-6 py-3 bg-surface border-2 border-outline-variant font-bold dc-hard-shadow-sm">Return to Dashboard</button></div></main></div></div>;
+    return <div className="dc-app-shell min-h-screen bg-background text-on-background flex flex-col md:flex-row"><Sidebar /><div className="flex-1 flex flex-col min-w-0"><Navbar /><main className="flex-1 p-6 md:p-10 min-w-0"><div className="max-w-xl mx-auto p-8 bg-surface-container border-2 border-outline-variant rounded-xl text-center space-y-4 dc-hard-shadow-sm"><div className="w-16 h-16 bg-dc-pink border-2 border-outline-variant flex items-center justify-center mx-auto font-bold text-xl">403</div><h2 className="font-headline-md text-2xl font-bold">Access Denied</h2><p className="text-sm text-on-surface-variant">The Admin portal is restricted to users with verified DevCollective administrator access.</p><button onClick={() => setActiveTab('dashboard')} className="px-6 py-3 bg-surface border-2 border-outline-variant font-bold dc-hard-shadow-sm">Return to Dashboard</button></div></main></div></div>;
   }
 
-  return <div className={`dc-app-shell ${isFullLayout ? "dc-public-shell" : "dc-workspace-shell"} min-h-screen bg-background text-on-background flex flex-col md:flex-row`}><MotionSystem /><RepRewardToast />{!isFullLayout && <Sidebar />}<div className="flex-1 flex flex-col min-w-0"><Navbar /><main className={`flex-1 min-w-0 dc-page-${activeTab} ${isFullLayout ? 'w-full' : 'p-4 sm:p-8 lg:p-10'}`}>{activeTab === 'dashboard' && <AIWorkspaceLaunchers />}<Suspense fallback={<PageLoadingFallback />}><ErrorBoundary>{activeTab === 'landing' && <><LandingPage /><LandingEventsSection /></>}{activeTab === 'login' && <LoginPage />}{activeTab === 'register' && <RegisterPage />}{activeTab === 'faculty-register' && <FacultyRegisterPage />}{activeTab === 'profile-setup' && <ProfileSetupPage />}{activeTab === 'choose-path' && <ChoosePathPage />}{activeTab === 'dashboard' && <DashboardPage />}{activeTab === 'community' && <CommunityPage />}{activeTab === 'roadmap' && <RoadmapPage />}{activeTab === 'project-generator' && <ProjectGeneratorPage />}{activeTab === 'crt' && <CRTPage />}{activeTab === 'leaderboard' && <LeaderboardPage />}{activeTab === 'mentors' && <MentorDirectoryPage />}{activeTab === 'faculty-profile' && <FacultyProfilePage />}{activeTab === 'profile' && <StudentProfilePage />}{activeTab === 'admin' && <AdminPage />}{activeTab === 'level-0' && <Level0Page />}{activeTab === 'events' && <EventsPage />}</ErrorBoundary></Suspense></main></div><OAuthGuideModal />{user && <ChatWidget />}{user && <ResumeUploadPromptModal />}<SocialProfileOverlay /><SocialProfileMessagingAction /></div>;
+  const isFullLayout = ['landing', 'login', 'register', 'faculty-register', 'profile-setup', 'choose-path'].includes(activeTab);
+  return <div className="dc-app-shell min-h-screen bg-background text-on-background flex flex-col md:flex-row"><MotionSystem /><RepRewardToast />{!isFullLayout && <Sidebar />}<div className="flex-1 flex flex-col min-w-0"><Navbar /><main className={`flex-1 min-w-0 dc-page-${activeTab} ${isFullLayout ? 'w-full' : 'p-4 sm:p-8 lg:p-10'}`}><Suspense fallback={<PageLoadingFallback />}><ErrorBoundary>{activeTab === 'landing' && <><LandingPage /><LandingEventsSection /></>}{activeTab === 'login' && <LoginPage />}{activeTab === 'register' && <RegisterPage />}{activeTab === 'faculty-register' && <FacultyRegisterPage />}{activeTab === 'profile-setup' && <ProfileSetupPage />}{activeTab === 'choose-path' && <ChoosePathPage />}{activeTab === 'dashboard' && <DashboardPage />}{activeTab === 'community' && <CommunityPage />}{activeTab === 'roadmap' && <RoadmapPage />}{activeTab === 'project-generator' && <ProjectGeneratorPage />}{activeTab === 'crt' && <CRTPage />}{activeTab === 'leaderboard' && <LeaderboardPage />}{activeTab === 'mentors' && <MentorDirectoryPage />}{activeTab === 'faculty-profile' && <FacultyProfilePage />}{activeTab === 'profile' && <StudentProfilePage />}{activeTab === 'admin' && <AdminPage />}{activeTab === 'level-0' && <Level0Page />}{activeTab === 'events' && <EventsPage />}</ErrorBoundary></Suspense></main></div><OAuthGuideModal />{user && <ChatWidget />}{user && <ResumeUploadPromptModal />}<SocialProfileOverlay /><SocialProfileMessagingAction /></div>;
 };
 
 export default function App() { return <AuthProvider><NotificationProvider><SocialProvider><MainContent /></SocialProvider></NotificationProvider></AuthProvider>; }
-

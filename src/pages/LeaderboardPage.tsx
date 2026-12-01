@@ -1,66 +1,32 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Trophy, Flame, Search, Share2, Users, Medal, ArrowUpRight, Sparkles, GitBranch, X, Crown } from 'lucide-react';
+import { Trophy, Flame, Search, Share2 } from 'lucide-react';
+import { DcButton } from '../components/ui/DcButton';
+import { DcCard } from '../components/ui/DcCard';
+import { DcSectionHeader } from '../components/ui/DcSectionHeader';
 
 export const LeaderboardPage: React.FC = () => {
-  const { user, leaderboard, setActiveTab } = useAuth();
+  const { user, leaderboard } = useAuth();
+  const [selectedTimeframe, setSelectedTimeframe] = useState<'weekly' | 'monthly' | 'alltime'>('weekly');
   const [selectedBranch, setSelectedBranch] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [copied, setCopied] = useState(false);
-  const branches = useMemo(() => ['All', ...Array.from(new Set(leaderboard.map(entry => entry.branch).filter(Boolean)))], [leaderboard]);
-  const sorted = useMemo(() => [...leaderboard].sort((a, b) => a.rank - b.rank), [leaderboard]);
-  const filtered = useMemo(() => sorted.filter(entry => {
-    const q = searchQuery.trim().toLowerCase();
-    return (selectedBranch === 'All' || entry.branch === selectedBranch) &&
-      (!q || [entry.name, entry.college, entry.branch].some(value => String(value || '').toLowerCase().includes(q)));
-  }), [sorted, selectedBranch, searchQuery]);
-  const currentRank = sorted.find(entry => entry.isUser || entry.id === user?.id);
-  const top = sorted.slice(0, 3);
-  const share = async () => {
-    try {
-      const uri = window.location.origin + window.location.pathname + window.location.search + '#/workspace/leaderboard';
-      await navigator.clipboard.writeText(uri);
-      setCopied(true);
-    } catch { setCopied(false); }
-  };
-  return <div className="dc-saas-page dc-saas-leaderboard space-y-5 pb-16">
-    <header className="dc-saas-page-header">
-      <div>
-        <div className="dc-saas-eyebrow"><Trophy size={15}/> Community / All-time rankings</div>
-        <h1 className="dc-saas-heading">Builders leaderboard.</h1>
-        <p className="dc-saas-description">Recognising real contributions and learning progress from the DevCollective community. Ranks reflect the standings currently provided by the platform.</p>
-        <div className="dc-saas-community-header-tags"><span><Sparkles size={14}/> Earn REP</span><span><Flame size={14}/> Build consistency</span><span><Users size={14}/> Grow together</span></div>
-      </div>
-      <button type="button" className="dc-saas-action-primary" onClick={() => void share()}><Share2 size={17}/>{copied ? 'Link copied' : 'Share leaderboard'} <ArrowUpRight size={14}/></button>
-    </header>
-    <section className="dc-saas-metrics" aria-label="Leaderboard summary">
-      <div className="dc-saas-metric"><span className="dc-saas-metric-icon blue"><Users size={19}/></span><span className="dc-saas-metric-value">{leaderboard.length}</span><span className="dc-saas-metric-name">Ranked members</span><small>Profiles present in current standings</small></div>
-      <div className="dc-saas-metric"><span className="dc-saas-metric-icon mint"><Medal size={19}/></span><span className="dc-saas-metric-value">{currentRank ? '#' + currentRank.rank : '—'}</span><span className="dc-saas-metric-name">Your rank</span><small>{currentRank ? 'Based on recorded activity' : 'Not ranked in current data'}</small></div>
-      <div className="dc-saas-metric"><span className="dc-saas-metric-icon lavender"><Trophy size={19}/></span><span className="dc-saas-metric-value">{user?.rep.toLocaleString() ?? '—'}</span><span className="dc-saas-metric-name">Your reputation</span><small>{user ? 'Verified account REP' : 'Sign in to see your REP'}</small></div>
-    </section>
+  const filteredLeaderboard = leaderboard.filter((entry) => {
+    const branchMatch = selectedBranch === 'All' || entry.branch === selectedBranch;
+    const query = searchQuery.toLowerCase();
+    return branchMatch && (!query || entry.name.toLowerCase().includes(query) || entry.college.toLowerCase().includes(query));
+  });
+  const branches = ['All', ...Array.from(new Set(leaderboard.map((entry) => entry.branch).filter(Boolean)))];
 
-    {top.length > 0 && <section className="dc-saas-ranking-feature" aria-label="Top ranked developers">
-      <div className="dc-saas-section-heading"><div><span className="dc-saas-section-kicker">Community highlights</span><h2>Top contributors</h2><p>The leading members in the available all-time standings.</p></div><span className="dc-saas-soft-tag"><Crown size={14}/> All time</span></div>
-      <div className="dc-saas-ranking-podium">{top.map((entry,index) => <article key={entry.id} className={'dc-saas-ranking-leader' + (entry.isUser ? ' is-you' : '')}>
-        <span className={'dc-saas-ranking-medal tone-'+index}><Trophy size={17}/> #{entry.rank}</span>
-        {entry.avatar ? <img src={entry.avatar} alt="" className="dc-saas-ranking-avatar"/> : <span className="dc-saas-ranking-avatar dc-saas-ranking-fallback">{entry.name.slice(0,1).toUpperCase()}</span>}
-        <strong>{entry.name}</strong><small>{entry.college || 'College not provided'}</small><div><Trophy size={14}/>{entry.rep.toLocaleString()} REP</div>
-      </article>)}</div>
-    </section>}
+  return <div className="space-y-8 pb-16">
+    <DcSectionHeader className="border-b-2 border-outline-variant pb-7">
+      <div><div className="inline-flex items-center gap-2 bg-dc-yellow border-2 border-outline-variant px-3 py-1 mb-3"><Trophy className="w-4 h-4" /><span className="font-label-mono text-[10px] font-bold uppercase tracking-wider">Live Standings</span></div><h2 className="dc-display text-5xl sm:text-6xl">LEADERBOARD.</h2><p className="text-sm text-on-surface-variant mt-3 max-w-xl">Rankings are generated from real DevCollective activity. No users are preloaded.</p></div>
+      <div className="flex bg-surface border-2 border-outline-variant w-fit">{(['weekly','monthly','alltime'] as const).map((timeframe) => <DcButton key={timeframe} type="button" onClick={() => setSelectedTimeframe(timeframe)} variant={selectedTimeframe === timeframe ? 'primary' : 'secondary'} className="px-4 py-2">{timeframe}</DcButton>)}</div>
+    </DcSectionHeader>
 
-    <section className="dc-saas-ranking-table-wrap" aria-label="Rankings">
-      <div className="dc-saas-ranking-table-head"><div><span className="dc-saas-section-kicker">Real community data</span><h2>Complete standings</h2></div><span className="dc-saas-feed-count">{filtered.length} results</span></div>
-      <div className="dc-saas-ranking-toolbar">
-        <div className="dc-saas-community-filters" role="group" aria-label="Filter leaderboard by branch">{branches.map(branch => <button type="button" key={branch} onClick={() => setSelectedBranch(branch)} aria-pressed={selectedBranch === branch} className={selectedBranch === branch ? 'is-active':''}>{branch}</button>)}</div>
-        <label className="dc-saas-community-search dc-saas-ranking-search"><Search size={16}/><span className="sr-only">Search ranked developers</span><input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Find a developer or college..."/>{searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search"><X size={14}/></button>}</label>
-      </div>
-      {filtered.length===0 ? <div className="dc-saas-ranking-empty"><Trophy size={27}/><h3>No matching rankings yet</h3><p>{leaderboard.length ? 'Try another branch or search term.' : 'Real members will appear when they earn REP.'}</p><button type="button" onClick={() => {setSelectedBranch('All');setSearchQuery('');}}>Clear filters</button></div> :
-      <div className="dc-saas-ranking-scroll"><table className="dc-saas-ranking-table"><thead><tr><th>Rank</th><th>Developer</th><th>Branch</th><th>REP earned</th><th>Streak</th></tr></thead><tbody>{filtered.map(entry => <tr key={entry.id} className={entry.isUser ? 'is-current-user' : ''}>
-        <td><span className="dc-saas-ranking-number">#{entry.rank}</span></td>
-        <td><div className="dc-saas-ranking-developer">{entry.avatar ? <img src={entry.avatar} alt="" /> : <span>{entry.name.slice(0,1).toUpperCase()}</span>}<div><strong>{entry.name}{entry.isUser ? ' (you)' : ''}</strong><small>{entry.college || 'College not provided'}</small></div></div></td>
-        <td><span className="dc-saas-ranking-branch"><GitBranch size={13}/>{entry.branch || '—'}</span></td><td><strong>{entry.rep.toLocaleString()}</strong></td><td><span className="dc-saas-ranking-streak"><Flame size={14}/>{entry.streakDays}d</span></td>
-      </tr>)}</tbody></table></div>}
-    </section>
-    <div className="dc-saas-ranking-bottom"><span>Want to build your reputation? Every meaningful contribution counts.</span><button type="button" onClick={() => setActiveTab('community')}>Explore Community <ArrowUpRight size={15}/></button></div>
+    {user && <DcCard shadow="md" className="p-6"><div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5"><div className="flex items-center gap-4">{user.avatar ? <img src={user.avatar} alt={user.name} className="w-16 h-16 border-2 border-outline-variant object-cover" /> : <div className="w-16 h-16 border-2 border-outline-variant bg-dc-blue flex items-center justify-center font-bold">{user.name.slice(0,1)}</div>}<div><h3 className="font-bold text-lg">{user.name}</h3><p className="font-label-mono text-[10px] uppercase text-on-surface-variant">LEVEL {user.level} · {user.branch || 'BRANCH NOT SET'}</p><p className="font-label-mono text-[10px] text-on-surface-variant">{user.rep.toLocaleString()} REP · {user.streakDays}d <Flame className="inline w-3 h-3" /></p></div></div><DcButton type="button" variant="secondary" className="px-5 py-3"><Share2 className="w-4 h-4" /> Share Rank</DcButton></div></DcCard>}
+
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"><div className="flex flex-wrap gap-2">{branches.map((branch) => <DcButton key={branch} type="button" onClick={() => setSelectedBranch(branch)} variant={selectedBranch === branch ? 'primary' : 'secondary'} className="px-3 py-2">{branch}</DcButton>)}</div><div className="relative w-full sm:w-72"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" /><input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search real members..." className="w-full bg-surface border-2 border-outline-variant pl-9 pr-4 py-3 text-xs font-label-mono" /></div></div>
+
+    <section className="border-2 border-outline-variant bg-surface overflow-hidden dc-shadow-md">{filteredLeaderboard.length === 0 ? <div className="border-dashed p-12 text-center"><Trophy className="w-8 h-8 mx-auto mb-4 text-dc-yellow" /><h3 className="dc-display text-3xl">NO RANKINGS YET.</h3><p className="text-sm text-on-surface-variant mt-3 max-w-md mx-auto">The leaderboard will populate when real members earn REP. Your account starts at 0 REP and is never assigned a fake rank.</p></div> : <div className="overflow-x-auto"><table className="w-full text-left"><thead className="border-b-2 border-outline-variant font-label-mono text-[10px] uppercase text-on-surface-variant"><tr><th className="p-4">Rank</th><th className="p-4">Developer</th><th className="p-4">Branch</th><th className="p-4">REP</th><th className="p-4 text-right">Streak</th></tr></thead><tbody className="divide-y divide-outline-variant/30">{filteredLeaderboard.map((entry) => <tr key={entry.id} className={entry.isUser ? 'bg-primary/10' : ''}><td className="p-4 font-bold text-primary">#{entry.rank}</td><td className="p-4"><div className="flex items-center gap-3">{entry.avatar ? <img src={entry.avatar} alt={entry.name} className="w-9 h-9 border border-outline-variant object-cover" /> : <div className="w-9 h-9 border border-outline-variant bg-dc-blue flex items-center justify-center text-xs">{entry.name.slice(0,1)}</div>}<div><p className="font-bold">{entry.name}</p><p className="text-[10px] text-on-surface-variant font-label-mono">{entry.college}</p></div></div></td><td className="p-4 font-label-mono text-xs">{entry.branch}</td><td className="p-4 font-bold">{entry.rep.toLocaleString()}</td><td className="p-4 text-right font-label-mono text-xs">{entry.streakDays}d</td></tr>)}</tbody></table></div>}</section>
   </div>;
 };

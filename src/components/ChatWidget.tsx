@@ -1,28 +1,32 @@
 import React, { useState } from 'react';
-import { MessageCircle, X, Sparkles } from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AiChatPanel } from './AiChatPanel';
+import { loadJson, saveJson } from '../lib/aiClient';
 
-const WELCOME = "Hey! I'm the DevCollective assistant. Ask me anything about the platform, your roadmap, mentors, REP points, or how to get around. You can also send me a screenshot if you are stuck.";
+const WELCOME = "Hi, I'm the DevCollective assistant. Ask me about the platform, your roadmap, mentors or REP points. If you are stuck on something, send a screenshot.";
 
 export const ChatWidget: React.FC = () => {
   const { user } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
+  // The window stays open while you move around the site. Only the close button shuts it.
+  const [isOpen, setIsOpenState] = useState<boolean>(() => loadJson<boolean>('devcollective_assistant_open', false, 'session'));
+  const setIsOpen = (next: boolean) => { setIsOpenState(next); saveJson('devcollective_assistant_open', next, 'session'); };
 
-  const buildContext = () => ({ profile: user ? { name: user.name, branch: user.branch, academicYear: user.academicYear, skills: (user as any).skills, rep: user.rep, level: (user as any).level } : undefined });
+  const buildContext = () => ({ profile: user ? { name: user.name, branch: user.branch, academicYear: user.academicYear, skills: (user as any).skills, rep: user.rep, level: user.level } : undefined });
 
   return (
     <>
-      <button onClick={() => setIsOpen((p) => !p)} className="fixed bottom-20 right-6 z-[90] w-14 h-14 rounded-full bg-primary-container text-on-primary border-2 border-outline-variant shadow-2xl flex items-center justify-center hover:brightness-95 active:scale-95 transition-all" title="Ask DevCollective Assistant" aria-label="Open assistant">
+      <button onClick={() => setIsOpen(!isOpen)} className="fixed bottom-20 right-6 z-[90] w-14 h-14 rounded-full bg-primary-container text-on-primary border-2 border-outline-variant shadow-2xl flex items-center justify-center hover:brightness-95 active:scale-95 transition-all" title={isOpen ? 'Close assistant' : 'Open assistant'} aria-label={isOpen ? 'Close assistant' : 'Open assistant'}>
         {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
       </button>
-      {/* Kept mounted (just hidden) so the conversation never resets when the window is closed */}
-      <div className={`${isOpen ? 'flex' : 'hidden'} fixed bottom-36 right-6 z-[90] w-[calc(100vw-3rem)] max-w-sm h-[32rem] max-h-[70vh] bg-surface-container border-2 border-outline-variant rounded-2xl shadow-2xl flex-col overflow-hidden`}>
-        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b-2 border-outline-variant bg-surface-container-low shrink-0">
-          <div className="w-8 h-8 bg-primary-container text-on-primary border border-outline-variant rounded-lg flex items-center justify-center shrink-0"><Sparkles className="w-4 h-4" /></div>
-          <div className="min-w-0"><p className="font-label-mono text-xs uppercase font-bold text-on-surface">DevCollective Assistant</p><p className="text-[10px] text-on-surface-variant">Ask about the platform. Photos and voice work too.</p></div>
+      {/* Always mounted, only hidden when closed, so the conversation is never reset by closing it */}
+      <div data-lenis-prevent style={{ overscrollBehavior: 'contain' }} className={`${isOpen ? 'flex' : 'hidden'} fixed bottom-36 right-6 z-[90] w-[calc(100vw-3rem)] max-w-sm h-[32rem] max-h-[70vh] bg-surface-container border-2 border-outline-variant rounded-2xl shadow-2xl flex-col overflow-hidden`}>
+        <div className="px-4 py-3.5 border-b-2 border-outline-variant bg-surface-container-low shrink-0">
+          <p className="text-sm font-bold text-on-surface">DevCollective assistant</p>
+          <p className="text-xs text-on-surface-variant">Ask in text, voice or with a photo. Shift+Enter adds a new line.</p>
         </div>
-        <AiChatPanel storageKey={user ? `devcollective_assistant_chat_${user.id}` : null} welcome={WELCOME} endpoint="/api/chat" buildContext={buildContext} placeholder="Ask about DevCollective..." />
+        {/* session storage: this chat clears when the browser tab is closed */}
+        <AiChatPanel storage="session" storageKey={user ? `devcollective_assistant_chat_${user.id}` : null} welcome={WELCOME} endpoint="/api/chat" buildContext={buildContext} placeholder="Ask about DevCollective" />
       </div>
     </>
   );
